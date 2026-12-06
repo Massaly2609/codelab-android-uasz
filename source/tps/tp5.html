@@ -1,0 +1,658 @@
+<!--META
+{
+  "id": "tp5",
+  "num": 5,
+  "slug": "tp5-cycle-de-vie",
+  "title": "Cycle de vie et état d'une Activity",
+  "h1": "Cycle de vie d'une Activity : l'observer, puis conserver son état",
+  "lede": "Vous ajoutez une instruction de journalisation dans chaque méthode du cycle de vie de l'application TwoActivities, vous observez dans Logcat ce qui se passe quand on navigue ou qu'on fait pivoter l'écran, puis vous empêchez la réponse de disparaître à la rotation grâce à onSaveInstanceState().",
+  "summary": "TwoActivities complétée : journaliser chaque rappel du cycle de vie, observer les transitions dans Logcat et conserver la réponse lors d'une rotation.",
+  "chips": ["onCreate() → onDestroy()", "Logcat", "Rotation", "onSaveInstanceState()", "Bundle"],
+  "pills": ["Java", "Leçon 2.2"],
+  "level": "Débutant",
+  "result_img": "images/tp5/reponse-portrait.png",
+  "result_alt": "Two Activities Lifecycle : la réponse Salut ! est affichée sous Reply Received",
+  "result_text": "La même application qu'au TP 3, mais Logcat raconte chaque étape de la vie des deux Activities, et la réponse reste affichée quand l'écran pivote.",
+  "result_note": "Projet : <code>TwoActivitiesLifecycle</code>, copie complétée de <code>TwoActivities</code> (TP 3)",
+  "goals": [
+    "Expliquer le fonctionnement du cycle de vie d'une Activity.",
+    "Dire quand une Activity démarre, passe en pause, s'arrête et est détruite.",
+    "Utiliser les méthodes de rappel du cycle de vie associées à ces changements.",
+    "Prévoir l'effet de certaines actions, comme les changements de configuration, sur le cycle de vie.",
+    "Conserver l'état d'une Activity à travers les événements du cycle de vie avec <code>onSaveInstanceState()</code>."
+  ],
+  "diagram": "lifecycle",
+  "diagram_title": "Les états d'une Activity et leurs rappels"
+}
+-->
+
+<!-- ================================================================== 1 -->
+<section class="step" data-title="Avant de commencer" data-min="5">
+  <p>Le <strong>cycle de vie</strong> d'une Activity (<em>activity lifecycle</em>) est l'ensemble des états par lesquels elle passe pendant toute son existence : de sa création à sa destruction, jusqu'à la récupération de ses ressources par le système. Quand l'utilisateur navigue entre les Activities de votre application, ou entre votre application et d'autres, ces Activities changent d'état.</p>
+  <!--DIAGRAM name="lifecycle"-->
+  <p>À chaque transition correspond une <strong>méthode de rappel</strong> (<em>callback</em>) que le système appelle : <code>onCreate()</code>, <code>onStart()</code>, <code>onPause()</code>… Vous connaissez déjà <code>onCreate()</code>. En redéfinissant ces méthodes, vous adaptez le comportement de l'Activity aux actions de l'utilisateur ou du système.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Méthode</th><th>Appelée quand…</th><th>Usage typique</th></tr></thead>
+    <tbody>
+      <tr><td><code>onCreate()</code></td><td>L'Activity est créée, une seule fois par instance.</td><td>Charger le layout (<code>setContentView</code>), récupérer les vues, restaurer l'état.</td></tr>
+      <tr><td><code>onStart()</code></td><td>L'Activity devient visible.</td><td>Démarrer ce qui doit fonctionner quand l'écran est visible.</td></tr>
+      <tr><td><code>onResume()</code></td><td>L'Activity passe au premier plan et reçoit les interactions.</td><td>Reprendre animations, caméra, capteurs.</td></tr>
+      <tr><td><code>onPause()</code></td><td>L'Activity perd le premier plan ; elle reste en partie visible.</td><td>Mettre en pause ce qui consomme ; traitement rapide uniquement.</td></tr>
+      <tr><td><code>onStop()</code></td><td>L'Activity n'est plus visible.</td><td>Libérer les ressources lourdes, sauvegarder les données persistantes.</td></tr>
+      <tr><td><code>onRestart()</code></td><td>L'Activity arrêtée va redevenir visible.</td><td>Rarement utilisé.</td></tr>
+      <tr><td><code>onDestroy()</code></td><td>L'Activity est détruite : <code>finish()</code>, rotation ou manque de mémoire.</td><td>Nettoyage final.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Analogie</p>
+    <p>Pensez à une pièce de théâtre. <code>onCreate()</code>, c'est la mise en place du décor ; <code>onStart()</code>, le lever de rideau ; <code>onResume()</code>, le début du jeu ; <code>onPause()</code>, un entracte ; <code>onStop()</code>, le rideau tombé ; <code>onDestroy()</code>, le démontage du décor.</p>
+  </div></div>
+  <p>L'état d'une Activity change aussi lors d'un <strong>changement de configuration</strong>, par exemple quand l'utilisateur fait pivoter l'appareil. L'Activity est alors détruite puis recréée dans son état par défaut, et l'utilisateur peut perdre ce qu'il avait saisi. Votre application doit éviter ces pertes de données inattendues.</p>
+
+  <h3>Ce que vous allez faire</h3>
+  <ul>
+    <li>Ajouter à l'application <strong>TwoActivities</strong> du <a href="tp3-activities-intents.html">TP 3</a> toutes les méthodes du cycle de vie, chacune avec une instruction de journalisation.</li>
+    <li>Observer les changements d'état pendant que vous utilisez l'application.</li>
+    <li>Modifier l'application pour conserver l'état d'une Activity recréée de manière inattendue, après une action de l'utilisateur ou un changement de configuration de l'appareil.</li>
+  </ul>
+  <p>L'application garde le même aspect et presque le même comportement qu'au TP 3. Seule différence visible : la réponse reste affichée après une rotation.</p>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Créer et exécuter une application dans Android Studio, ajouter des instructions de journalisation et les lire dans Logcat (<a href="tp1-hello-world.html">TP 1</a>).</li>
+    <li>Utiliser des Activities et des Intents avec aisance (<a href="tp3-activities-intents.html">TP 3</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-title="Préparer le projet" data-min="10">
+  <h3>Préparation</h3>
+  <p>Comme aux TP précédents, activez la nouvelle interface : <strong>Customize &gt; All settings…</strong> depuis la fenêtre d'accueil, ou <strong>File &gt; Settings</strong> depuis un projet (macOS : <strong>Android Studio &gt; Settings</strong>). Dans <strong>Appearance &amp; Behavior &gt; New UI</strong>, cochez <strong>Enable new UI</strong> et <strong>Show main menu in a separate toolbar</strong>, puis <strong>OK</strong> et redémarrez.</p>
+
+  <h3>(Facultatif) Copier le projet TwoActivities</h3>
+  <p>Vous modifiez le projet TwoActivities du TP 3. Pour le conserver intact, faites-en d'abord une copie :</p>
+  <ol class="steps-list">
+    <li>Fermez le projet dans Android Studio (<strong>File &gt; Close Project</strong>).</li>
+    <li>Dans l'explorateur de fichiers, copiez le dossier <code>TwoActivities</code> et renommez la copie, par exemple <code>TwoActivitiesLifecycle</code>.</li>
+    <li>Dans Android Studio, ouvrez la copie avec <strong>Open</strong>.</li>
+    <li>(Facultatif) Changez le nom affiché de l'application dans <code>res/values/strings.xml</code> (<code>app_name</code>) pour distinguer les deux versions sur l'appareil.</li>
+  </ol>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/res/values/strings.xml" from="app_name" to="app_name" mark="app_name" title="app/src/main/res/values/strings.xml (copie)"-->
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bon à savoir : garder les deux applications sur l'appareil</p>
+    <p>La copie garde le même <code>applicationId</code> que l'original : une fois installée, elle <strong>remplace</strong> TwoActivities sur l'émulateur. Pour garder les deux, changez aussi l'identifiant dans <code>app/build.gradle.kts</code>, puis cliquez sur <strong>Sync Now</strong>. Le package Java (<code>namespace</code>) peut rester le même.</p>
+  </div></div>
+  <!--CODE path="TwoActivitiesLifecycle/app/build.gradle.kts" from="defaultConfig" to="targetSdk" mark="applicationId" title="app/build.gradle.kts (copie)"-->
+  <p class="small">L'énoncé d'origine renvoyait à « l'Appendix: Utilities » du cours Google pour cette procédure ; les étapes ci-dessus la résument.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet s'ouvre et l'application fonctionne comme au TP 3 : envoi d'un message, réponse affichée sous « Reply Received ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-title="Journaliser les rappels de MainActivity" data-min="15">
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity</code> dans le volet <strong>Project &gt; Android</strong>.</li>
+    <li>Dans <code>onCreate()</code>, après <code>setContentView()</code>, ajoutez deux instructions de journalisation. La première, un séparateur, marque le début d'une nouvelle instance dans le journal.</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)" mark="Log.d"-->
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    WindowCompat.enableEdgeToEdge(getWindow());
+    setContentView(R.layout.activity_main);
+    ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+        v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+        return insets;
+    });
+
+    // Journaliser le début de la méthode onCreate()
+    Log.d(LOG_TAG, "-------");   // Séparateur visuel : début d'une nouvelle instance
+    Log.d(LOG_TAG, "onCreate");
+
+    // Initialiser toutes les variables de vue
+    mMessageEditText = findViewById(R.id.editText_main);
+    mReplyHeadTextView = findViewById(R.id.text_header_reply);
+    mReplyTextView = findViewById(R.id.text_message_reply);
+}
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>L'énoncé montre un <code>onCreate()</code> sans les lignes <code>WindowCompat</code> et <code>setOnApplyWindowInsetsListener</code>. Elles viennent du modèle Empty Views Activity actuel, comme au TP 3 : gardez-les.</p>
+  </div></div>
+  <ol class="steps-list" start="3">
+    <li>Redéfinissez <code>onStart()</code>, avec une instruction de journalisation :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java"-->
+@Override
+public void onStart() {
+    super.onStart();   // Toujours appeler la méthode de la classe mère
+    Log.d(LOG_TAG, "onStart");
+}
+  <!--/SNIP-->
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Raccourci</p>
+    <p><strong>Code &gt; Override Methods…</strong> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) liste toutes les méthodes que vous pouvez redéfinir. Choisissez un ou plusieurs rappels : Android Studio insère un modèle complet, appel obligatoire à la superclasse compris.</p>
+  </div></div>
+  <ol class="steps-list" start="4">
+    <li>Sur le modèle de <code>onStart()</code>, implémentez <code>onPause()</code>, <code>onRestart()</code>, <code>onResume()</code>, <code>onStop()</code> et <code>onDestroy()</code>. Toutes ont la même signature, au nom près.</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (les autres rappels)"-->
+@Override
+protected void onPause() {
+    super.onPause();
+    Log.d(LOG_TAG, "onPause");
+}
+
+@Override
+protected void onRestart() {
+    super.onRestart();
+    Log.d(LOG_TAG, "onRestart");
+}
+
+@Override
+protected void onResume() {
+    super.onResume();
+    Log.d(LOG_TAG, "onResume");
+}
+
+@Override
+protected void onStop() {
+    super.onStop();
+    Log.d(LOG_TAG, "onStop");
+}
+
+@Override
+protected void onDestroy() {
+    super.onDestroy();
+    Log.d(LOG_TAG, "onDestroy");
+}
+  <!--/SNIP-->
+  <p>Les méthodes du cycle de vie sont déclarées <code>protected</code> dans la classe <code>Activity</code>. Les redéfinir en <code>public</code>, comme à l'étape 3, est autorisé en Java (on peut élargir la visibilité), mais <code>protected</code> est la forme conventionnelle.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Copier <code>onStart()</code> pour créer <code>onStop()</code> et oublier de remplacer <code>super.onStart()</code> par <code>super.onStop()</code>. L'application plante immédiatement avec <code>SuperNotCalledException: Activity did not call through to super.onStop()</code>. Chaque rappel doit appeler <strong>sa propre</strong> méthode de la classe mère, et journaliser son propre nom.</p>
+  </div></div>
+  <ol class="steps-list" start="5">
+    <li>Exécutez l'application.</li>
+    <li>Ouvrez l'onglet <strong>Logcat</strong> en bas d'Android Studio. Au démarrage, l'Activity traverse trois états, après le séparateur :</li>
+  </ol>
+  <!--SNIP lang="log" title="Logcat · lancement"-->
+D/MainActivity: -------
+D/MainActivity: onCreate
+D/MainActivity: onStart
+D/MainActivity: onResume
+  <!--/SNIP-->
+  <p>Au lancement, une Activity passe toujours par <code>onCreate()</code>, puis <code>onStart()</code> (visible), puis <code>onResume()</code> (au premier plan, interactive).</p>
+  <p class="small">Le Logcat d'Android Studio affiche en plus, sur chaque ligne, l'heure, le processus et le package ; l'ordre des messages est le même. Les journaux de cette page ont été relevés sur l'émulateur Pixel 8 (API 34).</p>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-title="Journaliser les rappels de SecondActivity" data-min="10">
+  <ol class="steps-list">
+    <li>Ouvrez <code>SecondActivity</code>.</li>
+    <li>En haut de la classe, ajoutez une constante <code>LOG_TAG</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="SecondActivity.java"-->
+private static final String LOG_TAG = SecondActivity.class.getSimpleName();
+  <!--/SNIP-->
+  <ol class="steps-list" start="3">
+    <li>Ajoutez les rappels du cycle de vie et leurs instructions de journalisation : copiez-collez les six méthodes de <code>MainActivity</code>. Elles utiliseront automatiquement le <code>LOG_TAG</code> de <code>SecondActivity</code>.</li>
+    <li>Dans <code>returnReply()</code>, ajoutez une instruction de journalisation juste avant l'appel à <code>finish()</code> :</li>
+  </ol>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/java/sn/uasz/massaly/twoactivities/SecondActivity.java" from="public void returnReply" to="finish();" plus="1" mark="End SecondActivity" title="SecondActivity.java (returnReply)"-->
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Conseil</p>
+    <p>Copiez aussi les deux lignes <code>Log.d(LOG_TAG, "-------")</code> et <code>Log.d(LOG_TAG, "onCreate")</code> dans <code>onCreate()</code> de <code>SecondActivity</code>, comme dans le projet de référence : la création de la seconde Activity apparaîtra elle aussi dans le journal.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les deux classes compilent, chacune avec sa constante <code>LOG_TAG</code> et ses sept rappels journalisés (<code>onCreate()</code> compris).</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-title="Observer le cycle de vie dans Logcat" data-min="25">
+  <ol class="steps-list">
+    <li>Exécutez l'application et ouvrez l'onglet <strong>Logcat</strong>.</li>
+    <li>Filtrez le journal, qui peut être très long : saisissez <code>Activity</code> dans le champ de recherche, ou l'une des requêtes <code>package:mine message:Activity</code> et <code>tag:MainActivity | tag:SecondActivity</code>. Comme le <code>LOG_TAG</code> de chaque classe vaut <code>MainActivity</code> ou <code>SecondActivity</code>, seules vos entrées s'affichent.</li>
+    <li>Pour chaque action ci-dessous, <strong>prédisez</strong> d'abord les rappels appelés, puis faites l'action, regardez Logcat et notez la séquence dans votre compte rendu. Dépliez ensuite le journal obtenu sur l'émulateur pour comparer.</li>
+  </ol>
+
+  <h3>1. Envoyer un message</h3>
+  <p>Saisissez un message et appuyez sur <strong>Send</strong>.</p>
+  <details class="reveal"><summary>Voir le journal obtenu</summary>
+  <!--SNIP lang="log" title="Logcat · Send"-->
+D/MainActivity: Button clicked!
+D/MainActivity: onPause
+D/SecondActivity: -------
+D/SecondActivity: onCreate
+D/SecondActivity: onStart
+D/SecondActivity: onResume
+D/MainActivity: onStop
+  <!--/SNIP-->
+  <p>MainActivity passe en pause <em>avant</em> la création de SecondActivity, mais ne s'arrête (<code>onStop</code>) qu'<em>après</em> l'affichage de SecondActivity : le nouvel écran couvre l'ancien avant que celui-ci disparaisse. MainActivity n'est pas détruite, elle reste dans la pile.</p>
+  </details>
+
+  <h3>2. Répondre</h3>
+  <p>Saisissez une réponse et appuyez sur <strong>Reply</strong>.</p>
+  <details class="reveal"><summary>Voir le journal obtenu</summary>
+  <!--SNIP lang="log" title="Logcat · Reply"-->
+D/SecondActivity: End SecondActivity
+D/SecondActivity: onPause
+D/MainActivity: onRestart
+D/MainActivity: onStart
+D/MainActivity: onResume
+D/SecondActivity: onStop
+D/SecondActivity: onDestroy
+  <!--/SNIP-->
+  <p><code>finish()</code> détruit SecondActivity. MainActivity, qui était arrêtée, repasse par <code>onRestart()</code>, <code>onStart()</code> et <code>onResume()</code>, sans nouveau séparateur : c'est la même instance.</p>
+  </details>
+
+  <h3>3. Revenir avec le bouton Retour</h3>
+  <p>Rouvrez SecondActivity avec <strong>Send</strong>, puis revenez avec le bouton ou le geste <strong>Retour</strong> (<em>Back</em>).</p>
+  <details class="reveal"><summary>Voir le journal obtenu</summary>
+  <!--SNIP lang="log" title="Logcat · Retour"-->
+D/SecondActivity: onPause
+D/MainActivity: onRestart
+D/MainActivity: onStart
+D/MainActivity: onResume
+D/SecondActivity: onStop
+D/SecondActivity: onDestroy
+  <!--/SNIP-->
+  <p>La même séquence qu'avec Reply, sans « End SecondActivity » : Retour termine aussi SecondActivity, mais sans réponse (<code>RESULT_CANCELED</code>).</p>
+  </details>
+
+  <h3>4. Revenir avec la flèche Up</h3>
+  <p>Rouvrez SecondActivity, puis revenez avec la flèche <strong>←</strong> de la barre d'application.</p>
+  <details class="reveal"><summary>Voir le journal obtenu</summary>
+  <!--SNIP lang="log" title="Logcat · flèche Up" mark="MainActivity: onDestroy|MainActivity: -------"-->
+D/SecondActivity: onPause
+D/MainActivity: onDestroy
+D/MainActivity: -------
+D/MainActivity: onCreate
+D/MainActivity: onStart
+D/MainActivity: onResume
+D/SecondActivity: onStop
+D/SecondActivity: onDestroy
+  <!--/SNIP-->
+  <p>Surprise : contrairement à Retour, Up <strong>détruit puis recrée</strong> MainActivity (nouveau séparateur). Avec le mode de lancement par défaut (<code>standard</code>), la navigation vers le parent remplace l'instance existante par une nouvelle. Le texte saisi et la réponse affichée sont perdus.</p>
+  </details>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Pour aller plus loin (hors énoncé)</p>
+    <p>Déclarer MainActivity en <code>singleTop</code> dans le manifeste fait revenir Up sur l'instance existante : le journal devient <code>onRestart → onStart → onResume</code>, comme avec Retour, et le texte saisi comme la réponse restent affichés. Le projet <code>TwoActivitiesLifecycle</code> de ce site utilise cette variante (vérifié sur l'émulateur).</p>
+  </div></div>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/AndroidManifest.xml" from="android:launchMode" before="2" to="windowSoftInputMode" mark="launchMode" note="" title="AndroidManifest.xml (variante)"-->
+
+  <h3>5. Faire pivoter l'appareil</h3>
+  <p>Faites pivoter l'appareil dans l'Activity principale, puis dans la seconde, à différents moments. Observez le journal <em>et</em> l'écran.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Rotation sur l'émulateur</p>
+    <p>Utilisez les boutons de rotation de la barre latérale de l'émulateur, ou <kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd> (macOS : <kbd>Cmd</kbd>+<kbd>←</kbd>/<kbd>→</kbd> ; anciennes versions : <kbd>Ctrl</kbd>+<kbd>F11</kbd>). Si l'écran ne pivote pas, activez la rotation automatique dans les réglages rapides de l'appareil virtuel.</p>
+  </div></div>
+  <details class="reveal"><summary>Voir le journal obtenu (rotation dans MainActivity)</summary>
+  <!--SNIP lang="log" title="Logcat · rotation dans MainActivity"-->
+D/MainActivity: onPause
+D/MainActivity: onStop
+D/MainActivity: onDestroy
+D/MainActivity: -------
+D/MainActivity: onCreate
+D/MainActivity: onStart
+D/MainActivity: onResume
+  <!--/SNIP-->
+  <p>L'Activity est entièrement détruite puis recréée. À l'écran, la réponse affichée disparaît : c'est le défaut que vous corrigerez à la tâche 2.</p>
+  </details>
+  <details class="reveal"><summary>Voir le journal obtenu (rotation dans SecondActivity)</summary>
+  <!--SNIP lang="log" title="Logcat · rotation dans SecondActivity"-->
+D/SecondActivity: onPause
+D/SecondActivity: onStop
+D/SecondActivity: onDestroy
+D/SecondActivity: -------
+D/SecondActivity: onCreate
+D/SecondActivity: onStart
+D/SecondActivity: onResume
+  <!--/SNIP-->
+  <p>Seule SecondActivity est recréée : MainActivity, arrêtée dans la pile, n'est pas concernée tant qu'elle n'est pas affichée. Le message reçu reste affiché, car il est relu dans l'Intent à chaque <code>onCreate()</code>.</p>
+  <!--IMG src="images/tp5/second-paysage.png" alt="Second Activity en paysage après rotation : Message Received, Bonjour" caption="Après la rotation, le message vient toujours de l'Intent" phone width="460"-->
+  </details>
+
+  <h3>6. Fermer l'application depuis les applications récentes</h3>
+  <p>Ouvrez l'écran des applications récentes (bouton carré, ou balayage vers le haut avec maintien), puis fermez l'application d'un balayage vers le haut.</p>
+  <details class="reveal"><summary>Voir le journal obtenu</summary>
+  <!--SNIP lang="log" title="Logcat · fermeture depuis les récentes"-->
+D/MainActivity: onPause
+D/MainActivity: onStop
+D/MainActivity: onDestroy
+  <!--/SNIP-->
+  <p>Sur l'émulateur Pixel 8 (API 34), l'ouverture de l'écran des récentes ne déclenche encore aucun rappel : l'aperçu de l'application reste « vivant ». C'est le balayage qui termine l'Activity, puis le système tue le processus. Sur d'autres appareils, <code>onPause()</code> peut apparaître dès l'ouverture des récentes. Si vous relancez ensuite l'application, tout repart de zéro : séparateur, <code>onCreate</code>, <code>onStart</code>, <code>onResume</code>.</p>
+  </details>
+
+  <h3>7. Passer par l'écran d'accueil</h3>
+  <p>Relancez l'application, revenez à l'écran d'accueil, puis relancez-la depuis son icône.</p>
+  <details class="reveal"><summary>Voir le journal obtenu</summary>
+  <!--SNIP lang="log" title="Logcat · accueil, puis relance"-->
+D/MainActivity: onPause
+D/MainActivity: onStop
+D/MainActivity: onRestart
+D/MainActivity: onStart
+D/MainActivity: onResume
+  <!--/SNIP-->
+  <p>L'accueil arrête l'Activity sans la détruire (<code>onPause</code>, <code>onStop</code>). À la relance, la même instance reprend (<code>onRestart</code>, <code>onStart</code>, <code>onResume</code>).</p>
+  </details>
+
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">À observer (énoncé)</p>
+    <ul>
+      <li><strong>Rotation</strong> : la séquence complète <code>onPause → onStop → onDestroy → ------- → onCreate → onStart → onResume</code> apparaît. L'Activity est entièrement recréée.</li>
+      <li><strong>Passage à SecondActivity</strong> : MainActivity passe par <code>onPause</code> puis <code>onStop</code>, mais pas par <code>onDestroy</code> : elle reste dans la pile.</li>
+      <li><strong>Retour</strong> : SecondActivity est détruite, et MainActivity repasse par <code>onRestart → onStart → onResume</code>.</li>
+    </ul>
+  </div></div>
+
+  <details class="reveal"><summary>Récapitulatif pour le compte rendu</summary>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>Rappels observés</th></tr></thead>
+    <tbody>
+      <tr><td>Lancement</td><td>Main : <code>onCreate → onStart → onResume</code></td></tr>
+      <tr><td>Send</td><td>Main : <code>onPause</code> · Second : <code>onCreate → onStart → onResume</code> · Main : <code>onStop</code></td></tr>
+      <tr><td>Reply</td><td>Second : <code>End SecondActivity → onPause</code> · Main : <code>onRestart → onStart → onResume</code> · Second : <code>onStop → onDestroy</code></td></tr>
+      <tr><td>Retour</td><td>Comme Reply, sans « End SecondActivity »</td></tr>
+      <tr><td>Flèche Up</td><td>Second : <code>onPause</code> · Main : <code>onDestroy</code>, puis nouvelle instance <code>onCreate → onStart → onResume</code> · Second : <code>onStop → onDestroy</code></td></tr>
+      <tr><td>Rotation</td><td>L'Activity affichée : <code>onPause → onStop → onDestroy → onCreate → onStart → onResume</code></td></tr>
+      <tr><td>Fermeture depuis les récentes</td><td><code>onPause → onStop → onDestroy</code>, puis le processus est tué</td></tr>
+      <tr><td>Accueil puis relance</td><td><code>onPause → onStop</code>, puis <code>onRestart → onStart → onResume</code></td></tr>
+    </tbody>
+  </table></div>
+  </details>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-title="Changements de configuration et état d'instance" data-min="10">
+  <p>Selon les ressources du système et le comportement de l'utilisateur, chaque Activity peut être détruite et reconstruite bien plus souvent que vous ne le pensez. La rotation est le changement de configuration le plus courant, mais tous (langue, taille de police, mode sombre, clavier physique…) détruisent et recréent l'Activity en cours, comme si elle était neuve. Sans précaution, l'utilisateur perd sa position, ses données ou sa progression.</p>
+  <p>L'état de chaque Activity est stocké sous forme de paires clé/valeur dans un <code>Bundle</code> appelé <strong>état d'instance</strong> (<em>instance state</em>). Le système y enregistre des informations juste avant l'arrêt de l'Activity, puis le transmet à la nouvelle instance pour qu'elle se restaure. Pour ne rien perdre, implémentez <code>onSaveInstanceState()</code> : le système l'appelle quand l'Activity risque d'être détruite puis recréée.</p>
+  <p>Cet état est propre à une instance, pendant la session en cours. Si l'utilisateur ferme l'application puis la relance, il est perdu.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Besoin</th><th>Outil</th></tr></thead>
+    <tbody>
+      <tr><td>Petites données d'interface, survivre à une rotation</td><td><code>onSaveInstanceState()</code> / <code>Bundle</code> (ce TP)</td></tr>
+      <tr><td>Données d'écran plus lourdes, survivre à une rotation</td><td><code>ViewModel</code> (TP 10)</td></tr>
+      <tr><td>Survivre à la fermeture de l'application</td><td><code>SharedPreferences</code>, SQLite, Room (TP 8 à 11)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ce qui est déjà conservé, et ce qui ne l'est pas</h3>
+  <ul>
+    <li><strong>SecondActivity</strong> n'est pas affectée par la rotation : son contenu est reconstruit à partir de son layout et de l'Intent qui l'a démarrée, toujours disponible à chaque <code>onCreate()</code>.</li>
+    <li><strong>Le texte des <code>EditText</code></strong> est conservé : le système enregistre automatiquement l'état de certaines vues, à condition qu'elles aient un <code>android:id</code>.</li>
+    <li><strong>Les deux <code>TextView</code> de réponse</strong> de l'Activity principale ne le sont pas : invisibles par défaut, ils ne deviennent visibles qu'à la réception d'une réponse, par du code. C'est leur état qu'il faut préserver.</li>
+  </ul>
+  <p><strong>Vérifiez-le</strong> : envoyez un message, répondez, puis faites pivoter l'appareil dans MainActivity. La réponse disparaît, alors que le champ garde son texte.</p>
+  <div class="phones land">
+    <!--IMG src="images/tp5/reponse-portrait.png" alt="Portrait : Reply Received, Salut ! et Bonjour dans le champ" caption="Avant la rotation" phone width="190"-->
+    <!--IMG src="images/tp5/rotation-sans-sauvegarde.png" alt="Paysage : la réponse a disparu, le champ contient toujours Bonjour" caption="Après : la réponse a disparu, pas le texte du champ" phone width="430"-->
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-title="Enregistrer l'état avec onSaveInstanceState()" data-min="10">
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity</code>.</li>
+    <li>Ajoutez ce squelette de <code>onSaveInstanceState()</code>, ou insérez-le avec <strong>Code &gt; Override Methods…</strong> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java"-->
+@Override
+public void onSaveInstanceState(Bundle outState) {
+    super.onSaveInstanceState(outState);
+}
+  <!--/SNIP-->
+  <ol class="steps-list" start="3">
+    <li>Vérifiez si l'en-tête est visible. Si c'est le cas, placez cet état de visibilité dans le <code>Bundle</code> avec la méthode <code>putBoolean()</code> et la clé <code>"reply_visible"</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onSaveInstanceState)"-->
+if (mReplyHeadTextView.getVisibility() == View.VISIBLE) {
+    outState.putBoolean("reply_visible", true);
+}
+  <!--/SNIP-->
+  <p>Rappel : l'en-tête et le texte de réponse sont invisibles tant que la seconde Activity n'a pas renvoyé de réponse. Si l'en-tête est visible, il y a donc des données de réponse à enregistrer. Seul cet état de visibilité nous intéresse : le texte de l'en-tête ne change jamais, inutile de l'enregistrer.</p>
+  <ol class="steps-list" start="4">
+    <li>Dans ce même bloc <code>if</code>, ajoutez le texte de la réponse au <code>Bundle</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onSaveInstanceState)"-->
+outState.putString("reply_text", mReplyTextView.getText().toString());
+  <!--/SNIP-->
+  <p>Si l'en-tête est visible, on peut supposer que la réponse l'est aussi : inutile de tester ou d'enregistrer sa visibilité. Seul son texte est placé dans le <code>Bundle</code>, avec la clé <code>"reply_text"</code>. La méthode complète :</p>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/java/sn/uasz/massaly/twoactivities/MainActivity.java" from="public void onSaveInstanceState" before="1" to="mReplyTextView.getText().toString());" plus="2" hl="4-10" title="MainActivity.java (onSaveInstanceState)"-->
+  <p>On n'enregistre que l'état des vues susceptibles de changer après la création de l'Activity. Les autres (<code>EditText</code>, <code>Button</code>) sont recréées à partir du layout, et le système conserve lui-même le contenu des <code>EditText</code>.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bonne pratique</p>
+    <p>Déclarez les clés comme constantes, par exemple <code>private static final String KEY_REPLY_VISIBLE = "reply_visible";</code>. Une faute de frappe entre l'enregistrement et la restauration ne provoque aucune erreur : simplement une donnée perdue.</p>
+  </div></div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Bon à savoir</p>
+    <ul>
+      <li><strong>Override Methods</strong> génère <code>protected void onSaveInstanceState(@NonNull Bundle outState)</code> ; la version <code>public</code> de l'énoncé compile aussi.</li>
+      <li>Pour les applications qui ciblent Android 9 (API 28) ou plus, comme la vôtre, <code>onSaveInstanceState()</code> est appelée <strong>après</strong> <code>onStop()</code>.</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-title="Restaurer l'état dans onCreate()" data-min="15">
+  <p>Une fois l'état enregistré, il faut le restaurer quand l'Activity est recréée, à l'un de ces deux endroits :</p>
+  <ul>
+    <li><code>onCreate()</code> : le plus souvent le meilleur choix, car l'interface, état compris, est disponible le plus tôt possible ;</li>
+    <li><code>onRestoreInstanceState()</code>, appelée après <code>onStart()</code> lors d'une recréation : pratique pour restaurer l'état une fois toute l'initialisation terminée, ou pour laisser des sous-classes décider d'utiliser votre implémentation.</li>
+  </ul>
+  <ol class="steps-list">
+    <li>Dans <code>onCreate()</code>, <strong>après</strong> l'initialisation des variables de vue avec <code>findViewById()</code>, ajoutez un test qui vérifie que <code>savedInstanceState</code> n'est pas <code>null</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)" hl="6-8"-->
+// Initialiser toutes les variables de vue
+mMessageEditText = findViewById(R.id.editText_main);
+mReplyHeadTextView = findViewById(R.id.text_header_reply);
+mReplyTextView = findViewById(R.id.text_message_reply);
+
+// Restaurer l'état
+if (savedInstanceState != null) {
+}
+  <!--/SNIP-->
+  <p>À la création de l'Activity, le système passe le <code>Bundle</code> d'état à <code>onCreate()</code> comme unique argument. Au premier appel, au démarrage de l'application, il vaut <code>null</code> : il n'existe encore aucun état. Après une recréation, il contient les données enregistrées dans <code>onSaveInstanceState()</code>.</p>
+  <ol class="steps-list" start="2">
+    <li>Dans ce test, récupérez la visibilité enregistrée (<code>true</code> ou <code>false</code>) avec la clé <code>"reply_visible"</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)" hl="2-3"-->
+if (savedInstanceState != null) {
+    boolean isVisible =
+            savedInstanceState.getBoolean("reply_visible");
+}
+  <!--/SNIP-->
+  <p>Si la clé est absente du <code>Bundle</code>, <code>getBoolean()</code> renvoie <code>false</code> par défaut. C'est le cas quand aucune réponse n'était affichée au moment de la rotation.</p>
+  <ol class="steps-list" start="3">
+    <li>Sous la ligne précédente, ajoutez un test sur la variable <code>isVisible</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)"-->
+if (isVisible) {
+}
+  <!--/SNIP-->
+  <p>S'il existe une clé <code>reply_visible</code> dans le <code>Bundle</code>, et donc que <code>isVisible</code> vaut <code>true</code>, il faut restaurer l'état.</p>
+  <ol class="steps-list" start="4">
+    <li>Dans le test <code>isVisible</code>, rendez l'en-tête visible :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)"-->
+mReplyHeadTextView.setVisibility(View.VISIBLE);
+  <!--/SNIP-->
+  <ol class="steps-list" start="5">
+    <li>Récupérez le texte de la réponse dans le <code>Bundle</code> avec la clé <code>"reply_text"</code> et affichez-le dans le <code>TextView</code> de réponse :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)"-->
+mReplyTextView.setText(savedInstanceState.getString("reply_text"));
+  <!--/SNIP-->
+  <ol class="steps-list" start="6">
+    <li>Rendez également visible le <code>TextView</code> de la réponse :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)"-->
+mReplyTextView.setVisibility(View.VISIBLE);
+  <!--/SNIP-->
+  <p>La fin de <code>onCreate()</code> devient :</p>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/java/sn/uasz/massaly/twoactivities/MainActivity.java" from="// Initialiser toutes les variables de vue" to="mReplyTextView.setVisibility(View.VISIBLE);" plus="2" hl="6-19" title="MainActivity.java (fin de onCreate)"-->
+  <ol class="steps-list" start="7">
+    <li>Exécutez l'application. Envoyez un message, répondez, puis faites pivoter l'appareil : la réponse reste affichée.</li>
+  </ol>
+  <div class="phones land">
+    <!--IMG src="images/tp5/rotation-sans-sauvegarde.png" alt="Paysage, sans sauvegarde : la réponse a disparu" caption="Tâche 1 seule : réponse perdue" phone width="360"-->
+    <!--IMG src="images/tp5/rotation-avec-sauvegarde.png" alt="Paysage, avec sauvegarde : Reply Received et Salut ! sont toujours affichés" caption="Avec la tâche 2 : réponse conservée" phone width="360"-->
+  </div>
+  <p>Le journal est identique à celui de l'étape 5 (<code>onPause → onStop → onDestroy → ------- → onCreate → onStart → onResume</code>) : l'Activity est toujours recréée, mais la nouvelle instance relit son état dans le <code>Bundle</code>.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Pièges classiques</p>
+    <ul>
+      <li>Placer la restauration <strong>avant</strong> les <code>findViewById()</code> : les variables de vue valent encore <code>null</code>, et l'application plante avec <code>NullPointerException</code>.</li>
+      <li>Oublier le test <code>savedInstanceState != null</code> : au premier lancement, <code>savedInstanceState.getBoolean(...)</code> provoque une <code>NullPointerException</code>.</li>
+      <li>Oublier <code>super.onSaveInstanceState(outState)</code> : le système n'enregistre plus l'état automatique des vues, et le texte des <code>EditText</code> est perdu.</li>
+    </ul>
+  </div></div>
+  <p>Le schéma est toujours le même : <strong>écrire</strong> dans <code>outState</code> (<code>onSaveInstanceState</code>), puis <strong>lire</strong> dans <code>savedInstanceState</code> (<code>onCreate</code>), avec les mêmes clés.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <ul>
+      <li>Après une rotation, la réponse et son en-tête restent affichés.</li>
+      <li>Sans réponse affichée, une rotation ne fait rien apparaître.</li>
+      <li>Après une fermeture depuis les récentes, l'application repart de zéro : c'est normal, l'état d'instance ne survit pas à la session.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-title="Dépannage" data-min="à la demande">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><code>SuperNotCalledException: Activity did not call through to super.onStop()</code></td><td>Rappel copié-collé avec le mauvais <code>super.…()</code></td><td>Chaque rappel appelle sa propre méthode de la classe mère.</td></tr>
+      <tr><td>Rien n'apparaît dans Logcat</td><td>Mauvais appareil ou processus sélectionné, filtre trop strict</td><td>Choisissez l'émulateur en haut de Logcat ; filtrez sur <code>Activity</code>.</td></tr>
+      <tr><td>Un rappel manque dans le journal</td><td>Méthode non redéfinie, mal nommée, ou qui journalise un autre nom</td><td>Vérifiez <code>@Override</code> : une faute de nom donne une erreur de compilation.</td></tr>
+      <tr><td>L'émulateur ne pivote pas</td><td>Rotation automatique désactivée</td><td>Activez-la dans les réglages rapides, puis <kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd>.</td></tr>
+      <tr><td>La réponse disparaît après une rotation</td><td><code>onSaveInstanceState()</code> absente, ou clés différentes entre écriture et lecture</td><td>Mêmes clés des deux côtés (idéalement des constantes).</td></tr>
+      <tr><td><code>NullPointerException</code> dans <code>onCreate()</code> au lancement</td><td>Pas de test <code>savedInstanceState != null</code>, ou restauration avant les <code>findViewById()</code></td><td>Restaurez après les <code>findViewById()</code>, dans le test.</td></tr>
+      <tr><td>Le texte des champs est perdu à la rotation</td><td><code>super.onSaveInstanceState(outState)</code> oublié, ou <code>EditText</code> sans <code>android:id</code></td><td>Appelez la méthode de la classe mère ; donnez un identifiant au champ.</td></tr>
+      <tr><td>La réponse disparaît après la flèche Up</td><td>Up recrée MainActivity (mode de lancement <code>standard</code>)</td><td>Comportement attendu ; Retour la conserve. Hors énoncé : <code>android:launchMode="singleTop"</code>.</td></tr>
+      <tr><td>La réponse disparaît après une fermeture depuis les récentes</td><td>L'état d'instance ne vit que pendant la session</td><td>Normal ; pour conserver des données, <code>SharedPreferences</code> ou une base (TP 8 à 11).</td></tr>
+      <tr><td>La copie remplace TwoActivities sur l'appareil</td><td>Même <code>applicationId</code></td><td>Changez <code>applicationId</code> dans <code>app/build.gradle.kts</code> (étape 2).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-title="Résumé et quiz" data-min="10">
+  <h3>Résumé</h3>
+  <ul>
+    <li>Le <strong>cycle de vie</strong> d'une Activity est l'ensemble des états qu'elle traverse, de sa création jusqu'au moment où le système Android récupère ses ressources.</li>
+    <li>Quand l'utilisateur navigue d'une Activity à l'autre, ou entre votre application et d'autres, chaque Activity change d'état dans son cycle de vie.</li>
+    <li>À chaque état correspond une méthode de rappel que vous pouvez redéfinir dans votre classe d'Activity : <code>onCreate()</code>, <code>onStart()</code>, <code>onPause()</code>, <code>onRestart()</code>, <code>onResume()</code>, <code>onStop()</code> et <code>onDestroy()</code>.</li>
+    <li>Redéfinir une méthode de rappel permet d'ajouter un comportement exécuté quand l'Activity entre dans l'état correspondant.</li>
+    <li>Android Studio insère des squelettes de méthodes redéfinies avec <strong>Code &gt; Override Methods…</strong>.</li>
+    <li>Les <strong>changements de configuration</strong>, comme la rotation, provoquent la destruction de l'Activity et sa recréation comme si elle était neuve.</li>
+    <li>Une partie de l'état est conservée automatiquement lors d'un changement de configuration, notamment le contenu des <code>EditText</code>. Toutes les autres données doivent être enregistrées explicitement.</li>
+    <li>L'<strong>état d'instance</strong> s'enregistre dans <code>onSaveInstanceState()</code>, sous forme de paires clé/valeur dans un <code>Bundle</code>. Les méthodes du <code>Bundle</code> (<code>putString</code>, <code>getBoolean</code>…) permettent d'y écrire et d'y lire des données.</li>
+    <li>L'état se restaure de préférence dans <code>onCreate()</code>, ou dans <code>onRestoreInstanceState()</code>.</li>
+  </ul>
+
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>États et rappels</strong> : les états du cycle de vie d'une Activity et l'ordre d'appel de leurs méthodes de rappel.</li>
+    <li><strong>Observer le cycle de vie</strong> : journaliser chaque rappel et filtrer Logcat pour suivre les transitions.</li>
+    <li><strong>Changements de configuration</strong> : une rotation détruit et recrée l'Activity, et seuls certains états de vues sont conservés automatiquement.</li>
+    <li><strong>Sauvegarder l'état</strong> : enregistrer l'état d'interface dans <code>onSaveInstanceState()</code> avec un <code>Bundle</code>.</li>
+    <li><strong>Restaurer l'état</strong> : le restaurer dans <code>onCreate()</code>, en testant <code>savedInstanceState != null</code>.</li>
+    <li><strong>Choisir le bon outil</strong> : <code>Bundle</code> d'état d'instance, <code>ViewModel</code> ou stockage persistant, selon le besoin.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="b">
+      <p class="q-t">1. Dans quel ordre les rappels sont-ils appelés au lancement de l'application ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>onStart → onCreate → onResume</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>onCreate → onStart → onResume</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>onCreate → onResume → onStart</code></span></button>
+      </div>
+      <p class="expl">Créée, puis visible (<code>onStart</code>), puis au premier plan et interactive (<code>onResume</code>).</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">2. Vous faites pivoter l'appareil dans MainActivity. Que se passe-t-il ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>onPause → onResume</code> seulement</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>onStop → onRestart → onStart</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>onPause → onStop → onDestroy</code>, puis <code>onCreate → onStart → onResume</code></span></button>
+      </div>
+      <p class="expl">Un changement de configuration détruit l'Activity et la recrée entièrement.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">3. Vous appuyez sur Send. Que devient MainActivity ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Elle passe par <code>onPause</code> puis <code>onStop</code>, et reste dans la pile.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Elle est détruite (<code>onDestroy</code>).</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Elle reste au premier plan, derrière SecondActivity.</span></button>
+      </div>
+      <p class="expl">Elle est arrêtée mais conservée : au retour, elle repasse par <code>onRestart → onStart → onResume</code>.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">4. Après une rotation, la réponse disparaît mais le champ garde son texte. Pourquoi ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Le champ est un <code>EditText</code>, qui ne peut pas être effacé.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Le système enregistre automatiquement le contenu des <code>EditText</code> qui ont un identifiant, pas la visibilité ni le texte modifiés par code dans un <code>TextView</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>La réponse est stockée dans l'Intent de SecondActivity.</span></button>
+      </div>
+      <p class="expl">D'où <code>onSaveInstanceState()</code>, qui enregistre la visibilité et le texte de la réponse.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">5. L'application plante avec <code>SuperNotCalledException</code> juste après l'ajout des rappels. Cause probable ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Un rappel est déclaré <code>public</code> au lieu de <code>protected</code>.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Il manque une instruction <code>Log.d()</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Un rappel copié-collé appelle le mauvais <code>super.…()</code>, par exemple <code>super.onStart()</code> dans <code>onStop()</code>.</span></button>
+      </div>
+      <p class="expl">Chaque rappel doit appeler sa propre méthode de la classe mère ; <code>public</code> est autorisé.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">6. L'utilisateur ferme l'application depuis les récentes, puis la relance. La réponse est-elle toujours là ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Non : l'état d'instance ne vit que pendant la session ; il faudrait <code>SharedPreferences</code> ou une base de données.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Oui, grâce à <code>onSaveInstanceState()</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Oui, grâce à <code>onRestoreInstanceState()</code>.</span></button>
+      </div>
+      <p class="expl">Le <code>Bundle</code> d'état sert aux recréations pendant la session (rotation, manque de mémoire), pas à la persistance.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Code complet de la solution</h3>
+  <p>Les fichiers du projet <code>TwoActivitiesLifecycle</code>, tels qu'ils sont dans le dépôt.</p>
+  <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
+    <button type="button" role="tab" id="tab-tp5-main" aria-selected="true" aria-controls="tp5-main">MainActivity.java</button>
+    <button type="button" role="tab" id="tab-tp5-second" aria-selected="false" aria-controls="tp5-second">SecondActivity.java</button>
+    <button type="button" role="tab" id="tab-tp5-manifest" aria-selected="false" aria-controls="tp5-manifest">AndroidManifest.xml</button>
+  </div>
+  <div class="tabpanel" id="tp5-main" role="tabpanel" aria-labelledby="tab-tp5-main">
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/java/sn/uasz/massaly/twoactivities/MainActivity.java" hl="44-46,53-66,69-103,105-115" note="Les lignes surlignées sont celles ajoutées au code du TP 3."-->
+  </div>
+  <div class="tabpanel" id="tp5-second" role="tabpanel" aria-labelledby="tab-tp5-second" hidden>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/java/sn/uasz/massaly/twoactivities/SecondActivity.java" hl="18-19,38-40,51-85,93" note="Les lignes surlignées sont celles ajoutées au code du TP 3."-->
+  </div>
+  <div class="tabpanel" id="tp5-manifest" role="tabpanel" aria-labelledby="tab-tp5-manifest" hidden>
+  <!--CODE path="TwoActivitiesLifecycle/app/src/main/AndroidManifest.xml" mark="launchMode" note="La ligne surlignée est la variante singleTop de l'étape 5 (hors énoncé) : la flèche Up revient sur l'instance existante."-->
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/guide/components/activities/activity-lifecycle?hl=fr" target="_blank" rel="noopener">Le cycle de vie d'une Activity</a>.</li>
+    <li><a href="https://developer.android.com/topic/libraries/architecture/saving-states?hl=fr" target="_blank" rel="noopener">Enregistrer les états de l'interface utilisateur</a>.</li>
+    <li><a href="https://developer.android.com/guide/topics/resources/runtime-changes?hl=fr" target="_blank" rel="noopener">Gérer les changements de configuration</a>.</li>
+  </ul>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Et ensuite ?</p>
+    <p>Pour des données qui doivent survivre à la fermeture de l'application, le cours présente plus loin <code>SharedPreferences</code>, SQLite et Room (TP 8 à 11), et le <code>ViewModel</code> pour les données d'écran plus lourdes (TP 10).</p>
+  </div></div>
+</section>

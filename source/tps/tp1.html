@@ -1,0 +1,675 @@
+<!--META
+{
+  "id": "tp1",
+  "num": 1,
+  "slug": "tp1-hello-world",
+  "title": "Android Studio et Hello World",
+  "h1": "Installez Android Studio et lancez votre première application",
+  "lede": "Vous installez l'IDE officiel d'Android, vous créez l'application <em>Hello World</em> à partir d'un projet vide, vous l'exécutez sur un émulateur (et, si possible, sur votre téléphone), puis vous ajoutez un message de journal que vous retrouvez dans Logcat.",
+  "summary": "Installer l'IDE, créer un projet Java à partir d'un modèle, explorer ses fichiers, l'exécuter sur un émulateur, modifier Gradle et lire ses premiers logs.",
+  "chips": ["Android Studio", "Émulateur (AVD)", "Gradle", "Manifeste", "Logcat"],
+  "pills": ["Java", "minSdk 24 → 26"],
+  "level": "Débutant",
+  "result_img": "images/tp1/hello-world.png",
+  "result_alt": "L'application Hello World sur l'émulateur : la barre d'application affiche Hello World",
+  "result_text": "Une application d'un seul écran, dont la barre affiche « Hello World », qui tourne sur l'émulateur et écrit un message dans Logcat.",
+  "result_note": "Projet de référence : <code>LABS/Lab1</code>",
+  "goals": [
+    "Installer Android Studio et vérifier que le SDK est complet.",
+    "Créer un projet Android en Java et y ajouter une Activity de démarrage.",
+    "Vous repérer dans un projet : <code>manifests</code>, <code>java</code>, <code>res</code>, scripts Gradle.",
+    "Créer un émulateur et y exécuter l'application, ou la lancer sur votre téléphone.",
+    "Modifier la configuration Gradle puis la synchroniser.",
+    "Écrire des messages avec <code>Log.d()</code> et les filtrer dans Logcat."
+  ],
+  "diagram": "build",
+  "diagram_title": "Du code à l'écran"
+}
+-->
+
+<!-- ================================================================== 1 -->
+<section class="step" data-title="Avant de commencer" data-min="5">
+  <p>Dans ce TP, vous installez <strong>Android Studio</strong>, l'environnement de développement officiel d'Android. Vous créez ensuite votre première application, <em>Hello World</em>, et vous l'exécutez sur un émulateur puis, si vous en avez un, sur un appareil physique. Vous terminez en ajoutant un message de journal que vous retrouvez dans l'outil <strong>Logcat</strong>.</p>
+
+  <h3>Ce que vous allez construire</h3>
+  <p>Une application très simple qui affiche un seul écran, une <strong>Activity</strong>. Rien à programmer pour l'instant : l'objectif est de maîtriser la chaîne complète <em>créer → construire → exécuter</em>.</p>
+  <!--IMG src="images/tp1/hello-world.png" alt="L'application Hello World sur l'émulateur Pixel 8" caption="Le résultat attendu, sur l'émulateur" phone width="230"-->
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Une Activity ?</p>
+    <p>Une Activity est un écran de l'application, avec lequel l'utilisateur réalise une tâche précise. C'est la brique de base de toute application Android. Vous l'étudierez en détail au <a href="tp3-activities-intents.html">TP 3</a>.</p>
+  </div></div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Vous savez développer des applications orientées objet dans un IDE (Eclipse, IntelliJ IDEA, NetBeans…).</li>
+    <li>Vous programmez en <strong>Java</strong> : ce TP n'explique ni la POO ni le langage.</li>
+  </ul>
+
+  <h3>Ce dont vous avez besoin</h3>
+  <ul>
+    <li>Un ordinateur sous Windows, Linux ou macOS, avec <strong>au moins 8 Go d'espace disque libre</strong>.</li>
+    <li>Un accès Internet, ou un autre moyen de récupérer Android Studio et ses composants (SDK, images système).</li>
+    <li><strong>Android Studio Koala (2024.1.2)</strong> ou une version plus récente.</li>
+    <li><em>Facultatif (étape 7)</em> : un téléphone ou une tablette Android et un câble USB <strong>de données</strong>.</li>
+  </ul>
+
+  <h3>Comment utiliser ce guide</h3>
+  <ul>
+    <li>Chaque bloc de code indique <strong>le chemin du fichier</strong>. Le code affiché est celui du projet <code>Lab1</code>, qui compile et tourne : le bouton <strong>Copier</strong> le copie en entier.</li>
+    <li>Les encadrés violets <em>« Différence avec l'énoncé »</em> signalent ce qui a changé dans les versions récentes d'Android Studio par rapport aux figures du TP.</li>
+    <li>Chaque étape se termine par un <strong>point de contrôle</strong> jaune : ne passez à la suite que lorsqu'il est validé.</li>
+    <li>Pour naviguer : boutons <strong>Retour</strong> et <strong>Suivant</strong>, ou flèches <kbd>←</kbd> et <kbd>→</kbd> du clavier.</li>
+  </ul>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bloqué ?</p>
+    <p>L'étape 10, « Dépannage », rassemble les erreurs les plus fréquentes de ce TP et leur solution.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-title="Installer Android Studio" data-min="20">
+  <p>Android Studio est un IDE complet. Il réunit :</p>
+  <ul>
+    <li>un éditeur de code avancé et des modèles d'application ;</li>
+    <li>des outils de développement, de débogage, de test et d'analyse des performances ;</li>
+    <li>une large gamme d'émulateurs préconfigurés, en plus de la possibilité de tester sur votre propre appareil ;</li>
+    <li>la génération d'applications de production et leur publication sur le Google Play Store.</li>
+  </ul>
+  <p>Il fonctionne sous Windows, Linux et macOS, et il est livré avec une version récente d'<strong>OpenJDK</strong> : inutile d'installer Java séparément.</p>
+
+  <h3>Installer l'IDE</h3>
+  <ol class="steps-list">
+    <li>Rendez-vous sur le <a href="https://developer.android.com/studio?hl=fr" target="_blank" rel="noopener">site des développeurs Android</a>, téléchargez Android Studio et lancez l'installateur.</li>
+    <li>Acceptez la configuration par défaut à chaque étape de l'assistant. Vérifiez que <strong>tous les composants</strong> sont cochés.</li>
+    <li>À la fin, l'assistant télécharge des composants supplémentaires, dont le <strong>SDK Android</strong> (<em>Software Development Kit</em> : les bibliothèques et outils nécessaires pour compiler une application). Patientez : selon votre débit, cela peut prendre du temps, et certaines étapes semblent redondantes.</li>
+    <li>Android Studio démarre. Vérifiez que la fenêtre d'accueil <strong>Welcome to Android Studio</strong> s'affiche.</li>
+  </ol>
+
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Remarque</p>
+    <p>Android Studio évolue en permanence. Les dernières instructions d'installation et la configuration requise se trouvent sur la page <a href="https://developer.android.com/studio/install?hl=fr" target="_blank" rel="noopener">Installer Android Studio</a>. L'installation est presque identique d'une plateforme à l'autre.</p>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Prévoyez <strong>au moins 8 Go d'espace disque libre</strong>. Le SDK et les images système de l'émulateur occupent plusieurs gigaoctets. Une installation interrompue faute de place laisse un SDK incomplet, qui produit ensuite des erreurs de build difficiles à comprendre.</p>
+  </div></div>
+  <p>En cas de problème d'installation, consultez les <a href="https://developer.android.com/studio/releases?hl=fr" target="_blank" rel="noopener">notes de version d'Android Studio</a> ou demandez de l'aide à votre enseignant.</p>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>La fenêtre <strong>Welcome to Android Studio</strong> est affichée, avec le bouton <strong>New Project</strong>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-title="Créer le projet Hello World" data-min="15">
+  <h3>Préparation : activer la nouvelle interface</h3>
+  <ol class="steps-list">
+    <li>Ouvrez les paramètres : <strong>File &gt; Settings</strong> sous Windows et Linux, <strong>Android Studio &gt; Settings</strong> sous macOS. Allez dans <strong>Appearance &amp; Behavior &gt; New UI</strong>.</li>
+    <li>Cochez <strong>Enable new UI</strong> et <strong>Show main menu in a separate toolbar</strong>.</li>
+    <li>Cliquez sur <strong>OK</strong> puis redémarrez Android Studio : la mention <em>Requires restart</em> rappelle que c'est nécessaire.</li>
+  </ol>
+
+  <h3>Créer le projet</h3>
+  <ol class="steps-list">
+    <li>Dans la fenêtre <strong>Welcome to Android Studio</strong>, cliquez sur <strong>New Project</strong>.</li>
+    <li>Onglet <strong>Phone and Tablet</strong>, choisissez le modèle <strong>No Activity</strong>, puis <strong>Next</strong>. On part volontairement d'un projet sans Activity pour l'ajouter soi-même et comprendre chaque fichier généré.</li>
+    <li><strong>Name</strong> : <code>Hello World</code>.</li>
+    <li><strong>Package name</strong> : gardez <code>com.example.helloworld</code> ou mettez un nom de domaine inversé qui vous est propre. Le projet de référence utilise <code>sn.uasz.massaly.helloworld</code>.</li>
+    <li><strong>Save location</strong> : le dossier où ranger vos projets.</li>
+    <li><strong>Language</strong> : <code>Java</code>.</li>
+    <li><strong>Minimum SDK</strong> : <code>API 24: Android 7.0 (Nougat)</code>. Le SDK minimal est la plus ancienne version d'Android sur laquelle l'application pourra être installée.</li>
+    <li>Cliquez sur <strong>Finish</strong>. Android Studio crée le projet et le construit avec <strong>Gradle</strong>, le système de construction d'Android, qui compile le code, gère les dépendances et produit le fichier installable (APK). Attendez que la barre d'état, en bas, n'indique plus d'activité.</li>
+  </ol>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Astuce : le nom du package</p>
+    <p>Si vous ne publiez pas l'application, la valeur par défaut convient. Changer le package plus tard demande du travail : renommer le package Java, le <code>namespace</code> et l'<code>applicationId</code>.</p>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : le chemin du projet</p>
+    <p>Évitez les chemins qui contiennent des espaces, des accents ou des caractères spéciaux (par exemple <code>C:\Users\Aïssatou Diop\Mes projets</code>). Sous Windows, ils provoquent régulièrement des erreurs Gradle.</p>
+  </div></div>
+
+  <h3>Ajouter l'Activity principale</h3>
+  <p>Une Activity est généralement associée à un <strong>layout</strong>, un fichier XML qui décrit la disposition de l'écran. Android Studio propose des modèles d'Activity pour démarrer vite.</p>
+  <ol class="steps-list">
+    <li>Dans le volet <strong>Project</strong>, faites un clic droit sur le module <strong>app</strong>, puis <strong>New &gt; Activity &gt; Empty Views Activity</strong>.</li>
+    <li>Gardez le nom <code>MainActivity</code> : la suite du TP l'utilise.</li>
+    <li>Cochez <strong>Launcher Activity</strong> : cette Activity devient le point d'entrée, celle qui s'ouvre quand on touche l'icône de l'application.</li>
+    <li>Vérifiez que <strong>Generate a Layout File</strong> est coché : le layout s'appelle <code>activity_main</code>.</li>
+    <li>Vérifiez que <strong>Source Language</strong> vaut <code>Java</code> et <strong>Target Source Set</strong> <code>main</code>, puis cliquez sur <strong>Finish</strong>. Fermez la fenêtre <em>Tip of the day</em> si elle apparaît.</li>
+  </ol>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : Launcher Activity</p>
+    <p>Sans cette case, l'Activity n'est pas déclarée avec le filtre <code>MAIN</code>/<code>LAUNCHER</code> dans le manifeste, et Android Studio affiche <em>« Default Activity not found »</em> au lancement. Pour corriger, ajoutez l'<code>&lt;intent-filter&gt;</code> vu à l'étape 5.</p>
+  </div></div>
+
+  <h3>Les deux fichiers générés</h3>
+  <p>L'éditeur s'ouvre sur deux onglets. Cliquez sur <strong>activity_main.xml</strong> et choisissez le mode <strong>Design</strong> (en haut à droite de l'éditeur) : à gauche la palette de composants, au centre l'aperçu de l'écran, à droite les attributs. Le layout ne contient pour l'instant que son conteneur racine :</p>
+  <!--CODE path="Lab1/app/src/main/res/layout/activity_main.xml"-->
+  <p>Cliquez ensuite sur l'onglet <strong>MainActivity.java</strong> : voici le code produit par le modèle.</p>
+  <!--SNIP lang="java" title="app/src/main/java/sn/uasz/massaly/helloworld/MainActivity.java"-->
+package sn.uasz.massaly.helloworld;
+
+import android.os.Bundle;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+    }
+}
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>La figure du TP montre <code>EdgeToEdge.enable(this);</code>. Les versions récentes du modèle génèrent <code>WindowCompat.enableEdgeToEdge(getWindow());</code>. Les deux font la même chose : l'écran s'étend sous les barres système. Le bloc <code>setOnApplyWindowInsetsListener</code> ajoute ensuite une marge intérieure pour que le contenu ne passe pas sous ces barres. Il cherche la vue <code>R.id.main</code> : c'est pour cela que le layout porte <code>android:id="@+id/main"</code>.</p>
+  </div></div>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <ul>
+      <li>Les onglets <code>activity_main.xml</code> et <code>MainActivity.java</code> sont ouverts, sans erreur soulignée en rouge.</li>
+      <li>La barre d'état, en bas d'Android Studio, ne montre plus de tâche Gradle en cours.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-title="Explorer le projet et les scripts Gradle" data-min="15">
+  <h3>La vue « Android » du volet Project</h3>
+  <ol class="steps-list">
+    <li>Si le volet n'est pas ouvert, cliquez sur l'onglet <strong>Project</strong> dans la colonne d'onglets, à gauche.</li>
+    <li>Dans la liste déroulante en haut du volet, choisissez <strong>Android</strong>.</li>
+  </ol>
+  <p>Cette vue regroupe les fichiers <strong>par rôle</strong>. Elle diffère de l'arborescence réelle sur le disque, visible avec la vue <em>Project</em>.</p>
+  <!--SNIP lang="tree" title="Volet Project · vue Android"-->
+app/
+├── manifests/
+│   └── AndroidManifest.xml          # description de l'application
+├── java/
+│   ├── sn.uasz.massaly.helloworld/
+│   │   └── MainActivity             # votre code Java
+│   ├── sn.uasz.massaly.helloworld (androidTest)
+│   └── sn.uasz.massaly.helloworld (test)
+└── res/                             # ressources : layouts, textes, images…
+Gradle Scripts
+├── build.gradle.kts (Project: Hello_World)
+├── build.gradle.kts (Module :app)
+├── proguard-rules.pro
+├── gradle.properties
+├── gradle-wrapper.properties
+├── libs.versions.toml               # catalogue des versions
+├── local.properties                 # emplacement du SDK sur votre machine
+└── settings.gradle.kts
+  <!--/SNIP-->
+
+  <h3>Le fichier de build du projet</h3>
+  <p>Gradle permet d'ajouter des bibliothèques externes à votre build, sous forme de <strong>dépendances</strong>. Dépliez <strong>Gradle Scripts</strong> et ouvrez <strong>build.gradle.kts (Project: Hello_World)</strong>. Il contient les options communes à tous les modules ; vous aurez rarement à le modifier.</p>
+  <!--CODE path="Lab1/build.gradle.kts"-->
+  <p>Il déclare le plugin Android Gradle <strong>sans l'appliquer</strong> (<code>apply false</code>) : il le rend disponible pour les modules, qui l'appliqueront eux-mêmes. <code>libs.plugins.android.application</code> est un <strong>alias</strong> défini dans le catalogue <code>libs.versions.toml</code>, vu plus bas.</p>
+
+  <h3>Le fichier de build du module <code>app</code></h3>
+  <p>Ouvrez <strong>build.gradle.kts (Module :app)</strong>. C'est le fichier que vous modifierez le plus souvent : il configure l'application elle-même et liste ses dépendances. Voici son contenu à la création du projet :</p>
+  <!--SNIP lang="kts" title="app/build.gradle.kts" mark="minSdk"-->
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace = "sn.uasz.massaly.helloworld"
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId = "sn.uasz.massaly.helloworld"
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation(libs.activity.ktx)
+    implementation(libs.appcompat)
+    implementation(libs.constraintlayout)
+    implementation(libs.material)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.ext.junit)
+}
+  <!--/SNIP-->
+  <p class="small">La ligne surlignée est celle que vous modifierez à l'étape 8.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>plugins { … }</code></td><td>Applique le plugin Android pour un module de type « application ».</td></tr>
+      <tr><td><code>namespace</code></td><td>Package utilisé pour la classe <code>R</code> et le code généré.</td></tr>
+      <tr><td><code>compileSdk</code></td><td>Version du SDK utilisée pour <strong>compiler</strong>.</td></tr>
+      <tr><td><code>applicationId</code></td><td>Identifiant unique de l'application, sur l'appareil comme sur le Play Store.</td></tr>
+      <tr><td><code>minSdk</code></td><td>Plus ancienne version d'Android supportée (API 24 = Android 7.0).</td></tr>
+      <tr><td><code>targetSdk</code></td><td>Version pour laquelle l'application est conçue et testée.</td></tr>
+      <tr><td><code>versionCode</code> / <code>versionName</code></td><td>Numéro de version interne (entier, à incrémenter) et version affichée à l'utilisateur.</td></tr>
+      <tr><td><code>buildTypes { release { … } }</code></td><td>Réglages de la version publiée (optimisation du code). Ils ne touchent pas la version <em>debug</em> que vous lancez depuis l'IDE.</td></tr>
+      <tr><td><code>compileOptions</code></td><td>Version du langage Java utilisée pour compiler le code source.</td></tr>
+      <tr><td><code>dependencies { … }</code></td><td>Bibliothèques utilisées : <code>implementation</code> pour l'application, <code>testImplementation</code> pour les tests locaux (JVM), <code>androidTestImplementation</code> pour les tests instrumentés (sur appareil).</td></tr>
+    </tbody>
+  </table></div>
+  <p>Retenez la différence entre <code>minSdk</code>, <code>targetSdk</code> et <code>compileSdk</code>, revue dans la leçon 1.0 du cours.</p>
+
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé : Groovy ou Kotlin DSL</p>
+    <p>Les figures du TP montrent des fichiers <code>build.gradle</code> (syntaxe Groovy). Selon votre version d'Android Studio, vous aurez des fichiers <code>build.gradle.kts</code> (syntaxe Kotlin), comme le projet de référence. Les informations sont les mêmes, seule la syntaxe change. Ne mélangez jamais les deux dans un même fichier.</p>
+  </div></div>
+  <div class="tabs" role="tablist" aria-label="Syntaxe du fichier de build">
+    <button type="button" role="tab" id="tab-tp1-kts" aria-selected="true" aria-controls="tp1-kts">Kotlin DSL (votre projet)</button>
+    <button type="button" role="tab" id="tab-tp1-groovy" aria-selected="false" aria-controls="tp1-groovy">Groovy (figures de l'énoncé)</button>
+  </div>
+  <div class="tabpanel" id="tp1-kts" role="tabpanel" aria-labelledby="tab-tp1-kts">
+  <!--SNIP lang="kts" title="app/build.gradle.kts (extrait)"-->
+defaultConfig {
+    applicationId = "sn.uasz.massaly.helloworld"
+    minSdk = 24              // un signe =
+    targetSdk = 37
+    versionName = "1.0"      // guillemets doubles obligatoires
+}
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp1-groovy" role="tabpanel" aria-labelledby="tab-tp1-groovy" hidden>
+  <!--SNIP lang="groovy" title="app/build.gradle (extrait)"-->
+defaultConfig {
+    applicationId "com.example.helloworld"
+    minSdk 24                // pas de signe =
+    targetSdk 34
+    versionName "1.0"
+}
+  <!--/SNIP-->
+  </div>
+
+  <h3>Le catalogue de versions</h3>
+  <p>Ouvrez <strong>libs.versions.toml</strong>. On y définit les dépendances et leurs versions de façon centralisée, sous forme d'<strong>alias</strong>, ensuite appelés dans le <code>build.gradle.kts</code> du module (par exemple <code>libs.appcompat</code>).</p>
+  <!--CODE path="Lab1/gradle/libs.versions.toml" title="gradle/libs.versions.toml"-->
+  <p>Le catalogue sépare <strong>quoi</strong> (la bibliothèque, dans <code>[libraries]</code>) et <strong>quelle version</strong> (dans <code>[versions]</code>). Pour mettre à jour une bibliothèque, on ne modifie qu'une ligne de <code>[versions]</code>. Les tirets des alias deviennent des points dans Gradle : <code>ext-junit</code> s'écrit <code>libs.ext.junit</code>.</p>
+  <p>Repliez <strong>Gradle Scripts</strong> en cliquant sur son triangle.</p>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Vous savez retrouver les trois fichiers de configuration du build (projet, module <code>app</code>, catalogue) et expliquer à quoi sert <code>minSdk</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-title="Explorer app, res et le manifeste" data-min="10">
+  <h3>Les dossiers <code>java</code> et <code>res</code></h3>
+  <p>Dépliez <strong>app</strong>, puis <strong>java</strong>, puis le package de l'application, et double-cliquez sur <strong>MainActivity</strong>. Le dossier <code>java</code> contient trois sous-dossiers :</p>
+  <ul>
+    <li><code>sn.uasz.massaly.helloworld</code> (ou le domaine que vous avez saisi) : tous les fichiers du package de l'application. Pour Hello World, seulement <code>MainActivity.java</code> ; l'extension <code>.java</code> est masquée dans cette vue.</li>
+    <li><code>(androidTest)</code> et <code>(test)</code> : les tests instrumentés et unitaires, présentés dans les leçons 3.2 et 6.1 du cours.</li>
+  </ul>
+  <p>Dépliez ensuite <strong>res</strong>, puis <strong>layout</strong>, et double-cliquez sur <strong>activity_main.xml</strong>. Le dossier <code>res</code> regroupe les <strong>ressources</strong> :</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Dossier</th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td><code>drawable</code></td><td>Images et formes dessinées.</td></tr>
+      <tr><td><code>layout</code></td><td>Les écrans, en XML. Une Activity porte en général le nom de son layout : <code>MainActivity</code> → <code>activity_main.xml</code>.</td></tr>
+      <tr><td><code>mipmap</code></td><td>Les icônes de l'application, en plusieurs densités.</td></tr>
+      <tr><td><code>values</code></td><td>Chaînes de caractères, couleurs, thèmes.</td></tr>
+      <tr><td><code>xml</code></td><td>Fichiers de configuration (règles de sauvegarde, etc.).</td></tr>
+    </tbody>
+  </table></div>
+  <p>Par exemple, le nom de l'application vient du fichier des chaînes :</p>
+  <!--CODE path="Lab1/app/src/main/res/values/strings.xml"-->
+
+  <h3>Le manifeste</h3>
+  <p>Le dossier <strong>manifests</strong> contient le fichier qui décrit l'application au système Android. Le système doit le connaître <strong>avant</strong> d'exécuter la moindre ligne de code. Chaque composant, et en particulier <strong>chaque Activity</strong>, doit y être déclaré. Dépliez <strong>manifests</strong> et ouvrez <strong>AndroidManifest.xml</strong> :</p>
+  <!--CODE path="Lab1/app/src/main/AndroidManifest.xml" mark="android:label|.MainActivity|exported|action.MAIN|category.LAUNCHER" note="Les lignes surlignées sont détaillées dans le tableau ci-dessous."-->
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut ou élément</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td><code>android:label="@string/app_name"</code></td><td>Le nom affiché sous l'icône. Il renvoie à la chaîne <code>app_name</code> de <code>res/values/strings.xml</code>.</td></tr>
+      <tr><td><code>android:icon</code> / <code>android:theme</code></td><td>L'icône et le thème visuel de l'application.</td></tr>
+      <tr><td><code>&lt;activity android:name=".MainActivity"&gt;</code></td><td>Déclare <code>MainActivity</code>. Le point initial signifie « dans le package de l'application ».</td></tr>
+      <tr><td><code>action.MAIN</code> + <code>category.LAUNCHER</code></td><td>Fait apparaître l'Activity dans le lanceur d'applications : c'est le point d'entrée.</td></tr>
+      <tr><td><code>android:exported="true"</code></td><td>Obligatoire depuis Android 12 (API 31) pour toute Activity qui possède un <code>&lt;intent-filter&gt;</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Deux pièges classiques</p>
+    <ul>
+      <li>Créer une Activity à la main (une simple classe Java) sans la déclarer dans le manifeste : la compilation réussit, mais l'application plante à l'exécution avec <code>ActivityNotFoundException</code>. L'assistant <strong>New &gt; Activity</strong> ajoute la déclaration ; une classe Java seule, non.</li>
+      <li>Oublier <code>android:exported</code> sur une Activity qui a un <code>&lt;intent-filter&gt;</code> : avec <code>targetSdk</code> ≥ 31, l'installation échoue.</li>
+    </ul>
+  </div></div>
+  <p>Vous déclarerez une seconde Activity au <a href="tp3-activities-intents.html">TP 3</a> et des filtres d'Intent au <a href="tp4-intents-implicites.html">TP 4</a>.</p>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Vous savez dire où se trouvent le code Java, le layout, le nom de l'application, et quelle partie du manifeste fait de <code>MainActivity</code> l'écran de démarrage.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-title="Créer un émulateur et lancer l'application" data-min="20">
+  <p>Le <strong>Device Manager</strong> (anciennement AVD Manager, <em>Android Virtual Device Manager</em>) crée des périphériques virtuels, aussi appelés émulateurs. Chacun simule un type d'appareil : matériel, niveau d'API, stockage, apparence. Vous testez ainsi plusieurs configurations sans posséder les appareils.</p>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p>L'émulateur demande plus que l'IDE : la <strong>virtualisation matérielle</strong> doit être activée dans le BIOS/UEFI et la machine doit avoir assez de mémoire vive.</p>
+  </div></div>
+
+  <h3>Créer un périphérique virtuel (AVD)</h3>
+  <ol class="steps-list">
+    <li>Ouvrez le Device Manager : menu <strong>Tools &gt; Device Manager</strong> (ou <strong>View &gt; Tool Windows &gt; Device Manager</strong>), ou son icône dans la barre latérale. Les périphériques existants sont listés ; sinon la liste est vide.</li>
+    <li>Cliquez sur <strong>+</strong> (<strong>Create Virtual Device</strong>). La fenêtre <strong>Select Hardware</strong> liste des appareils préconfigurés avec leur taille d'écran (<em>Size</em>), leur résolution et leur densité de pixels.</li>
+    <li>Choisissez un modèle récent, par exemple <strong>Pixel 6</strong> (ce guide utilise un <strong>Pixel 8</strong>), puis <strong>Next</strong>.</li>
+    <li>Onglet <strong>Recommended</strong> : choisissez une version d'Android <strong>supérieure ou égale au <code>minSdk</code></strong> du projet (API 24). Si un lien <strong>Download</strong> apparaît à côté de l'image système, elle n'est pas encore installée : cliquez dessus, puis sur <strong>Finish</strong> à la fin du téléchargement.</li>
+    <li>Cliquez sur <strong>Next</strong>. Vérifiez la configuration, renommez l'AVD si vous le souhaitez, décochez <strong>Enable Device Frame</strong>, puis cliquez sur <strong>Finish</strong>.</li>
+  </ol>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : l'image système</p>
+    <p>Sur un Mac à puce Apple (M1, M2…), choisissez une image <strong>arm64-v8a</strong> : les images x86/x86_64 ne démarrent pas ou sont très lentes. Sur un PC Intel ou AMD, préférez les images <strong>x86_64</strong>.</p>
+  </div></div>
+
+  <h3>Exécuter l'application</h3>
+  <ol class="steps-list">
+    <li>Dans la liste déroulante des appareils de la barre d'outils, sélectionnez l'émulateur que vous venez de créer.</li>
+    <li>Choisissez <strong>Run &gt; Run 'app'</strong> ou cliquez sur l'icône <strong>Run</strong> ▶. L'émulateur démarre comme un vrai appareil, ce qui peut prendre un moment. Pendant ce temps, l'application est construite ; Android Studio l'installe puis la lance dès que l'émulateur est prêt.</li>
+    <li>Vérifiez que l'application s'affiche :</li>
+  </ol>
+  <!--IMG src="images/tp1/hello-world.png" alt="Hello World sur l'émulateur Pixel 8, Android 14" caption="Hello World sur un Pixel 8 virtuel (API 34)" phone width="240"-->
+  <p>La barre d'application affiche le nom de l'application, « Hello World ». Le reste de l'écran est vide : le layout ne contient encore aucune vue.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Conseils</p>
+    <ul>
+      <li>Démarrez l'émulateur une fois en début de séance et ne le fermez pas avant la fin de vos tests : chaque nouvelle exécution évite le démarrage complet. Pour le fermer : le bouton X de sa fenêtre, ou <kbd>Ctrl</kbd>+<kbd>Q</kbd> (<kbd>Cmd</kbd>+<kbd>Q</kbd> sur macOS).</li>
+      <li>Pour l'avoir dans une fenêtre séparée : <strong>File &gt; Settings &gt; Tools &gt; Emulator</strong>, décochez <strong>Launch in the Running Devices tool window</strong>, cliquez sur <strong>Apply</strong> et redémarrez Android Studio.</li>
+    </ul>
+  </div></div>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>L'application tourne sur l'émulateur et sa barre affiche « Hello World ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-title="(Facultatif) Lancer l'application sur votre téléphone" data-min="10">
+  <p>Testez toujours vos applications à la fois sur émulateur et sur appareil réel : performances, capteurs et comportement tactile diffèrent.</p>
+  <h3>Ce dont vous avez besoin</h3>
+  <ul>
+    <li>Un téléphone ou une tablette Android.</li>
+    <li>Un câble USB <strong>de données</strong> : certains câbles ne servent qu'à la charge.</li>
+    <li>Sous Windows, parfois le pilote USB de l'appareil : voir <a href="https://developer.android.com/studio/run/oem-usb?hl=fr" target="_blank" rel="noopener">pilotes USB OEM</a>.</li>
+  </ul>
+
+  <h3>Activer le débogage USB</h3>
+  <p>Android Studio communique avec l'appareil grâce au <strong>débogage USB</strong>, dans les <strong>Options pour les développeurs</strong>, masquées par défaut.</p>
+  <ol class="steps-list">
+    <li>Sur l'appareil, ouvrez <strong>Paramètres &gt; À propos du téléphone</strong> et appuyez <strong>sept fois</strong> sur <strong>Numéro de build</strong>. Un message confirme que vous êtes développeur.</li>
+    <li>Revenez en arrière (<strong>Paramètres</strong> ou <strong>Paramètres &gt; Système</strong>) : l'entrée <strong>Options pour les développeurs</strong> est apparue. Ouvrez-la.</li>
+    <li>Activez <strong>Débogage USB</strong>.</li>
+  </ol>
+  <p class="small">L'emplacement exact de ces menus varie selon le fabricant (Samsung, Xiaomi, Tecno…).</p>
+
+  <h3>Exécuter sur l'appareil</h3>
+  <ol class="steps-list">
+    <li>Branchez l'appareil à l'ordinateur avec le câble USB.</li>
+    <li>Sur l'appareil, acceptez la demande <strong>« Autoriser le débogage USB ? »</strong>.</li>
+    <li>Sélectionnez votre appareil dans la liste des appareils, puis cliquez sur <strong>Run</strong> ▶.</li>
+  </ol>
+  <p>Pour vérifier que l'ordinateur voit bien l'appareil, vous pouvez aussi taper dans le terminal d'Android Studio :</p>
+  <!--SNIP lang="shell" title="Terminal"-->
+adb devices
+# List of devices attached
+# R58N12ABCDE    device          ← l'appareil est prêt
+# R58N12ABCDE    unauthorized    ← accepter la demande sur le téléphone
+  <!--/SNIP-->
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">L'appareil n'apparaît pas ?</p>
+    <ul>
+      <li>Débranchez puis rebranchez l'appareil, et redémarrez Android Studio.</li>
+      <li>S'il reste introuvable ou « unauthorized » : débranchez-le, ouvrez <strong>Options pour les développeurs</strong>, appuyez sur <strong>Révoquer les autorisations de débogage USB</strong>, rebranchez et acceptez à nouveau la demande.</li>
+      <li>Essayez un autre câble (de données) et, sous Windows, installez le pilote USB du fabricant.</li>
+    </ul>
+  </div></div>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Hello World s'ouvre sur votre téléphone. Pas de téléphone ? Passez simplement à l'étape suivante.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-title="Modifier la configuration Gradle" data-min="10">
+  <p>Vous modifiez maintenant un paramètre du fichier <strong>build.gradle.kts (Module :app)</strong>, puis vous le synchronisez avec le projet.</p>
+  <h3>Changer la version minimale du SDK</h3>
+  <ol class="steps-list">
+    <li>Dépliez <strong>Gradle Scripts</strong> et double-cliquez sur <strong>build.gradle.kts (Module :app)</strong>.</li>
+    <li>Dans le bloc <code>defaultConfig</code>, remplacez la valeur de <code>minSdk</code> par <code>26</code> (elle valait 24).</li>
+  </ol>
+  <!--CODE path="Lab1/app/build.gradle.kts" from="defaultConfig {" to="testInstrumentationRunner" mark="minSdk" title="app/build.gradle.kts (extrait)" note="Modifié : 24 → 26 (Android 8.0 Oreo)."-->
+  <p>En relevant <code>minSdk</code>, vous excluez les appareils sous Android 7.x. En contrepartie, vous pouvez utiliser sans vérification les API apparues jusqu'à Android 8.0.</p>
+
+  <h3>Synchroniser</h3>
+  <p>Dès qu'un fichier Gradle est modifié, une barre de notification propose <strong>Sync Now</strong> en haut de l'éditeur. Après toute modification de la configuration du build, Android Studio doit synchroniser le projet : il importe les changements et vérifie qu'ils ne provoqueront pas d'erreur de construction.</p>
+  <ol class="steps-list">
+    <li>Synchronisez au choix : <strong>Sync Now</strong> dans la barre de notification, l'icône <strong>Sync Project with Gradle Files</strong> de la barre d'outils, ou le menu <strong>File &gt; Sync Project with Gradle Files</strong>.</li>
+    <li>Attendez la fin : le message <strong>Gradle build finished</strong> (ou <strong>BUILD SUCCESSFUL</strong> dans l'onglet <em>Build</em>) apparaît en bas de la fenêtre.</li>
+  </ol>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : oublier de synchroniser</p>
+    <p>L'IDE continue alors avec l'ancienne configuration : une dépendance ajoutée n'est pas trouvée (<em>Cannot resolve symbol</em>) ou un changement de version semble sans effet. Le réflexe : après toute modification d'un fichier <code>.gradle.kts</code> ou <code>.toml</code>, cliquez sur <strong>Sync Now</strong>.</p>
+  </div></div>
+  <p>Pour en savoir plus : <a href="https://developer.android.com/build?hl=fr" target="_blank" rel="noopener">Configurer votre build</a>.</p>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><code>minSdk = 26</code>, la synchronisation se termine sans erreur et l'application se lance toujours.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-title="Ajouter des messages de journal (Logcat)" data-min="15">
+  <p>Les instructions de journalisation (<em>log</em>) affichent des messages dans le volet <strong>Logcat</strong>. Ce sont de puissants outils de débogage : vérifier une valeur, suivre un chemin d'exécution, signaler une exception.</p>
+
+  <h3>Le volet Logcat</h3>
+  <p>Cliquez sur l'onglet <strong>Logcat</strong> en bas de la fenêtre, ou <strong>View &gt; Tool Windows &gt; Logcat</strong>. En haut du volet, un champ de requête filtre les messages par paires <code>clé:valeur</code> (appuyez sur <kbd>Ctrl</kbd>+<kbd>Espace</kbd> pour des suggestions) :</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Clé</th><th>Exemple</th><th>Effet</th></tr></thead>
+    <tbody>
+      <tr><td><code>package</code></td><td><code>package:mine</code></td><td>Seulement les journaux du projet ouvert dans Android Studio.</td></tr>
+      <tr><td><code>tag</code></td><td><code>tag:MainActivity</code></td><td>Seulement les messages qui portent cette balise.</td></tr>
+      <tr><td><code>level</code></td><td><code>level:DEBUG</code></td><td>Les messages de ce niveau ou plus. Niveaux, du plus bas au plus haut : VERBOSE, DEBUG, INFO, WARN, ERROR, ASSERT.</td></tr>
+      <tr><td>Autres</td><td><code>process</code>, <code>message</code>, <code>age</code>…</td><td>Recherches plus fines ; les expressions régulières sont acceptées.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Exemple : <code>package:mine tag:MainActivity level:DEBUG</code> n'affiche que les messages DEBUG ou plus émis par votre application avec la balise <code>MainActivity</code>.</p>
+
+  <h3>Anatomie d'un message</h3>
+  <!--SNIP lang="java" title="Exemple"-->
+Log.d("MainActivity", "Hello World");
+  <!--/SNIP-->
+  <ul>
+    <li><code>Log</code> : la classe <code>android.util.Log</code>, qui envoie les messages vers Logcat.</li>
+    <li><code>d</code> : le niveau, ici <em>Debug</em>. Les autres méthodes : <code>v</code> (Verbose), <code>i</code> (Info), <code>w</code> (Warn), <code>e</code> (Error).</li>
+    <li><code>"MainActivity"</code> : la <strong>balise</strong> (<em>tag</em>), qui sert à filtrer. On y met souvent le nom de l'Activity qui écrit le message.</li>
+    <li><code>"Hello World"</code> : le message lui-même.</li>
+  </ul>
+  <p>Par convention, la balise est une constante de l'Activity. <code>getSimpleName()</code> renvoie le nom de la classe sans son package : si vous renommez la classe avec l'outil de refactorisation, la balise suit, ce qui n'est pas le cas d'une chaîne écrite en dur. Vous l'utiliserez au TP 3.</p>
+  <!--SNIP lang="java" title="Convention (TP 3)"-->
+// Balise de journal : le nom simple de la classe, soit "MainActivity"
+private static final String LOG_TAG = MainActivity.class.getSimpleName();
+  <!--/SNIP-->
+
+  <h3>Ajouter le message à Hello World</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity.java</code>.</li>
+    <li>Activez l'ajout automatique des imports non ambigus, comme <code>android.util.Log</code> : <strong>File &gt; Settings &gt; Editor &gt; General &gt; Auto Import</strong> (macOS : <strong>Android Studio &gt; Settings</strong>). Cochez toutes les cases, réglez <strong>Insert imports on paste</strong> sur <strong>All</strong>, puis <strong>Apply</strong> et <strong>OK</strong>.</li>
+    <li>Dans <code>onCreate()</code>, après <code>setContentView(...)</code>, ajoutez <code>Log.d("MainActivity", "Hello World");</code>. Le fichier devient :</li>
+  </ol>
+  <!--CODE path="Lab1/app/src/main/java/sn/uasz/massaly/helloworld/MainActivity.java" mark="Log.d|import android.util.Log"-->
+  <p><code>onCreate()</code> est appelée par le système à la création de l'Activity (le cycle de vie complet est au programme du TP 5). On y appelle d'abord la méthode parente, puis on charge le layout avec <code>setContentView()</code>. Le message de journal prouve que la méthode a bien été exécutée.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Pièges classiques</p>
+    <ul>
+      <li>Oublier <code>import android.util.Log;</code> : erreur <em>Cannot resolve symbol 'Log'</em>. Placez le curseur sur <code>Log</code> et appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd>, ou activez l'Auto Import.</li>
+      <li>Supprimer <code>setContentView()</code> : l'Activity s'affiche vide (écran blanc), sans erreur.</li>
+      <li>Oublier <code>super.onCreate(savedInstanceState)</code> : l'application plante avec <code>SuperNotCalledException</code>.</li>
+      <li>Une balise de plus de 23 caractères : refusée avant l'API 26. Gardez des balises courtes.</li>
+    </ul>
+  </div></div>
+
+  <h3>Lire le message</h3>
+  <ol class="steps-list">
+    <li>Ouvrez le volet <strong>Logcat</strong> s'il ne l'est pas.</li>
+    <li>Vérifiez l'appareil sélectionné et filtrez sur votre application : <code>package:mine</code>.</li>
+    <li>Ajoutez <code>level:DEBUG</code> (ou laissez <em>Verbose</em> : il y a encore peu de messages).</li>
+    <li>Exécutez l'application.</li>
+    <li>Cherchez la ligne de votre message. Voici celle obtenue sur l'émulateur de ce guide (relevée avec <code>adb logcat -v time</code>) :</li>
+  </ol>
+  <!--SNIP lang="log" title="Logcat"-->
+12-05 21:58:48.148 D/MainActivity( 4200): Hello World
+  <!--/SNIP-->
+  <p>On y lit, dans l'ordre : la date et l'heure, le niveau (<code>D</code> pour Debug), la balise (<code>MainActivity</code>), le numéro du processus (4200) et le message. Android Studio présente les mêmes informations en colonnes : date et heure, processus et thread, balise, package, niveau, message.</p>
+
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Avec le filtre <code>package:mine level:DEBUG</code>, la ligne <code>D … MainActivity … Hello World</code> apparaît à chaque lancement de l'application.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-title="Dépannage" data-min="à la demande">
+  <p>Les erreurs les plus fréquentes de ce TP, avec leur cause et la solution.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>Erreurs de build incompréhensibles dès le premier projet</td><td>SDK incomplet (installation interrompue, disque plein)</td><td>Libérez au moins 8 Go, puis complétez le SDK avec <strong>Tools &gt; SDK Manager</strong>.</td></tr>
+      <tr><td><em>Default Activity not found</em></td><td><strong>Launcher Activity</strong> non coché</td><td>Ajoutez le filtre <code>MAIN</code>/<code>LAUNCHER</code> dans le manifeste (ci-dessous).</td></tr>
+      <tr><td>Erreurs Gradle étranges sous Windows</td><td>Chemin du projet avec espaces, accents ou caractères spéciaux</td><td>Placez le projet dans un dossier simple, par exemple <code>C:\AndroidProjects</code>.</td></tr>
+      <tr><td><em>Cannot resolve symbol 'Log'</em></td><td>Import manquant</td><td><kbd>Alt</kbd>+<kbd>Entrée</kbd> sur <code>Log</code>, ou activez l'Auto Import.</td></tr>
+      <tr><td>Écran blanc, sans erreur</td><td><code>setContentView()</code> supprimé</td><td>Remettez <code>setContentView(R.layout.activity_main);</code> dans <code>onCreate()</code>.</td></tr>
+      <tr><td>Plantage <code>SuperNotCalledException</code></td><td><code>super.onCreate()</code> oublié</td><td>Appelez <code>super.onCreate(savedInstanceState)</code> en première ligne.</td></tr>
+      <tr><td>Plantage <code>ActivityNotFoundException</code></td><td>Activity non déclarée dans le manifeste</td><td>Ajoutez un élément <code>&lt;activity&gt;</code> ; créez vos Activities avec <strong>New &gt; Activity</strong>.</td></tr>
+      <tr><td>L'installation échoue (<code>targetSdk</code> ≥ 31)</td><td><code>android:exported</code> absent sur une Activity avec filtre</td><td>Ajoutez <code>android:exported="true"</code>.</td></tr>
+      <tr><td>L'émulateur ne démarre pas ou est très lent</td><td>Virtualisation désactivée, ou image système inadaptée</td><td>Activez la virtualisation (VT-x / AMD-V) dans le BIOS/UEFI ; image arm64-v8a sur Mac Apple, x86_64 sur PC.</td></tr>
+      <tr><td>Téléphone absent ou « unauthorized »</td><td>Débogage USB, autorisation ou câble</td><td>Voir l'étape 7 : révoquer les autorisations, câble de données, pilote USB.</td></tr>
+      <tr><td>Une modification de <code>build.gradle.kts</code> reste sans effet</td><td>Projet non synchronisé</td><td>Cliquez sur <strong>Sync Now</strong>.</td></tr>
+      <tr><td>Le message n'apparaît pas dans Logcat</td><td>Mauvais appareil ou mauvais filtre</td><td>Vérifiez l'appareil sélectionné, puis le filtre <code>package:mine level:DEBUG</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Le filtre de démarrage à remettre dans l'élément <code>&lt;activity&gt;</code> de <code>MainActivity</code> :</p>
+  <!--CODE path="Lab1/app/src/main/AndroidManifest.xml" from="<intent-filter>" to="</intent-filter>" title="app/src/main/AndroidManifest.xml (extrait)"-->
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-title="Résumé et quiz" data-min="10">
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li>Android Studio réunit l'éditeur, le SDK, les émulateurs et les outils de débogage ; il embarque son propre JDK.</li>
+    <li>Un projet se crée à partir d'un modèle ; une Activity ajoutée avec <strong>Launcher Activity</strong> devient le point d'entrée (<code>MAIN</code> + <code>LAUNCHER</code>).</li>
+    <li>Le code est dans <code>java</code>, les ressources dans <code>res</code>, la description de l'application dans <code>AndroidManifest.xml</code>.</li>
+    <li>Gradle construit l'application ; <code>build.gradle.kts (Module :app)</code> fixe <code>minSdk</code>, <code>targetSdk</code> et les dépendances, et toute modification se termine par <strong>Sync Now</strong>.</li>
+    <li><code>Log.d(balise, message)</code> écrit dans Logcat, où l'on filtre avec <code>package:mine</code>, <code>tag:</code> et <code>level:</code>.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="b">
+      <p class="q-t">1. Quel couple, dans le manifeste, fait d'une Activity l'écran de démarrage ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>action.VIEW</code> + <code>category.DEFAULT</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>action.MAIN</code> + <code>category.LAUNCHER</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>action.SEND</code> + <code>category.BROWSABLE</code></span></button>
+      </div>
+      <p class="expl"><code>MAIN</code> désigne le point d'entrée et <code>LAUNCHER</code> fait apparaître l'Activity dans le lanceur d'applications.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">2. Vous passez <code>minSdk</code> de 24 à 26. Quelle est la conséquence ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>L'application ne s'installe plus sur Android 7.x.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>L'application ne fonctionne plus sur Android 14.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>L'application démarre plus vite.</span></button>
+      </div>
+      <p class="expl"><code>minSdk</code> est la plus ancienne version supportée : l'API 26 correspond à Android 8.0, donc Android 7.x (API 24 et 25) est exclu.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">3. Vous venez de modifier <code>build.gradle.kts</code>. Que faut-il faire ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Redémarrer l'émulateur.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Cliquer sur <strong>Sync Now</strong>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Supprimer le dossier <code>build</code>.</span></button>
+      </div>
+      <p class="expl">Sans synchronisation, l'IDE continue de travailler avec l'ancienne configuration.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">4. Dans <code>Log.d("MainActivity", "Hello World")</code>, que représente <code>"MainActivity"</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Le niveau du message.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Le nom du fichier de layout.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>La balise (tag), qui sert à filtrer dans Logcat.</span></button>
+      </div>
+      <p class="expl">Le niveau est donné par la méthode (<code>d</code> = Debug) ; le premier argument est la balise, le second le message.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">5. Quelle requête Logcat n'affiche que les messages DEBUG ou plus de votre application ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>package:mine level:DEBUG</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>level:VERBOSE</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>tag:DEBUG</code></span></button>
+      </div>
+      <p class="expl"><code>package:mine</code> limite aux journaux du projet ouvert ; <code>level:DEBUG</code> garde DEBUG, INFO, WARN, ERROR et ASSERT.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">6. Quand <code>android:exported="true"</code> est-il obligatoire ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Sur toutes les Activities, quelle que soit la version.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Sur une Activity qui a un <code>&lt;intent-filter&gt;</code>, depuis Android 12 (API 31).</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Seulement pour publier sur le Play Store.</span></button>
+      </div>
+      <p class="expl">Avec <code>targetSdk</code> ≥ 31, une Activity qui déclare un filtre d'Intent doit préciser <code>android:exported</code>, sinon l'installation échoue.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/studio/intro?hl=fr" target="_blank" rel="noopener">Découvrir Android Studio</a>, la présentation officielle de l'IDE.</li>
+    <li><a href="https://developer.android.com/studio/run/managing-avds?hl=fr" target="_blank" rel="noopener">Créer et gérer des appareils virtuels</a>.</li>
+    <li><a href="https://developer.android.com/studio/debug/logcat?hl=fr" target="_blank" rel="noopener">Écrire et afficher des journaux avec Logcat</a>.</li>
+    <li><a href="https://developer.android.com/guide/topics/manifest/manifest-intro?hl=fr" target="_blank" rel="noopener">Présentation du fichier manifeste</a>.</li>
+  </ul>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Et ensuite ?</p>
+    <p>Au <a href="tp2-hello-toast.html">TP 2</a>, vous construisez votre première interface interactive : des boutons, un compteur et un Toast.</p>
+  </div></div>
+</section>

@@ -1,0 +1,604 @@
+<!--META
+{
+  "id": "tp3",
+  "num": 3,
+  "slug": "tp3-activities-intents",
+  "title": "Activities et Intents",
+  "h1": "Deux écrans qui se parlent : Activities et Intents",
+  "lede": "Vous ajoutez une seconde Activity à votre application, vous la démarrez avec un Intent explicite, vous lui envoyez un message dans les extras de l'Intent, puis vous récupérez sa réponse dans l'Activity principale.",
+  "summary": "L'application Two Activities : créer une seconde Activity, la lancer avec un Intent explicite, envoyer un message et récupérer une réponse.",
+  "chips": ["Intent explicite", "Extras", "parentActivityName", "startActivityForResult()", "setResult()"],
+  "pills": ["Java", "Leçon 2.1"],
+  "level": "Débutant",
+  "result_img": "images/tp3/main-reponse.png",
+  "result_alt": "Two Activities : l'Activity principale affiche Reply Received et la réponse Salut !",
+  "result_text": "Un message envoyé de l'écran principal vers « Second Activity », et une réponse qui revient s'afficher sous « Reply Received ».",
+  "result_note": "Projet de référence : <code>LABS/TwoActivities</code>",
+  "goals": [
+    "Créer une nouvelle Activity avec <strong>File &gt; New &gt; Activity</strong>.",
+    "Déclarer une Activity parent pour la navigation vers le haut (<em>Up</em>).",
+    "Démarrer une Activity avec un Intent explicite.",
+    "Transmettre des données d'une Activity à l'autre avec les extras d'un Intent.",
+    "Renvoyer un résultat de l'Activity appelée vers l'Activity appelante.",
+    "Comprendre la pile d'Activities et la différence entre Back et Up."
+  ],
+  "diagram": "twoactivities",
+  "diagram_title": "L'aller et le retour"
+}
+-->
+
+<!-- ================================================================== 1 -->
+<section class="step" data-title="Avant de commencer" data-min="5">
+  <p>Une <strong>Activity</strong> représente un écran de l'application, avec lequel l'utilisateur réalise une tâche précise : prendre une photo, envoyer un e-mail, consulter une carte. Une application compte généralement plusieurs écrans faiblement couplés, chacun étant une Activity. L'une d'elles, l'<strong>Activity principale</strong> (<code>MainActivity</code>), s'affiche au lancement et peut démarrer les autres.</p>
+
+  <h3>La pile d'Activities (<em>back stack</em>)</h3>
+  <p>Quand une nouvelle Activity démarre, la précédente est arrêtée mais conservée dans une pile :</p>
+  <ul>
+    <li>la nouvelle Activity est empilée au sommet et reçoit le focus ;</li>
+    <li>la pile suit la logique « dernier entré, premier sorti » (LIFO) ;</li>
+    <li>quand l'utilisateur appuie sur <strong>Retour</strong>, l'Activity du sommet est dépilée et détruite, et la précédente reprend.</li>
+  </ul>
+  <p class="small">Pensez à une pile d'assiettes : on pose la nouvelle sur le dessus, et on ne peut retirer que celle du dessus.</p>
+
+  <h3>Les Intents</h3>
+  <p>Une Activity est démarrée par un <strong>Intent</strong>, un message asynchrone qui demande une action à un autre composant et peut transporter des données.</p>
+  <ul>
+    <li><strong>Intent explicite</strong> : vous connaissez la cible, c'est-à-dire la classe de l'Activity à démarrer. C'est l'objet de ce TP.</li>
+    <li><strong>Intent implicite</strong> : vous ne connaissez que l'action à effectuer (« ouvrir une page web ») et le système trouve l'application capable de la réaliser. C'est l'objet du <a href="tp4-intents-implicites.html">TP 4</a>.</li>
+  </ul>
+
+  <h3>Ce que vous allez construire</h3>
+  <p>L'application <strong>Two Activities</strong>, en trois étapes :</p>
+  <ol>
+    <li><strong>A.</strong> Le bouton <strong>Send</strong> de l'Activity principale démarre la seconde Activity avec un Intent.</li>
+    <li><strong>B.</strong> L'utilisateur saisit un message ; la seconde Activity le reçoit et l'affiche sous « Message Received ».</li>
+    <li><strong>C.</strong> La seconde Activity renvoie une réponse avec son bouton <strong>Reply</strong> ; l'Activity principale l'affiche sous « Reply Received ».</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp3/main-message.png" alt="Activity principale : le message Bonjour est saisi à côté du bouton Send" caption="1. On saisit un message" phone width="190"-->
+    <!--IMG src="images/tp3/second-reponse.png" alt="Second Activity affiche Message Received, Bonjour, et la réponse en cours de saisie" caption="2. Il arrive dans Second Activity" phone width="190"-->
+    <!--IMG src="images/tp3/main-reponse.png" alt="L'Activity principale affiche Reply Received et Salut !" caption="3. La réponse revient" phone width="190"-->
+  </div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Créer et exécuter une application dans Android Studio (<a href="tp1-hello-world.html">TP 1</a>).</li>
+    <li>Construire un layout dans un <code>ConstraintLayout</code>, modifier son XML et ajouter un gestionnaire <code>onClick</code> à un bouton (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-title="Créer le projet TwoActivities" data-min="10">
+  <h3>Préparation</h3>
+  <p>Ce TP suppose la nouvelle interface d'Android Studio, comme au TP 1. Les paramètres s'ouvrent depuis la fenêtre d'accueil (<strong>Customize &gt; All settings…</strong>) ou depuis un projet (<strong>File &gt; Settings</strong>, macOS : <strong>Android Studio &gt; Settings</strong>). Dans <strong>Appearance &amp; Behavior &gt; New UI</strong>, cochez <strong>Enable new UI</strong> et <strong>Show main menu in a separate toolbar</strong>, puis <strong>OK</strong> et redémarrez.</p>
+
+  <h3>Créer le projet</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Two Activities</code>, avec les mêmes paramètres qu'aux TP précédents (<strong>Minimum SDK</strong> : API 24). Le dossier s'appelle <code>TwoActivities</code> et la barre d'application affichera « Two Activities ».</li>
+    <li>Modèle : <strong>Empty Views Activity</strong>, puis <strong>Next</strong>.</li>
+    <li><strong>Language</strong> : <code>Java</code>. L'énoncé demande <strong>Build configuration language</strong> : <code>Groovy DSL (build.gradle)</code>.</li>
+    <li>Cliquez sur <strong>Finish</strong>.</li>
+  </ol>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>Le projet de référence a gardé le réglage par défaut, <strong>Kotlin DSL</strong> (<code>build.gradle.kts</code>). Ce choix ne change rien au TP : vous ne modifiez aucun fichier Gradle ici.</p>
+  </div></div>
+
+  <h3>Un thème avec barre d'application</h3>
+  <ol class="steps-list" start="5">
+    <li>Ouvrez <strong>res &gt; values &gt; themes &gt; themes.xml</strong> (le fichier <em>sans</em> la mention <em>night</em>).</li>
+    <li>Remplacez l'attribut <code>parent</code> du style de base par <code>Theme.Material3.Light</code>.</li>
+    <li>Supprimez le fichier <strong>themes.xml (night)</strong>.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/values/themes.xml" mark="Theme.Material3.Light"-->
+  <p>Le modèle génère un thème <code>…DayNight.NoActionBar</code>, donc <strong>sans barre d'application</strong>. Or le titre de chaque Activity et la flèche <em>Up</em> s'affichent dans cette barre : <code>Theme.Material3.Light</code> la rétablit. Supprimer la variante <em>night</em> évite qu'un autre thème s'applique en mode sombre.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Avec un thème <code>NoActionBar</code>, l'attribut <code>parentActivityName</code> de l'étape 4 n'a aucun effet visible : pas de barre, donc pas de flèche de retour.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>L'application se lance et affiche une barre d'application avec le titre « Two Activities ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-title="Le bouton Send de l'Activity principale" data-min="10">
+  <h3>Le layout</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <strong>res &gt; layout &gt; activity_main.xml</strong>.</li>
+    <li>En mode <strong>Design</strong>, supprimez le <code>TextView</code> « Hello World » dans le Component Tree.</li>
+    <li>Autoconnect activé, faites glisser un <strong>Button</strong> dans le coin <strong>inférieur droit</strong> du layout.</li>
+    <li>Dans le volet Attributes : <code>id</code> = <code>button_main</code>, <code>layout_width</code> et <code>layout_height</code> = <code>wrap_content</code>, <code>text</code> = <code>Send</code>.</li>
+    <li>En mode <strong>Code</strong>, ajoutez au bouton <code>android:onClick="launchSecondActivity"</code>. La valeur est soulignée en rouge : la méthode n'existe pas encore.</li>
+    <li>Extrayez « Send » vers une ressource nommée <code>button_main</code> (<kbd>Alt</kbd>+<kbd>Entrée</kbd> &gt; <strong>Extract string resource</strong>).</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/layout/activity_main.xml" from="<!-- Bouton d'envoi" to="app:layout_constraintEnd_toEndOf" title="app/src/main/res/layout/activity_main.xml (extrait)"-->
+  <p>Le bouton est contraint au bas (<code>Bottom_toBottomOf</code>) et à la fin (<code>End_toEndOf</code>, la droite en lecture de gauche à droite) du parent, avec une marge de 16dp. Un clic appelle <code>launchSecondActivity()</code>.</p>
+
+  <h3>L'action du bouton</h3>
+  <ol class="steps-list">
+    <li>Dans le XML, cliquez sur <code>launchSecondActivity</code>, appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Create 'launchSecondActivity(View)' in 'MainActivity'</strong>.</li>
+    <li>Dans la méthode générée, ajoutez <code>Log.d(LOG_TAG, "Button clicked!");</code>. <code>LOG_TAG</code> s'affiche en rouge.</li>
+    <li>En haut de la classe, déclarez la constante <code>LOG_TAG</code>, qui prend le nom de la classe comme balise.</li>
+  </ol>
+  <!--SNIP lang="java" title="app/src/main/java/sn/uasz/massaly/twoactivities/MainActivity.java" mark="LOG_TAG"-->
+public class MainActivity extends AppCompatActivity {
+
+    // Balise utilisée pour filtrer les messages dans Logcat
+    private static final String LOG_TAG =
+            MainActivity.class.getSimpleName();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+    }
+
+    // Appelée lors du clic sur le bouton Send (android:onClick)
+    public void launchSecondActivity(View view) {
+        Log.d(LOG_TAG, "Button clicked!");
+    }
+}
+  <!--/SNIP-->
+  <p class="small">Les imports (<code>android.util.Log</code>, <code>android.view.View</code>…) sont ajoutés par l'Auto Import configuré au TP 1. Les lignes <code>WindowCompat</code> et <code>setOnApplyWindowInsetsListener</code> viennent du modèle : gardez-les.</p>
+  <ol class="steps-list" start="4">
+    <li>Exécutez l'application, cliquez sur <strong>Send</strong> et regardez Logcat. S'il y a trop de messages, filtrez avec <code>tag:MainActivity</code>.</li>
+  </ol>
+  <!--SNIP lang="log" title="Logcat"-->
+12-05 22:00:14.888 D/MainActivity( 4521): Button clicked!
+  <!--/SNIP-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Un bouton <strong>Send</strong> en bas à droite ; chaque clic écrit « Button clicked! » dans Logcat.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-title="Créer la seconde Activity" data-min="10">
+  <p>Chaque nouvelle Activity a sa propre classe Java, son propre layout et sa propre entrée dans <code>AndroidManifest.xml</code>. Comme l'Activity principale, celles créées par Android Studio héritent d'<code>AppCompatActivity</code>. Les Activities sont faiblement liées, mais on peut déclarer une Activity comme <strong>parent</strong> d'une autre : Android ajoute alors la flèche <em>Up</em> dans la barre de l'Activity enfant.</p>
+
+  <h3>Créer l'Activity</h3>
+  <ol class="steps-list">
+    <li>Dans le volet Project, cliquez sur le module <strong>app</strong>, puis <strong>File &gt; New &gt; Activity &gt; Empty Views Activity</strong>.</li>
+    <li>Nommez-la <code>SecondActivity</code>. Vérifiez que <strong>Generate a Layout File</strong> est coché (<code>activity_second</code>). <strong>Ne cochez pas</strong> <em>Launcher Activity</em> : il n'y a qu'un seul point d'entrée.</li>
+    <li>Cliquez sur <strong>Finish</strong>. Android Studio ajoute le layout <code>activity_second.xml</code>, la classe <code>SecondActivity.java</code> et la déclaration de l'Activity dans le manifeste.</li>
+  </ol>
+
+  <h3>La déclarer comme enfant de MainActivity</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <strong>manifests &gt; AndroidManifest.xml</strong> et repérez l'élément <code>&lt;activity android:name=".SecondActivity" android:exported="false" /&gt;</code>.</li>
+    <li>Remplacez-le par un élément qui porte un titre (<code>android:label</code>) et un parent (<code>android:parentActivityName</code>).</li>
+    <li>Extrayez le titre « Second Activity » vers une ressource nommée <code>activity2_name</code>. Le manifeste devient :</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/AndroidManifest.xml" mark="SecondActivity|activity2_name|parentActivityName"-->
+  <ul>
+    <li><code>android:label</code> : le titre affiché dans la barre d'application de l'Activity.</li>
+    <li><code>android:parentActivityName</code> : désigne <code>MainActivity</code> comme parent. La barre de <code>SecondActivity</code> affiche une flèche vers la gauche qui ramène « vers le haut », à l'Activity principale.</li>
+    <li><code>android:exported="false"</code> : cette Activity ne peut pas être démarrée par d'autres applications.</li>
+  </ul>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Une Activity créée en ajoutant simplement une classe Java n'est pas déclarée dans le manifeste. <code>startActivity()</code> provoque alors <code>ActivityNotFoundException: Unable to find explicit activity class … have you declared this activity in your AndroidManifest.xml?</code></p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet contient <code>SecondActivity.java</code> et <code>activity_second.xml</code> ; le manifeste déclare <code>SecondActivity</code> avec <code>@string/activity2_name</code> et <code>parentActivityName=".MainActivity"</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-title="L'en-tête de la seconde Activity" data-min="10">
+  <ol class="steps-list">
+    <li>Ouvrez <code>activity_second.xml</code>, en mode <strong>Design</strong>.</li>
+    <li>Faites glisser un <strong>TextView</strong> dans le coin supérieur gauche, contraignez-le en haut et à gauche du layout, puis réglez ses attributs :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><code>text_header</code></td></tr>
+      <tr><td>Top margin</td><td><code>16</code></td></tr>
+      <tr><td>Left margin</td><td><code>8</code></td></tr>
+      <tr><td><code>layout_width</code> / <code>layout_height</code></td><td><code>wrap_content</code></td></tr>
+      <tr><td><code>text</code></td><td><code>Message Received</code></td></tr>
+      <tr><td><code>textAppearance</code></td><td><code>@style/TextAppearance.AppCompat.Medium</code></td></tr>
+      <tr><td><code>textStyle</code></td><td><code>bold</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><code>textAppearance</code> applique un style prédéfini qui fixe la police, la taille et la couleur de base du texte.</p>
+  <ol class="steps-list" start="3">
+    <li>En mode <strong>Code</strong>, extrayez « Message Received » vers une ressource nommée <code>text_header</code>.</li>
+    <li>Ajoutez au <code>TextView</code> l'attribut <code>android:layout_marginLeft="8dp"</code>. Il complète <code>layout_marginStart</code>, que les très anciennes versions d'Android (avant l'API 17) ne comprennent pas.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/layout/activity_second.xml" from="<?xml" to="app:layout_constraintTop_toTopOf" title="app/src/main/res/layout/activity_second.xml (début)"-->
+  <p><code>tools:context</code> indique à l'éditeur quelle Activity utilise ce layout ; il n'a aucun effet à l'exécution. Les préfixes <code>android:</code>, <code>app:</code> et <code>tools:</code> correspondent aux trois espaces de noms déclarés sur l'élément racine.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le layout de la seconde Activity affiche « Message Received » en gras, en haut à gauche.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-title="Lancer la seconde Activity avec un Intent explicite" data-min="10">
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity</code>.</li>
+    <li>Dans <code>launchSecondActivity()</code>, créez un Intent. Pour un Intent explicite, le constructeur prend un <strong>contexte</strong> (<code>this</code>) et la <strong>classe cible</strong> (<code>SecondActivity.class</code>).</li>
+    <li>Appelez <code>startActivity()</code> avec cet Intent.</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (extrait)" hl="4-6"-->
+// Appelée lors du clic sur le bouton Send (android:onClick)
+public void launchSecondActivity(View view) {
+    Log.d(LOG_TAG, "Button clicked!");
+    // Intent explicite : on nomme précisément l'Activity à démarrer
+    Intent intent = new Intent(this, SecondActivity.class);
+    startActivity(intent);
+}
+  <!--/SNIP-->
+  <ol class="steps-list" start="4">
+    <li>Exécutez l'application et cliquez sur <strong>Send</strong> : <code>MainActivity</code> envoie l'Intent, et le système lance <code>SecondActivity</code>.</li>
+    <li>Revenez à <code>MainActivity</code> de deux façons et vérifiez que les deux fonctionnent : la flèche <strong>Up</strong> (←) de la barre d'application, et le bouton ou geste <strong>Retour</strong> du système.</li>
+  </ol>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Up ou Back ?</p>
+    <p><strong>Back</strong> dépile l'écran courant, en suivant l'historique. <strong>Up</strong> remonte vers le parent logique déclaré dans le manifeste, même si l'utilisateur est arrivé par un autre chemin. Ici, les deux mènent au même écran.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><strong>Send</strong> ouvre « Second Activity » (titre et flèche ← dans la barre) ; la flèche et le bouton Retour ramènent tous deux à l'écran principal.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-title="Envoyer un message dans les extras" data-min="20">
+  <p>Un Intent peut transporter des données de deux façons :</p>
+  <ul>
+    <li>le champ <strong>data</strong> : un URI qui désigne la donnée sur laquelle agir (<code>https://…</code>, <code>tel:…</code>) ;</li>
+    <li>les <strong>extras</strong> : des informations supplémentaires, quand ce n'est pas un URI ou qu'il y en a plusieurs. Ce sont des paires <strong>clé/valeur</strong> stockées dans un <code>Bundle</code>. L'émetteur les insère, le récepteur les lit avec les mêmes clés.</li>
+  </ul>
+
+  <h3>Un champ de saisie dans l'Activity principale</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <code>activity_main.xml</code>.</li>
+    <li>Faites glisser un <strong>EditText</strong> (<em>Plain Text</em> dans la palette) vers le bas du layout. Contraignez-le au côté gauche du layout, au bas du layout et au côté gauche du bouton <strong>Send</strong>, puis réglez :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><code>editText_main</code></td></tr>
+      <tr><td>Right margin / Left margin / Bottom margin</td><td><code>8</code> / <code>8</code> / <code>16</code></td></tr>
+      <tr><td><code>layout_width</code> / <code>layout_height</code></td><td><code>match_constraint</code> / <code>wrap_content</code></td></tr>
+      <tr><td><code>inputType</code></td><td><code>textLongMessage</code></td></tr>
+      <tr><td><code>hint</code></td><td><code>Enter Your Message Here</code></td></tr>
+      <tr><td><code>text</code></td><td>(effacez tout texte présent)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">hint ou text ?</p>
+    <p><code>hint</code> est un texte d'aide grisé, affiché seulement quand le champ est vide. <code>text</code> est le contenu réel : laissé à « Name », l'utilisateur devrait d'abord l'effacer.</p>
+  </div></div>
+  <ol class="steps-list" start="3">
+    <li>En mode <strong>Code</strong>, extrayez « Enter Your Message Here » vers une ressource nommée <code>editText_main</code>.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/layout/activity_main.xml" from="<!-- Champ de saisie du message" to="app:layout_constraintStart_toStartOf" title="app/src/main/res/layout/activity_main.xml (extrait)" mark="layout_constraintEnd_toStartOf" note="Cette contrainte attache la fin du champ au début du bouton : le champ s'étire (0dp) entre le bord gauche et le bouton."-->
+  <p class="small">Selon la façon dont vous avez placé le bouton, Android Studio peut générer <code>marginRight</code>/<code>constraintRight_toRightOf</code> ou <code>marginEnd</code>/<code>constraintEnd_toEndOf</code>. Les deux fonctionnent ; les variantes <em>Start/End</em> sont préférables car elles s'adaptent aux langues écrites de droite à gauche (arabe, hébreu).</p>
+
+  <h3>Ajouter le message aux extras</h3>
+  <ol class="steps-list">
+    <li>En haut de <code>MainActivity</code>, déclarez une constante publique pour la clé de l'extra : <code>public static final String EXTRA_MESSAGE = "key.for.extra.MESSAGE";</code></li>
+    <li>Déclarez une variable privée pour le champ : <code>private EditText mMessageEditText;</code></li>
+    <li>Dans <code>onCreate()</code>, récupérez-le : <code>mMessageEditText = findViewById(R.id.editText_main);</code></li>
+    <li>Dans <code>launchSecondActivity()</code>, juste après la création de l'Intent, lisez le texte saisi, puis ajoutez-le à l'Intent avec <code>putExtra()</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (extrait)" hl="6-9"-->
+public void launchSecondActivity(View view) {
+    Log.d(LOG_TAG, "Button clicked!");
+    // 1. Création de l'Intent explicite vers SecondActivity
+    Intent intent = new Intent(this, SecondActivity.class);
+    // 2. Lecture du texte saisi par l'utilisateur
+    String message = mMessageEditText.getText().toString();
+    // 3. Ajout du message dans les extras (clé -> valeur)
+    intent.putExtra(EXTRA_MESSAGE, message);
+    // 4. Démarrage de la seconde Activity
+    startActivity(intent);
+}
+  <!--/SNIP-->
+  <p><code>getText()</code> renvoie un <code>Editable</code>, pas une <code>String</code> : l'appel à <code>toString()</code> est indispensable. Les extras doivent être ajoutés <strong>avant</strong> <code>startActivity()</code>.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bonne pratique</p>
+    <p>Préfixez les clés d'extras par le nom du package, par exemple <code>"com.example.twoactivities.extra.MESSAGE"</code>, pour éviter toute collision avec les clés d'autres composants.</p>
+  </div></div>
+
+  <h3>Une zone d'affichage dans la seconde Activity</h3>
+  <ol class="steps-list">
+    <li>Dans <code>activity_second.xml</code>, ajoutez un second <strong>TextView</strong> sous <code>text_header</code>, contraint au côté gauche du layout et au bas de <code>text_header</code>.</li>
+    <li>Attributs : <code>id</code> = <code>text_message</code>, marges haut et gauche = <code>8</code>, <code>wrap_content</code> pour les deux dimensions, <code>text</code> vide, <code>textAppearance</code> = <code>@style/TextAppearance.AppCompat.Medium</code>. Vide, il n'apparaît pas encore à l'écran.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/layout/activity_second.xml" from="<!-- Zone d'affichage du message" to="app:layout_constraintTop_toBottomOf" title="app/src/main/res/layout/activity_second.xml (extrait)"-->
+
+  <h3>Lire l'extra et afficher le message</h3>
+  <p>Dans <code>onCreate()</code> de <code>SecondActivity</code>, récupérez l'Intent qui a démarré l'Activity avec <code>getIntent()</code>, lisez le message avec la <strong>même clé</strong>, puis affichez-le :</p>
+  <!--SNIP lang="java" title="app/src/main/java/sn/uasz/massaly/twoactivities/SecondActivity.java (extrait)" hl="11-16"-->
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    WindowCompat.enableEdgeToEdge(getWindow());
+    setContentView(R.layout.activity_second);
+    ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+        v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+        return insets;
+    });
+    // Récupère l'Intent qui a démarré cette Activity
+    Intent intent = getIntent();
+    // Lit l'extra grâce à la même clé que celle utilisée à l'envoi
+    String message = intent.getStringExtra(MainActivity.EXTRA_MESSAGE);
+    // Affiche le message dans le TextView
+    TextView textView = findViewById(R.id.text_message);
+    textView.setText(message);
+}
+  <!--/SNIP-->
+  <p>Utiliser la constante <code>MainActivity.EXTRA_MESSAGE</code> des deux côtés évite les fautes de frappe : la clé lue doit être exactement celle écrite.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Si la clé est mal orthographiée, ou si l'extra n'a pas été ajouté, <code>getStringExtra()</code> renvoie <code>null</code>, <strong>sans erreur</strong> : le <code>TextView</code> reste vide. En cas de doute, journalisez la valeur reçue avec <code>Log.d()</code>.</p>
+  </div></div>
+  <p>Exécutez l'application, saisissez un message et cliquez sur <strong>Send</strong> :</p>
+  <div class="phones">
+    <!--IMG src="images/tp3/main-message.png" alt="Le message Bonjour est saisi dans l'Activity principale" caption="Le message est saisi…" phone width="200"-->
+    <!--IMG src="images/tp3/second-recu.png" alt="Second Activity affiche Message Received et Bonjour" caption="… et affiché par Second Activity" phone width="200"-->
+  </div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le texte saisi dans l'écran principal apparaît sous « Message Received » dans Second Activity.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-title="Préparer la réponse dans la seconde Activity" data-min="15">
+  <h3>Un champ et un bouton Reply</h3>
+  <ol class="steps-list">
+    <li>Dans <code>strings.xml</code>, ajoutez les ressources du bouton et de l'indication du champ : <code>button_second</code> (« Reply ») et <code>editText_second</code> (« Enter Your Reply Here »).</li>
+    <li>Ouvrez <code>activity_main.xml</code> et <code>activity_second.xml</code>.</li>
+    <li>Copiez l'<code>EditText</code> et le <code>Button</code> de <code>activity_main.xml</code> et collez-les dans <code>activity_second.xml</code>.</li>
+    <li>Dans <code>activity_second.xml</code>, modifiez le bouton puis le champ :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ancien attribut</th><th>Nouvelle valeur</th></tr></thead>
+    <tbody>
+      <tr><td><code>android:id="@+id/button_main"</code></td><td><code>android:id="@+id/button_second"</code></td></tr>
+      <tr><td><code>android:onClick="launchSecondActivity"</code></td><td><code>android:onClick="returnReply"</code></td></tr>
+      <tr><td><code>android:text="@string/button_main"</code></td><td><code>android:text="@string/button_second"</code></td></tr>
+      <tr><td><code>android:id="@+id/editText_main"</code></td><td><code>android:id="@+id/editText_second"</code></td></tr>
+      <tr><td><code>app:layout_constraintEnd_toStartOf="@+id/button_main"</code></td><td><code>app:layout_constraintEnd_toStartOf="@+id/button_second"</code></td></tr>
+      <tr><td><code>android:hint="@string/editText_main"</code></td><td><code>android:hint="@string/editText_second"</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : le copier-coller</p>
+    <p>Oublier de renommer un <code>id</code>, ou laisser une contrainte qui pointe vers un <code>id</code> absent de ce layout : le build réussit parfois, mais la vue se retrouve mal placée (en haut à gauche) ou l'Activity plante. Relisez chaque <code>@+id/…</code> après un copier-coller.</p>
+  </div></div>
+  <ol class="steps-list" start="5">
+    <li>Dans le XML, cliquez sur <code>returnReply</code>, appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Create 'returnReply(View)' in 'SecondActivity'</strong>.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/layout/activity_second.xml" mark="button_second|returnReply|editText_second"-->
+
+  <h3>L'Intent de réponse</h3>
+  <ol class="steps-list">
+    <li>En haut de <code>SecondActivity</code>, déclarez la clé de la réponse : <code>public static final String EXTRA_REPLY = "key.for.extra.REPLY";</code></li>
+    <li>Déclarez <code>private EditText mReply;</code></li>
+    <li>Dans <code>onCreate()</code>, <strong>avant</strong> le code qui traite l'Intent, récupérez le champ : <code>mReply = findViewById(R.id.editText_second);</code></li>
+    <li>Dans <code>returnReply()</code> : lisez le texte, créez un <strong>nouvel</strong> Intent (ne réutilisez pas celui reçu au démarrage), ajoutez la réponse en extra, fixez le résultat à <code>RESULT_OK</code>, puis fermez l'Activity avec <code>finish()</code>.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/java/sn/uasz/massaly/twoactivities/SecondActivity.java" mark="EXTRA_REPLY =|private EditText mReply|mReply = findViewById|String reply|new Intent()|putExtra(EXTRA_REPLY|setResult|finish()"-->
+  <ul>
+    <li>L'Intent de réponse n'a pas de cible : le système le remet à l'Activity appelante. Il ne sert qu'à transporter les données de retour.</li>
+    <li>La classe <code>Activity</code> définit les codes de résultat : <code>RESULT_OK</code> (la requête a abouti), <code>RESULT_CANCELED</code> (l'utilisateur a annulé, par exemple avec Retour), et <code>RESULT_FIRST_USER</code>, point de départ pour vos propres codes.</li>
+  </ul>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Appeler <code>finish()</code> avant <code>setResult()</code> : le résultat est perdu et <code>MainActivity</code> reçoit <code>RESULT_CANCELED</code>. Appelez toujours <code>setResult()</code> d'abord.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Second Activity affiche un champ « Enter Your Reply Here » et un bouton <strong>Reply</strong>. Un appui sur Reply ferme l'écran et ramène à l'Activity principale (qui n'affiche encore rien).</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-title="Recevoir et afficher la réponse" data-min="20">
+  <h3>Deux TextView invisibles dans l'Activity principale</h3>
+  <ol class="steps-list">
+    <li>Dans <code>strings.xml</code>, ajoutez <code>text_header_reply</code> (« Reply Received »).</li>
+    <li>Copiez les deux <code>TextView</code> de <code>activity_second.xml</code> et collez-les dans <code>activity_main.xml</code>, au-dessus du bouton.</li>
+    <li>Renommez le premier : <code>text_header</code> → <code>text_header_reply</code>, et son texte <code>@string/text_header</code> → <code>@string/text_header_reply</code>.</li>
+    <li>Renommez le second : <code>text_message</code> → <code>text_message_reply</code>, et sa contrainte <code>layout_constraintTop_toBottomOf="@+id/text_header"</code> → <code>"@+id/text_header_reply"</code>.</li>
+    <li>Ajoutez <code>android:visibility="invisible"</code> aux deux : des éléments visibles mais vides dérouteraient l'utilisateur. Vous les rendrez visibles à la réception de la réponse.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/res/layout/activity_main.xml" mark="text_header_reply|text_message_reply|visibility"-->
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">invisible ou gone ?</p>
+    <p><code>View.INVISIBLE</code> masque la vue mais lui réserve sa place dans le layout. <code>View.GONE</code> la masque et libère sa place : les vues voisines se réorganisent.</p>
+  </div></div>
+
+  <h3>Démarrer pour obtenir un résultat</h3>
+  <p>Avec <code>startActivity()</code>, vous ne faites qu'activer l'autre Activity : impossible de récupérer des données en retour. Il faut la lancer avec <code>startActivityForResult()</code>.</p>
+  <ol class="steps-list">
+    <li>En haut de <code>MainActivity</code>, déclarez un code de requête : <code>public static final int TEXT_REQUEST = 1;</code></li>
+    <li>Déclarez <code>private TextView mReplyHeadTextView;</code> et <code>private TextView mReplyTextView;</code>, puis récupérez-les dans <code>onCreate()</code> avec <code>findViewById()</code>.</li>
+    <li>Dans <code>launchSecondActivity()</code>, remplacez <code>startActivity(intent)</code> par <code>startActivityForResult(intent, TEXT_REQUEST)</code>.</li>
+    <li>Redéfinissez la méthode de rappel <code>onActivityResult(int requestCode, int resultCode, @Nullable Intent data)</code>. Appelez d'abord <code>super.onActivityResult(…)</code>, testez <code>TEXT_REQUEST</code> puis <code>RESULT_OK</code>, lisez l'extra <code>SecondActivity.EXTRA_REPLY</code>, rendez les deux <code>TextView</code> visibles et affichez la réponse.</li>
+  </ol>
+  <!--CODE path="TwoActivities/app/src/main/java/sn/uasz/massaly/twoactivities/MainActivity.java" mark="TEXT_REQUEST = 1|private TextView mReply|mReplyHeadTextView = findViewById|mReplyTextView = findViewById|startActivityForResult|onActivityResult(int|super.onActivityResult|requestCode == TEXT_REQUEST|resultCode == RESULT_OK|data.getStringExtra|setVisibility(View.VISIBLE)|mReplyTextView.setText"-->
+  <div class="table-wrap"><table>
+    <thead><tr><th>Argument de <code>onActivityResult()</code></th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td><code>requestCode</code></td><td>Le code passé à <code>startActivityForResult()</code> : il identifie la requête, utile si plusieurs coexistent.</td></tr>
+      <tr><td><code>resultCode</code></td><td>Le code fixé par l'Activity lancée, en général <code>RESULT_OK</code> ou <code>RESULT_CANCELED</code>.</td></tr>
+      <tr><td><code>data</code></td><td>L'Intent qui contient les données renvoyées.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">API obsolète</p>
+    <p><code>startActivityForResult()</code> et <code>onActivityResult()</code> sont <em>deprecated</em> : Android Studio les barre. Elles fonctionnent toujours et le TP les utilise pour comprendre le principe. La version recommandée, l'API <strong>Activity Result</strong>, est à l'étape suivante.</p>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : le bouton Retour</p>
+    <p>Si l'utilisateur quitte Second Activity avec <strong>Retour</strong> au lieu de <strong>Reply</strong>, <code>resultCode</code> vaut <code>RESULT_CANCELED</code> et <code>data</code> vaut <code>null</code>. Sans le test <code>resultCode == RESULT_OK</code>, <code>data.getStringExtra(…)</code> provoquerait une <code>NullPointerException</code>.</p>
+  </div></div>
+  <p>Exécutez l'application : envoyez un message, saisissez une réponse et appuyez sur <strong>Reply</strong>.</p>
+  <div class="phones">
+    <!--IMG src="images/tp3/second-reponse.png" alt="Second Activity : la réponse Salut ! est saisie à côté du bouton Reply" caption="La réponse est saisie…" phone width="200"-->
+    <!--IMG src="images/tp3/main-reponse.png" alt="L'Activity principale affiche Reply Received et Salut !" caption="… et s'affiche dans l'écran principal" phone width="200"-->
+  </div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <ul>
+      <li>Après <strong>Reply</strong>, l'écran principal affiche « Reply Received » et la réponse.</li>
+      <li>Après <strong>Retour</strong> depuis Second Activity, rien ne s'affiche et l'application ne plante pas.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-title="(Bonus) La version moderne : l'API Activity Result" data-min="bonus">
+  <p>L'API <strong>Activity Result</strong> remplace <code>startActivityForResult()</code> et <code>onActivityResult()</code>. Elle apporte une meilleure sûreté de typage (grâce aux contrats prédéfinis d'<code>ActivityResultContracts</code>), des points d'accroche pour les tests, et permet de traiter le résultat dans des classes séparées. Le même comportement s'écrit ainsi :</p>
+  <!--SNIP lang="java" title="MainActivity.java (variante moderne)"-->
+// Attribut de MainActivity : le "lanceur", déclaré à la construction de l'Activity
+private final ActivityResultLauncher<Intent> mSecondActivityLauncher =
+        registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    // Appelé automatiquement au retour de SecondActivity
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        String reply = result.getData()
+                                .getStringExtra(SecondActivity.EXTRA_REPLY);
+                        mReplyHeadTextView.setVisibility(View.VISIBLE);
+                        mReplyTextView.setText(reply);
+                        mReplyTextView.setVisibility(View.VISIBLE);
+                    }
+                });
+
+public void launchSecondActivity(View view) {
+    Intent intent = new Intent(this, SecondActivity.class);
+    intent.putExtra(EXTRA_MESSAGE, mMessageEditText.getText().toString());
+    mSecondActivityLauncher.launch(intent); // remplace startActivityForResult()
+}
+  <!--/SNIP-->
+  <ul>
+    <li>Plus besoin de <code>TEXT_REQUEST</code> : chaque lanceur a son propre callback.</li>
+    <li>Imports nécessaires : <code>androidx.activity.result.ActivityResultLauncher</code> et <code>androidx.activity.result.contract.ActivityResultContracts</code>.</li>
+    <li><code>registerForActivityResult()</code> doit être appelé avant que l'Activity ne soit démarrée (initialiseur d'attribut ou <code>onCreate()</code>), <strong>jamais</strong> dans le gestionnaire de clic.</li>
+  </ul>
+  <p>Pour en savoir plus : <a href="https://developer.android.com/training/basics/intents/result?hl=fr" target="_blank" rel="noopener">Obtenir un résultat depuis une Activity</a>.</p>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-title="Dépannage" data-min="à la demande">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>Le projet contient des fichiers <code>.kt</code> et <code>ui/theme</code></td><td>Modèle <strong>Empty Activity</strong> (Compose) au lieu d'<strong>Empty Views Activity</strong></td><td>Recréez le projet avec <strong>Empty Views Activity</strong> et Java.</td></tr>
+      <tr><td><em>Android resource linking failed … resource string/text_header_reply not found</em></td><td>Un layout utilise <code>@string/…</code> avant que la chaîne existe</td><td>Ajoutez toutes les chaînes à <code>strings.xml</code> (fichier complet ci-dessous).</td></tr>
+      <tr><td>Pas de barre d'application, pas de flèche Up</td><td>Thème <code>NoActionBar</code></td><td>Parent <code>Theme.Material3.Light</code> et suppression de <code>themes.xml (night)</code>.</td></tr>
+      <tr><td><code>ActivityNotFoundException … have you declared this activity…</code></td><td>Activity absente du manifeste</td><td>Créez l'Activity avec <strong>File &gt; New &gt; Activity</strong>, ou ajoutez l'élément <code>&lt;activity&gt;</code>.</td></tr>
+      <tr><td>Le message n'apparaît pas dans Second Activity</td><td>Clé différente, ou extra ajouté après <code>startActivity()</code></td><td>Même constante des deux côtés ; <code>putExtra()</code> avant le démarrage.</td></tr>
+      <tr><td>Vue en haut à gauche, ou plantage après un copier-coller</td><td><code>id</code> ou contrainte non renommés</td><td>Relisez chaque <code>@+id/…</code> du layout collé.</td></tr>
+      <tr><td>La réponse n'arrive jamais</td><td><code>finish()</code> appelé avant <code>setResult()</code>, ou <code>startActivity()</code> au lieu de <code>startActivityForResult()</code></td><td><code>setResult(RESULT_OK, replyIntent)</code> puis <code>finish()</code> ; lancez avec <code>startActivityForResult()</code>.</td></tr>
+      <tr><td><code>NullPointerException</code> au retour avec le bouton Retour</td><td><code>data</code> vaut <code>null</code> (<code>RESULT_CANCELED</code>)</td><td>Testez <code>resultCode == RESULT_OK</code> avant de lire <code>data</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Le fichier des chaînes complet du projet :</p>
+  <!--CODE path="TwoActivities/app/src/main/res/values/strings.xml"-->
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-title="Résumé et quiz" data-min="10">
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>File &gt; New &gt; Activity</strong> crée la classe Java, le layout et la déclaration dans le manifeste. Sans modèle, il faut faire ces trois choses à la main.</li>
+    <li><strong>Navigation Up</strong> : <code>android:parentActivityName</code> dans le manifeste, et un thème avec barre d'application.</li>
+    <li><strong>Intent explicite</strong> : <code>new Intent(this, Cible.class)</code> puis <code>startActivity()</code>.</li>
+    <li><strong>Envoyer des données</strong> : <code>putExtra(clé, valeur)</code> côté émetteur, <code>getIntent()</code> puis <code>getStringExtra(clé)</code> côté récepteur.</li>
+    <li><strong>Renvoyer un résultat</strong> : <code>setResult(RESULT_OK, intent)</code> puis <code>finish()</code> côté appelé ; <code>onActivityResult()</code> (ou l'API Activity Result) côté appelant.</li>
+    <li><strong>Visibilité</strong> : <code>VISIBLE</code>, <code>INVISIBLE</code>, <code>GONE</code>.</li>
+    <li><strong>Pile d'Activities</strong> : Back dépile l'historique, Up remonte au parent logique.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="a">
+      <p class="q-t">1. Comment démarrer <code>SecondActivity</code> de votre propre application ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Avec un Intent explicite : <code>new Intent(this, SecondActivity.class)</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Avec un Intent implicite <code>ACTION_VIEW</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>En écrivant <code>new SecondActivity()</code></span></button>
+      </div>
+      <p class="expl">On connaît la classe cible : c'est un Intent explicite. On n'instancie jamais une Activity soi-même, c'est le système qui la crée.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">2. <code>getStringExtra()</code> renvoie <code>null</code> sans erreur. Cause la plus probable ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>L'émulateur est trop ancien.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>La clé lue n'est pas celle utilisée par <code>putExtra()</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Le <code>TextView</code> n'a pas d'identifiant.</span></button>
+      </div>
+      <p class="expl">Une clé inconnue donne <code>null</code> sans exception. Utilisez une constante partagée (<code>MainActivity.EXTRA_MESSAGE</code>).</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">3. L'utilisateur quitte Second Activity avec Retour. Que reçoit <code>onActivityResult()</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>RESULT_OK</code> et un <code>data</code> rempli</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>RESULT_CANCELED</code> et <code>data</code> à <code>null</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Rien : la méthode n'est pas appelée</span></button>
+      </div>
+      <p class="expl">D'où le test <code>resultCode == RESULT_OK</code> avant de lire <code>data</code>.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">4. <code>parentActivityName</code> est bien déclaré, mais aucune flèche Up n'apparaît. Pourquoi ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Le thème est <code>NoActionBar</code> : il n'y a pas de barre pour afficher la flèche.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>android:exported</code> vaut <code>false</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>L'Activity est lancée avec <code>startActivityForResult()</code>.</span></button>
+      </div>
+      <p class="expl">La flèche Up s'affiche dans la barre d'application : avec un thème sans barre, elle n'a nulle part où apparaître.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">5. Quelle différence entre <code>INVISIBLE</code> et <code>GONE</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Aucune.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>GONE</code> réserve la place de la vue, <code>INVISIBLE</code> la libère.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>INVISIBLE</code> réserve la place de la vue, <code>GONE</code> la libère.</span></button>
+      </div>
+      <p class="expl">Avec <code>GONE</code>, les vues voisines se réorganisent comme si la vue n'existait pas.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">6. Dans <code>returnReply()</code>, quel est le bon ordre ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>finish()</code> puis <code>setResult()</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>setResult(RESULT_OK, replyIntent)</code> puis <code>finish()</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>startActivity(replyIntent)</code></span></button>
+      </div>
+      <p class="expl">Le résultat doit être fixé avant la fermeture, sinon l'appelant reçoit <code>RESULT_CANCELED</code>. Démarrer <code>MainActivity</code> créerait un nouvel écran au lieu de revenir au précédent.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/guide/components/activities/intro-activities?hl=fr" target="_blank" rel="noopener">Introduction aux Activities</a>.</li>
+    <li><a href="https://developer.android.com/guide/components/intents-filters?hl=fr" target="_blank" rel="noopener">Intents et filtres d'Intents</a>.</li>
+    <li><a href="https://developer.android.com/training/basics/intents/result?hl=fr" target="_blank" rel="noopener">Obtenir un résultat depuis une Activity</a>.</li>
+    <li><a href="https://developer.android.com/guide/components/activities/tasks-and-back-stack?hl=fr" target="_blank" rel="noopener">Tâches et pile de retour</a>.</li>
+  </ul>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Et ensuite ?</p>
+    <p>Au <a href="tp4-intents-implicites.html">TP 4</a>, vous laissez le système choisir l'application cible : ouvrir un site, une carte, partager du texte, prendre une photo, et recevoir vous-même un Intent implicite.</p>
+  </div></div>
+</section>

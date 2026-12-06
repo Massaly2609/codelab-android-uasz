@@ -1,0 +1,713 @@
+<!--META
+{
+  "id": "tp4",
+  "num": 4,
+  "slug": "tp4-intents-implicites",
+  "title": "Les Intents implicites",
+  "h1": "Laisser Android choisir l'application : les Intents implicites",
+  "lede": "Vous construisez une application qui ouvre un site web, affiche un lieu sur une carte et partage du texte grâce à des Intents implicites, puis une seconde application capable de recevoir elle-même un Intent implicite.",
+  "summary": "Implicit Intents : ouvrir une URL, une carte, partager du texte, prendre une photo, et une application réceptrice qui déclare un filtre d'Intent.",
+  "chips": ["ACTION_VIEW", "resolveActivity()", "&lt;queries&gt;", "ShareCompat", "&lt;intent-filter&gt;"],
+  "pills": ["Java", "Leçon 2.3"],
+  "level": "Débutant",
+  "result_img": "images/tp4/implicit-intents.png",
+  "result_alt": "Implicit Intents : trois champs pré-remplis, chacun suivi de son bouton, et un bouton Take a Picture",
+  "result_text": "Quatre actions confiées à d'autres applications (navigateur, cartes, partage, appareil photo) et une application réceptrice qui affiche l'URI qu'on lui envoie.",
+  "result_note": "Projets de référence : <code>LABS/ImplicitIntents</code> et <code>LABS/ImplicitIntentsReceiver</code>",
+  "goals": [
+    "Créer un Intent implicite et utiliser ses actions, ses données (URI) et ses catégories.",
+    "Vérifier qu'une application peut traiter l'Intent avant de l'envoyer.",
+    "Utiliser la classe utilitaire <code>ShareCompat.IntentBuilder</code> pour créer un Intent implicite de partage.",
+    "Annoncer que votre application accepte un Intent implicite en déclarant des filtres d'Intent dans <code>AndroidManifest.xml</code>.",
+    "Tenir compte de la visibilité des packages introduite par Android 11."
+  ],
+  "diagram": "implicit",
+  "diagram_title": "Un Intent, plusieurs candidats"
+}
+-->
+
+<!-- ================================================================== 1 -->
+<section class="step" data-title="Avant de commencer" data-min="5">
+  <p>Au <a href="tp3-activities-intents.html">TP 3</a>, vous avez découvert les <strong>Intents explicites</strong> : vous démarrez une Activity en nommant précisément sa classe. Ce TP présente les <strong>Intents implicites</strong> : vous démarrez une Activity <em>sans savoir</em> quelle application ou quelle Activity traitera la tâche. Pour prendre une photo, envoyer un e-mail ou afficher un lieu sur une carte, peu importe en général quelle application s'en charge.</p>
+  <p>Inversement, une Activity peut déclarer un ou plusieurs <strong>filtres d'Intent</strong> (<em>intent filters</em>) dans <code>AndroidManifest.xml</code>. Elle annonce ainsi qu'elle accepte des Intents implicites, et précise lesquels.</p>
+  <p>Pour trouver l'application qui répondra, le système compare votre Intent implicite aux filtres d'Intent des Activities installées et retient celles qui savent réaliser l'action. Si plusieurs correspondent, un <strong>sélecteur d'applications</strong> (<em>app chooser</em>) laisse l'utilisateur choisir.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Analogie</p>
+    <p>Un Intent explicite, c'est appeler un plombier précis par son nom. Un Intent implicite, c'est publier l'annonce « cherche plombier » : tous les plombiers inscrits (les filtres d'Intent) peuvent répondre, et le client (l'utilisateur) choisit.</p>
+  </div></div>
+
+  <h3>Ce que vous allez construire</h3>
+  <ul>
+    <li>L'application <strong>Implicit Intents</strong>, avec une seule Activity et trois actions : <strong>ouvrir un site web</strong>, <strong>afficher un lieu sur une carte</strong> et <strong>partager un extrait de texte</strong> avec la classe <code>ShareCompat.IntentBuilder</code>. Chaque action a son champ de texte (<code>EditText</code>) pré-rempli.</li>
+    <li>Une seconde application, <strong>Implicit Intents Receiver</strong>, qui accepte un Intent implicite d'ouverture de page web et affiche l'URI reçu.</li>
+    <li>Pour le compte rendu, un quatrième bouton, <strong>Take a Picture</strong>, qui lance l'appareil photo.</li>
+  </ul>
+  <div class="phones">
+    <!--IMG src="images/tp4/implicit-intents.png" alt="L'application Implicit Intents avec ses trois champs et quatre boutons" caption="Implicit Intents" phone width="190"-->
+    <!--IMG src="images/tp4/ouvrir-lieu.png" alt="Google Maps affiche le Golden Gate Bridge" caption="Open Location ouvre une carte" phone width="190"-->
+    <!--IMG src="images/tp4/ouvrir-site.png" alt="Implicit Intents Receiver affiche URI: http://developer.android.com" caption="Le récepteur affiche l'URI" phone width="190"-->
+  </div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Modifier un layout avec l'éditeur de layout, et son code XML (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Ajouter un bouton et un gestionnaire de clic (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Créer et utiliser une Activity, créer un Intent et l'envoyer d'une Activity à une autre (<a href="tp3-activities-intents.html">TP 3</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-title="Créer le projet et le layout" data-min="20">
+  <h3>Préparation</h3>
+  <p>Comme aux TP précédents, activez la nouvelle interface : <strong>Customize &gt; All settings…</strong> depuis la fenêtre d'accueil, ou <strong>File &gt; Settings</strong> depuis un projet (macOS : <strong>Android Studio &gt; Settings</strong>). Dans <strong>Appearance &amp; Behavior &gt; New UI</strong>, cochez <strong>Enable new UI</strong> et <strong>Show main menu in a separate toolbar</strong>, puis <strong>OK</strong> et redémarrez.</p>
+
+  <h3>Créer le projet</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Implicit Intents</code>.</li>
+    <li>Modèle : <strong>Empty Views Activity</strong>, puis <strong>Next</strong>.</li>
+    <li>Vérifiez que le langage est <strong>Java</strong> et que le <strong>Minimum SDK</strong> est <strong>API 24</strong>, puis <strong>Finish</strong>.</li>
+  </ol>
+
+  <h3>Les chaînes</h3>
+  <p>Ouvrez <strong>app &gt; res &gt; values &gt; strings.xml</strong> et ajoutez les valeurs par défaut des champs et les libellés des boutons :</p>
+  <!--SNIP lang="xml" title="app/src/main/res/values/strings.xml (à ajouter)" mark="edittext_share"-->
+<!-- Valeurs par défaut des champs et libellés des boutons -->
+<string name="edittext_uri">http://developer.android.com</string>
+<string name="button_uri">Open Website</string>
+<string name="edittext_loc">Golden Gate Bridge</string>
+<string name="button_loc">Open Location</string>
+<string name="edittext_share">\'Twas brillig and the slithy toves</string>
+<string name="button_share">Share This Text</string>
+  <!--/SNIP-->
+  <p>Notez le <code>\'</code> de la dernière chaîne : dans <code>strings.xml</code>, l'apostrophe doit être échappée par une barre oblique inverse, sinon la compilation échoue. Vous pouvez remplacer les valeurs par défaut par des valeurs locales, par exemple <code>Université Assane Seck, Ziguinchor</code> pour le lieu.</p>
+
+  <h3>Un LinearLayout vertical</h3>
+  <p>Le layout empile, pour chaque action, un <code>EditText</code> puis un <code>Button</code>.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <strong>res &gt; layout &gt; activity_main.xml</strong> et passez en mode <strong>Code</strong>.</li>
+    <li>Remplacez la balise racine <code>androidx.constraintlayout.widget.ConstraintLayout</code> par <code>LinearLayout</code>, à l'ouverture comme à la fermeture.</li>
+    <li>Ajoutez <code>android:orientation="vertical"</code> et <code>android:padding="16dp"</code> :</li>
+  </ol>
+  <!--SNIP lang="xml" title="activity_main.xml (balise racine)" hl="7-8" note="Lignes à ajouter : orientation et padding. Gardez la ligne android:id générée par le modèle (voir l'encadré plus bas)."-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context=".MainActivity">
+  <!--/SNIP-->
+  <p>Un <code>LinearLayout</code> aligne ses enfants les uns après les autres, verticalement ou horizontalement selon <code>orientation</code>. Contrairement à <code>ConstraintLayout</code>, il n'a besoin d'aucune contrainte. <code>padding</code> ajoute un espace intérieur de 16dp sur les quatre côtés.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <ul>
+      <li>Les attributs <code>app:layout_constraint…</code> restés sur les enfants n'ont plus aucun effet, et l'éditeur les signale : supprimez-les.</li>
+      <li>Sans <code>android:orientation</code>, l'orientation par défaut est <strong>horizontale</strong> : tous les éléments s'alignent sur une seule ligne, et certains sortent de l'écran.</li>
+    </ul>
+  </div></div>
+
+  <h3>Les trois couples champ + bouton</h3>
+  <ol class="steps-list" start="4">
+    <li>Supprimez le <code>TextView</code> « Hello World ».</li>
+    <li>Ajoutez l'<code>EditText</code> et le <code>Button</code> de l'action <strong>Open Website</strong> :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément</th><th>Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4">EditText</td><td><code>android:id</code></td><td><code>"@+id/website_edittext"</code></td></tr>
+      <tr><td><code>android:layout_width</code></td><td><code>"match_parent"</code></td></tr>
+      <tr><td><code>android:layout_height</code></td><td><code>"wrap_content"</code></td></tr>
+      <tr><td><code>android:text</code></td><td><code>"@string/edittext_uri"</code></td></tr>
+      <tr><td rowspan="6">Button</td><td><code>android:id</code></td><td><code>"@+id/open_website_button"</code></td></tr>
+      <tr><td><code>android:layout_width</code></td><td><code>"wrap_content"</code></td></tr>
+      <tr><td><code>android:layout_height</code></td><td><code>"wrap_content"</code></td></tr>
+      <tr><td><code>android:layout_marginBottom</code></td><td><code>"24dp"</code></td></tr>
+      <tr><td><code>android:text</code></td><td><code>"@string/button_uri"</code></td></tr>
+      <tr><td><code>android:onClick</code></td><td><code>"openWebsite"</code></td></tr>
+    </tbody>
+  </table></div>
+  <ol class="steps-list" start="6">
+    <li>Ajoutez le couple <strong>Open Location</strong>. Le plus simple est de copier le couple Open Website, puis de modifier : <code>location_edittext</code>, <code>@string/edittext_loc</code>, <code>open_location_button</code>, <code>@string/button_loc</code> et <code>openLocation</code>.</li>
+    <li>Ajoutez de même le couple <strong>Share This Text</strong> : <code>share_edittext</code>, <code>@string/edittext_share</code>, <code>share_text_button</code>, <code>@string/button_share</code> et <code>shareText</code>.</li>
+  </ol>
+  <p>Le layout complet. Les valeurs de <code>android:onClick</code> restent soulignées en rouge tant que les méthodes ne sont pas définies :</p>
+  <!--SNIP lang="xml" title="app/src/main/res/layout/activity_main.xml"-->
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context=".MainActivity">
+
+    <!-- Action 1 : ouvrir un site web -->
+    <EditText
+        android:id="@+id/website_edittext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/edittext_uri" />
+
+    <Button
+        android:id="@+id/open_website_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:text="@string/button_uri"
+        android:onClick="openWebsite" />
+
+    <!-- Action 2 : afficher un lieu sur une carte -->
+    <EditText
+        android:id="@+id/location_edittext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/edittext_loc" />
+
+    <Button
+        android:id="@+id/open_location_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:text="@string/button_loc"
+        android:onClick="openLocation" />
+
+    <!-- Action 3 : partager du texte -->
+    <EditText
+        android:id="@+id/share_edittext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/edittext_share" />
+
+    <Button
+        android:id="@+id/share_text_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:text="@string/button_share"
+        android:onClick="shareText" />
+
+</LinearLayout>
+  <!--/SNIP-->
+
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différences avec l'énoncé</p>
+    <ul>
+      <li><strong>Gardez <code>android:id="@+id/main"</code></strong> sur le <code>LinearLayout</code>. Le layout de l'énoncé ne l'a pas, mais le code généré dans <code>onCreate()</code> appelle <code>findViewById(R.id.main)</code>. Sans cet identifiant, la compilation échoue avec <em>cannot find symbol variable main</em>.</li>
+      <li><strong>Le padding de 16dp</strong>. Le code du modèle (<code>setOnApplyWindowInsetsListener</code>) remplace le padding du layout par la taille des barres système : les champs touchent alors les bords de l'écran. Le projet de référence ajoute les 16dp à cette taille :</li>
+    </ul>
+  </div></div>
+  <!--CODE path="ImplicitIntents/app/src/main/java/sn/uasz/massaly/implicitintents/MainActivity.java" from="// Garde le padding" to="});" title="MainActivity.java (dans onCreate)" mark="int padding|+ padding"-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Facultatif : des boutons pleine largeur</p>
+    <p>Dans le projet de référence, les boutons occupent toute la largeur de l'écran (<code>match_parent</code>) et sont décollés de leur champ par une marge haute de 8dp : c'est plus lisible et plus facile à toucher. Les deux présentations fonctionnent.</p>
+  </div></div>
+  <!--SNIP lang="xml" title="activity_main.xml (variante du projet de référence)" hl="3,5"-->
+<Button
+    android:id="@+id/open_website_button"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:layout_marginBottom="24dp"
+    android:text="@string/button_uri"
+    android:onClick="openWebsite" />
+  <!--/SNIP-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>L'application affiche trois champs pré-remplis, chacun suivi de son bouton. Ne cliquez pas encore : les méthodes n'existent pas, et l'application planterait (<em>Could not find method openWebsite(View)</em>).</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-title="Implémenter le bouton Open Website" data-min="15">
+  <p>Le gestionnaire de clic du bouton <strong>Open Website</strong> utilise un Intent implicite pour transmettre l'URI saisi à une Activity capable de le traiter, par exemple un navigateur web.</p>
+
+  <h3>Définir openWebsite()</h3>
+  <ol class="steps-list">
+    <li>Dans <code>activity_main.xml</code>, cliquez sur <code>"openWebsite"</code>.</li>
+    <li>Appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Create 'openWebsite(View)' in 'MainActivity'</strong>. Android Studio ouvre <code>MainActivity</code> et génère un squelette de méthode.</li>
+    <li>En haut de la classe, ajoutez une variable privée pour le champ de l'URI : <code>private EditText mWebsiteEditText;</code></li>
+    <li>Dans <code>onCreate()</code>, récupérez-le : <code>mWebsiteEditText = findViewById(R.id.website_edittext);</code></li>
+  </ol>
+
+  <h3>Compléter openWebsite()</h3>
+  <ol class="steps-list">
+    <li>Lisez le texte du champ : <code>String url = mWebsiteEditText.getText().toString();</code></li>
+    <li>Analysez (<em>parse</em>) cette chaîne pour obtenir un objet <code>Uri</code> : <code>Uri webpage = Uri.parse(url);</code></li>
+    <li>Créez un Intent avec l'action <code>Intent.ACTION_VIEW</code> et l'URI comme données : <code>Intent intent = new Intent(Intent.ACTION_VIEW, webpage);</code></li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Intent</th><th>Constructeur</th><th>Arguments</th></tr></thead>
+    <tbody>
+      <tr><td>Explicite (TP 3)</td><td><code>new Intent(this, SecondActivity.class)</code></td><td>Le contexte courant et un composant précis, la classe de l'Activity cible.</td></tr>
+      <tr><td>Implicite</td><td><code>new Intent(Intent.ACTION_VIEW, webpage)</code></td><td>Une <strong>action</strong> et les <strong>données</strong> sur lesquelles elle porte.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Les actions sont définies par la classe <code>Intent</code>, par exemple <code>ACTION_VIEW</code> (afficher les données fournies), <code>ACTION_EDIT</code> (les modifier) ou <code>ACTION_DIAL</code> (composer un numéro de téléphone). Ici, on veut afficher la page web désignée par l'URI : c'est <code>ACTION_VIEW</code>.</p>
+  <ol class="steps-list" start="4">
+    <li>Demandez au gestionnaire de packages (<code>PackageManager</code>) s'il existe une Activity capable de traiter l'Intent, avec <code>resolveActivity()</code>. Cette requête compare l'action et les données de votre Intent aux filtres d'Intent des applications installées.</li>
+    <li>Si la résolution réussit, envoyez l'Intent avec <code>startActivity()</code>.</li>
+    <li>Sinon, journalisez un message dans un bloc <code>else</code>.</li>
+  </ol>
+  <!--CODE path="ImplicitIntents/app/src/main/java/sn/uasz/massaly/implicitintents/MainActivity.java" from="public void openWebsite" to="Can't handle" plus="2" title="MainActivity.java (openWebsite)" mark="resolveActivity|startActivity|Log.d"-->
+  <p>Le <strong>schéma</strong> de l'URI (<code>http://</code>, <code>https://</code>, <code>geo:</code>, <code>tel:</code>…) détermine quelles applications peuvent répondre. Une URL saisie sans <code>http://</code>, par exemple <code>developer.android.com</code>, n'est reconnue par aucun navigateur.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Appeler <code>startActivity()</code> avec un Intent implicite qu'aucune application ne sait traiter fait planter l'application avec <code>ActivityNotFoundException</code>. D'où la vérification préalable avec <code>resolveActivity()</code>. L'autre solution consiste à entourer l'appel d'un <code>try</code>/<code>catch</code> :</p>
+  </div></div>
+  <!--SNIP lang="java" title="Variante avec try/catch"-->
+try {
+    startActivity(intent);
+} catch (ActivityNotFoundException e) {
+    Log.d("ImplicitIntents", "Can't handle this intent!");
+}
+  <!--/SNIP-->
+  <p>Ne lancez pas tout de suite : sous Android 11 et plus, il manque encore une déclaration dans le manifeste. C'est l'objet de l'étape suivante.</p>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-title="La visibilité des packages (Android 11+)" data-min="10">
+  <p>Depuis Android 11 (API 30), la démarche précédente ne suffit plus. Les changements de <strong>visibilité des packages</strong> concernent les applications qui ciblent Android 11 ou plus (<code>targetSdk</code> ≥ 30) : c'est le cas de vos projets.</p>
+  <p>Sur ces appareils, le système filtre par défaut les informations sur les autres applications installées. Votre application ne peut donc pas découvrir toutes les applications de l'appareil, ce qui limite l'accès à des informations potentiellement sensibles dont elle n'a pas besoin.</p>
+  <ul>
+    <li>Un Intent implicite lancé directement avec <code>startActivity()</code> fonctionne comme avant.</li>
+    <li>En revanche, <code>resolveActivity()</code> renvoie <code>null</code> si les applications cibles ne sont pas visibles.</li>
+  </ul>
+  <p>Dans ce cas, comme lorsqu'on veut ouvrir une application tierce précise, vous devez déclarer dans le manifeste les signatures de filtres d'Intent, ou les noms de packages, qui vous intéressent. On utilise pour cela un élément <code>&lt;queries&gt;</code> :</p>
+  <!--SNIP lang="xml" title="app/src/main/AndroidManifest.xml" hl="3-21"-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Déclare les types d'Intents que l'application souhaite "voir" chez les autres applications -->
+    <queries>
+        <!-- Ouvrir des pages web (http et https) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
+        <!-- Ouvrir une carte (URI geo:) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+    </queries>
+
+    <application ...>
+        ...
+    </application>
+</manifest>
+  <!--/SNIP-->
+  <ul>
+    <li><code>&lt;queries&gt;</code> se place directement sous <code>&lt;manifest&gt;</code>, <strong>avant</strong> <code>&lt;application&gt;</code>.</li>
+    <li>Chaque <code>&lt;intent&gt;</code> décrit un type d'Intent dont vous voulez connaître les destinataires.</li>
+    <li>Sans ce bloc, <code>resolveActivity()</code> renvoie <code>null</code> et Logcat affiche « Can't handle this intent! », alors même qu'un navigateur est installé.</li>
+  </ul>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Ce que l'énoncé a corrigé</p>
+    <ul>
+      <li>Le manifeste de l'énoncé d'origine portait encore l'attribut <code>package="…"</code>, qui n'est plus utilisé : le package est désormais défini par <code>namespace</code> dans le script Gradle. Il lui manquait aussi la balise <code>&lt;/manifest&gt;</code>.</li>
+      <li>Il ne déclarait que le schéma <code>https</code>, alors que l'URL par défaut utilise <code>http</code>. Le schéma <code>geo</code>, nécessaire à l'étape suivante, a aussi été ajouté.</li>
+    </ul>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège n° 1 en séance : « Mon bouton ne fait rien ! »</p>
+    <p>Dans 9 cas sur 10, <code>resolveActivity()</code> renvoie <code>null</code> faute de <code>&lt;queries&gt;</code>. Regardez Logcat (filtre <code>tag:ImplicitIntents</code>) :</p>
+  </div></div>
+  <!--SNIP lang="log" title="Logcat"-->
+12-05 22:01:37.412 D/ImplicitIntents( 5310): Can't handle this intent!
+  <!--/SNIP-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Exécutez l'application et cliquez sur <strong>Open Website</strong> : le navigateur s'ouvre sur <code>developer.android.com</code>. Sur un émulateur neuf, Chrome affiche d'abord ses écrans d'accueil : passez-les.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-title="Implémenter le bouton Open Location" data-min="10">
+  <p>La méthode <code>openLocation()</code> est presque identique à <code>openWebsite()</code>. La différence : elle utilise un <strong>URI géographique</strong> (<code>geo:</code>) pour désigner un lieu sur une carte. Un tel URI peut contenir une latitude et une longitude, ou une chaîne de recherche ; cet exemple utilise la seconde forme.</p>
+
+  <h3>Définir openLocation()</h3>
+  <ol class="steps-list">
+    <li>Dans <code>activity_main.xml</code>, cliquez sur <code>"openLocation"</code>, appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Create 'openLocation(View)' in 'MainActivity'</strong>.</li>
+    <li>Ajoutez la variable <code>private EditText mLocationEditText;</code></li>
+    <li>Dans <code>onCreate()</code> : <code>mLocationEditText = findViewById(R.id.location_edittext);</code></li>
+  </ol>
+
+  <h3>Compléter openLocation()</h3>
+  <ol class="steps-list">
+    <li>Lisez le lieu saisi : <code>String loc = mLocationEditText.getText().toString();</code></li>
+    <li>Construisez un <code>Uri</code> qui contient une requête de recherche géographique : <code>Uri addressUri = Uri.parse("geo:0,0?q=" + loc);</code></li>
+    <li>Créez l'Intent avec <code>Intent.ACTION_VIEW</code> et <code>addressUri</code>.</li>
+    <li>Résolvez l'Intent ; si c'est possible, appelez <code>startActivity()</code>, sinon journalisez un message.</li>
+  </ol>
+  <!--CODE path="ImplicitIntents/app/src/main/java/sn/uasz/massaly/implicitintents/MainActivity.java" from="public void openLocation" to="Can't handle" plus="2" title="MainActivity.java (openLocation)" mark="geo:0,0"-->
+  <p><code>geo:0,0?q=…</code> signifie « centre la carte n'importe où (0,0) et recherche le lieu indiqué ». Pour une position précise, on écrirait par exemple <code>geo:12.5833,-16.2719</code> (latitude et longitude de Ziguinchor).</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bonne pratique</p>
+    <p>Les espaces et caractères spéciaux d'une requête doivent être encodés : <code>Uri.parse("geo:0,0?q=" + Uri.encode(loc))</code>.</p>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Point d'attention</p>
+    <p>L'émulateur doit disposer d'une application de cartographie. Les images système <strong>Google APIs</strong> ou <strong>Google Play</strong> incluent Google Maps ; une image AOSP nue n'en a pas, et <code>resolveActivity()</code> renvoie alors <code>null</code>.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-title="Implémenter le bouton Share This Text" data-min="15">
+  <p>Une action de partage permet aux utilisateurs d'envoyer un contenu de votre application sur les réseaux sociaux ou vers d'autres applications. Vous pourriez construire vous-même l'Intent implicite (action <code>ACTION_SEND</code>), mais la classe utilitaire <code>ShareCompat.IntentBuilder</code> simplifie le travail : elle crée l'Intent et lance un sélecteur pour que l'utilisateur choisisse l'application de destination.</p>
+
+  <h3>Définir shareText()</h3>
+  <ol class="steps-list">
+    <li>Dans <code>activity_main.xml</code>, cliquez sur <code>"shareText"</code>, appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Create 'shareText(View)' in 'MainActivity'</strong>.</li>
+    <li>Ajoutez la variable <code>private EditText mShareTextEditText;</code></li>
+    <li>Dans <code>onCreate()</code> : <code>mShareTextEditText = findViewById(R.id.share_edittext);</code></li>
+  </ol>
+
+  <h3>Compléter shareText()</h3>
+  <ol class="steps-list">
+    <li>Lisez le texte : <code>String txt = mShareTextEditText.getText().toString();</code></li>
+    <li>Définissez le <strong>type MIME</strong> du contenu : <code>String mimeType = "text/plain";</code> Il indique la nature du contenu (<code>text/plain</code> pour du texte, <code>image/jpeg</code> pour une photo…) ; le système ne propose que les applications capables de le recevoir.</li>
+    <li>Créez un <code>ShareCompat.IntentBuilder</code> et appelez ses méthodes en chaîne :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (dans shareText)"-->
+new ShareCompat.IntentBuilder(this)
+        .setType(mimeType)
+        .setChooserTitle("Share this text with: ")
+        .setText(txt)
+        .startChooser();
+  <!--/SNIP-->
+  <ol class="steps-list" start="4">
+    <li>Placez le curseur sur la chaîne passée à <code>setChooserTitle()</code>, appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Extract string resource</strong>, avec le nom <code>share_text_with</code>. La ressource <code>&lt;string name="share_text_with"&gt;Share this text with: &lt;/string&gt;</code> est ajoutée à <code>strings.xml</code>.</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Méthode</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>new IntentBuilder(this)</code></td><td>L'Activity qui lance cet Intent de partage (<code>this</code>).</td></tr>
+      <tr><td><code>setType()</code></td><td>Le type MIME de l'élément à partager.</td></tr>
+      <tr><td><code>setChooserTitle()</code></td><td>Le titre affiché dans le sélecteur d'applications du système.</td></tr>
+      <tr><td><code>setText()</code></td><td>Le texte à partager.</td></tr>
+      <tr><td><code>startChooser()</code></td><td>Affiche le sélecteur d'applications et envoie l'Intent.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Dans ce style d'écriture, toutes les méthodes du constructeur (<em>builder</em>) sont chaînées dans une seule instruction. Vous pouvez en ajouter d'autres, par exemple <code>setSubject()</code> pour l'objet d'un e-mail.</p>
+  <!--CODE path="ImplicitIntents/app/src/main/java/sn/uasz/massaly/implicitintents/MainActivity.java" from="public void shareText" to="startChooser" plus="1" title="MainActivity.java (shareText)" mark="IntentBuilder|setType|setChooserTitle|setText|startChooser"-->
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Ce que l'énoncé a corrigé</p>
+    <ul>
+      <li>L'énoncé d'origine utilisait deux écritures : <code>new ShareCompat.IntentBuilder(this)</code> et <code>ShareCompat.IntentBuilder.from(this)</code>. La méthode statique <code>from()</code> est obsolète ; le constructeur la remplace partout.</li>
+      <li>La ressource <code>share_text_with</code> était utilisée sans être créée : l'étape 4 la crée.</li>
+      <li>La coquille « setChoosterTitle » est corrigée en <code>setChooserTitle()</code>.</li>
+    </ul>
+  </div></div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Import</p>
+    <p><code>ShareCompat</code> se trouve dans <code>androidx.core.app.ShareCompat</code>. Si Android Studio propose plusieurs imports, choisissez celui-ci.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-title="Exécuter l'application" data-min="10">
+  <ol class="steps-list">
+    <li>Exécutez l'application.</li>
+    <li>Cliquez sur <strong>Open Website</strong> : un navigateur s'ouvre sur l'URL saisie au-dessus du bouton.</li>
+    <li>Cliquez sur <strong>Open Location</strong> : la carte s'ouvre sur le lieu saisi au-dessus du bouton.</li>
+    <li>Cliquez sur <strong>Share This Text</strong> : une boîte de dialogue propose différents moyens de partager le texte.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp4/ouvrir-lieu.png" alt="Google Maps affiche le Golden Gate Bridge" caption="Open Location : la carte du lieu recherché" phone width="210"-->
+    <!--IMG src="images/tp4/partager.png" alt="Le sélecteur de partage du système avec le titre Share this text with" caption="Share This Text : le sélecteur du système" phone width="210"-->
+  </div>
+  <p>Modifiez le contenu des champs (une autre URL, <code>Université Assane Seck, Ziguinchor</code>…) et vérifiez que chaque action utilise bien la nouvelle valeur.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les trois boutons ouvrent respectivement le navigateur, l'application de cartes et le sélecteur de partage. Si un bouton ne fait rien, consultez Logcat puis l'étape <strong>Dépannage</strong>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-title="Créer l'application réceptrice" data-min="15">
+  <p>Jusqu'ici, votre application envoyait un Intent implicite à l'Activity d'une autre application. Vous prenez maintenant le problème dans l'autre sens : une Activity de <em>votre</em> application va répondre à un Intent implicite envoyé par une autre.</p>
+  <p>Une Activity peut toujours être démarrée par un Intent explicite. Pour qu'elle reçoive aussi des Intents implicites, déclarez un <strong>filtre d'Intent</strong> dans <code>AndroidManifest.xml</code>. Quand une application envoie un Intent implicite, Android compare son action, sa catégorie et ses données aux filtres des Activities disponibles :</p>
+  <ul>
+    <li>une seule Activity correspond : Android lui confie directement l'Intent ;</li>
+    <li>plusieurs correspondent : Android affiche un sélecteur pour que l'utilisateur choisisse.</li>
+  </ul>
+
+  <h3>Le projet et son layout</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Implicit Intents Receiver</code>, avec le modèle <strong>Empty Views Activity</strong>.</li>
+    <li>Ouvrez <code>activity_main.xml</code>. Dans le <code>TextView</code> « Hello World », supprimez l'attribut <code>android:text</code> : vous y écrirez l'URI de l'Intent dans <code>onCreate()</code>.</li>
+    <li>Ne touchez pas aux attributs <code>layout_constraint…</code>, mais ajoutez <code>android:id="@+id/text_uri_message"</code>, <code>android:textSize="18sp"</code> et <code>android:textStyle="bold"</code>.</li>
+  </ol>
+  <!--CODE path="ImplicitIntentsReceiver/app/src/main/res/layout/activity_main.xml" mark="text_uri_message|textSize|textStyle"-->
+
+  <h3>Le filtre d'Intent</h3>
+  <p>Ouvrez <code>AndroidManifest.xml</code>. <code>MainActivity</code> possède déjà un filtre, généré par le modèle :</p>
+  <ul>
+    <li>l'action <code>android.intent.action.MAIN</code> en fait le point d'entrée principal de l'application ;</li>
+    <li>la catégorie <code>android.intent.category.LAUNCHER</code> la fait apparaître dans le lanceur d'applications.</li>
+  </ul>
+  <p>Ajoutez un <strong>second</strong> élément <code>&lt;intent-filter&gt;</code> dans <code>&lt;activity&gt;</code>. La section <code>&lt;application&gt;</code> devient :</p>
+  <!--CODE path="ImplicitIntentsReceiver/app/src/main/AndroidManifest.xml" mark="Filtre 2|action.VIEW|category.DEFAULT|category.BROWSABLE|android:scheme|android:host"-->
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément</th><th>Valeur</th><th>Correspond à</th></tr></thead>
+    <tbody>
+      <tr><td><code>action</code></td><td><code>android.intent.action.VIEW</code></td><td>Tout Intent dont l'action est « afficher » (VIEW).</td></tr>
+      <tr><td><code>category</code></td><td><code>android.intent.category.DEFAULT</code></td><td>Tout Intent implicite. Cette catégorie est <strong>obligatoire</strong> pour qu'une Activity reçoive des Intents implicites.</td></tr>
+      <tr><td><code>category</code></td><td><code>android.intent.category.BROWSABLE</code></td><td>Les demandes d'ouverture de liens depuis des pages web, des e-mails ou d'autres sources.</td></tr>
+      <tr><td><code>data</code></td><td><code>android:scheme="http"</code><br><code>android:host="developer.android.com"</code></td><td>Les URI dont le schéma est <code>http</code> et le nom d'hôte <code>developer.android.com</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>L'élément <code>data</code> restreint à la fois le schéma et le nom d'hôte. Pour accepter n'importe quel lien, retirez <code>android:host</code> et gardez seulement <code>android:scheme</code>. Une même Activity peut déclarer plusieurs filtres, chacun décrivant indépendamment une façon de la démarrer. <code>android:exported="true"</code> est obligatoire, puisque d'autres applications doivent pouvoir démarrer l'Activity.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier la catégorie <code>DEFAULT</code>. <code>startActivity()</code> l'ajoute automatiquement à tout Intent implicite : sans elle dans le filtre, l'Activity n'est jamais proposée, et aucun message d'erreur ne l'explique. Même résultat si l'action du second filtre est <code>MAIN</code> au lieu de <code>VIEW</code>.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-title="Traiter l'Intent reçu" data-min="10">
+  <p>Dans <code>onCreate()</code>, l'Activity lit l'Intent qui l'a démarrée pour en extraire les données. Ici, l'Intent implicite porte l'URI dans son champ <strong>données</strong>.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity</code> du projet récepteur.</li>
+    <li>Dans <code>onCreate()</code>, récupérez l'Intent : <code>Intent intent = getIntent();</code></li>
+    <li>Récupérez ses données, qui sont toujours un objet <code>Uri</code> : <code>Uri uri = intent.getData();</code></li>
+    <li>Si <code>uri</code> n'est pas <code>null</code>, construisez la chaîne <code>"URI: " + uri.toString()</code>.</li>
+    <li>Extrayez <code>"URI: "</code> vers une ressource de chaîne nommée <code>uri_label</code>.</li>
+    <li>Toujours dans le bloc <code>if</code>, récupérez le <code>TextView</code> <code>text_uri_message</code> et affichez-y la chaîne avec <code>setText()</code>.</li>
+  </ol>
+  <!--CODE path="ImplicitIntentsReceiver/app/src/main/java/sn/uasz/massaly/implicitintentsreceiver/MainActivity.java" mark="getIntent|getData|uri != null|uri_string|text_uri_message|setText"-->
+  <p><code>getString(R.string.uri_label)</code> lit la ressource de chaîne depuis le code Java. Le test <code>uri != null</code> est indispensable : lancée depuis l'icône du lanceur, l'Activity reçoit un Intent <code>MAIN</code> sans données.</p>
+  <!--CODE path="ImplicitIntentsReceiver/app/src/main/res/values/strings.xml" mark="uri_label"-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>La valeur est écrite entre guillemets : <code>"URI: "</code>. Sans eux, les espaces en fin de chaîne sont supprimés à la compilation, et l'écran affiche <code>URI:http://…</code>, sans espace.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-title="Exécuter les deux applications" data-min="15">
+  <p>Pour observer la réception d'un Intent implicite, installez les deux applications sur le même émulateur ou appareil.</p>
+  <ol class="steps-list">
+    <li>Exécutez <strong>Implicit Intents Receiver</strong>. Lancée seule, elle affiche une Activity vide : elle a été démarrée par le lanceur du système, et non par l'Intent d'une autre application.</li>
+    <li>Exécutez <strong>Implicit Intents</strong>, puis cliquez sur <strong>Open Website</strong> avec l'URI par défaut (<code>http://developer.android.com</code>).</li>
+    <li>Un sélecteur vous demande d'utiliser le navigateur ou Implicit Intents Receiver. Choisissez <strong>Implicit Intents Receiver</strong>, puis <strong>Just once</strong> (« Une seule fois ») : le récepteur démarre et affiche l'URI de la demande d'origine.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp4/receiver-lanceur.png" alt="Implicit Intents Receiver lancé depuis son icône : l'écran est vide" caption="Lancé depuis son icône : écran vide" phone width="200"-->
+    <!--IMG src="images/tp4/ouvrir-site.png" alt="Implicit Intents Receiver affiche URI: http://developer.android.com" caption="Lancé par Open Website : l'URI s'affiche" phone width="200"-->
+  </div>
+
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Point d'attention (Android 12 et plus)</p>
+    <p>Pour les liens web (<code>http</code>/<code>https</code>), Android privilégie le navigateur pour les applications qui n'ont pas été vérifiées comme propriétaires du domaine (<em>Android App Links</em>). Le sélecteur n'apparaît pas et le lien s'ouvre directement dans Chrome. L'énoncé propose deux solutions :</p>
+    <ul>
+      <li>tester sur un émulateur API 30 ou inférieure ;</li>
+      <li>ou utiliser un schéma personnalisé, par exemple <code>monapp://test</code>, dans le filtre et dans l'URL : il n'est pas concerné par cette règle.</li>
+    </ul>
+  </div></div>
+  <p>Une troisième solution, utilisée sur l'émulateur Android 14 du projet de référence : <strong>autoriser le lien à la main</strong> pour le récepteur.</p>
+  <ol class="steps-list">
+    <li>Ouvrez les informations de l'application : appui long sur l'icône d'Implicit Intents Receiver &gt; <strong>Infos sur l'appli</strong>, ou <strong>Paramètres &gt; Applications &gt; Implicit Intents Receiver</strong>.</li>
+    <li>Touchez <strong>Ouvrir par défaut</strong> (<em>Open by default</em>).</li>
+    <li>Laissez <strong>Ouvrir les liens compatibles</strong> activé, puis touchez <strong>+ Ajouter un lien</strong>.</li>
+    <li>Cochez <code>developer.android.com</code>, puis touchez <strong>Ajouter</strong>.</li>
+  </ol>
+  <!--IMG src="images/tp4/ouvrir-par-defaut.png" alt="Les quatre écrans pour autoriser Implicit Intents Receiver à ouvrir developer.android.com" caption="Autoriser le lien developer.android.com pour le récepteur (émulateur en anglais)"-->
+  <p>Les menus changent selon la marque du téléphone (Samsung, Xiaomi, Tecno…). Avec le téléphone branché et le débogage USB activé, une commande <code>adb</code> fait la même chose sur toutes les marques, puis vérifie le résultat. La réponse doit contenir <code>Enabled:</code> suivi de <code>developer.android.com</code>.</p>
+  <!--SNIP lang="shell" title="Terminal"-->
+adb shell pm set-app-links-user-selection --user cur --package sn.uasz.massaly.implicitintentsreceiver true developer.android.com
+adb shell pm get-app-links --user cur sn.uasz.massaly.implicitintentsreceiver
+  <!--/SNIP-->
+  <p class="small"><code>adb</code> se trouve dans <code>%LOCALAPPDATA%\Android\Sdk\platform-tools</code>. Remplacez le nom du package par celui de votre récepteur (<code>adb shell pm list packages implicit</code> le retrouve).</p>
+
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : le récepteur est autorisé, mais « Can't handle this intent! »</p>
+    <p>Le <code>&lt;queries&gt;</code> d'Implicit Intents déclare <code>http</code> <em>sans</em> nom d'hôte : il ne rend pas visible le récepteur, qui exige <code>developer.android.com</code>. Une fois le lien confié au récepteur, <code>resolveActivity()</code> renvoie donc <code>null</code>. Déclarez le package du récepteur dans le <code>&lt;queries&gt;</code> d'<strong>Implicit Intents</strong> :</p>
+  </div></div>
+  <!--SNIP lang="xml" title="ImplicitIntents/app/src/main/AndroidManifest.xml (dans queries)"-->
+<!-- Rendre visible l'application réceptrice de la tâche 5 (Android 11+) -->
+<package android:name="sn.uasz.massaly.implicitintentsreceiver" />
+  <!--/SNIP-->
+  <ol class="steps-list" start="4">
+    <li>Appuyez sur Retour, saisissez un autre URI, par exemple <code>https://www.google.com</code>, et cliquez sur <strong>Open Website</strong>. Le filtre du récepteur est très restrictif : il ne correspond qu'au schéma exact (<code>http</code>) et à l'hôte exact (<code>developer.android.com</code>). Tout autre URI s'ouvre dans le navigateur.</li>
+  </ol>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <ul>
+      <li>Lancé depuis son icône, le récepteur affiche un écran vide.</li>
+      <li>Lancé par <strong>Open Website</strong> avec <code>http://developer.android.com</code>, il affiche « URI: http://developer.android.com ».</li>
+      <li><code>https://www.google.com</code> s'ouvre dans le navigateur.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-title="Travail à faire : le bouton Take a Picture" data-min="20">
+  <p>Pour le compte rendu, ouvrez l'application <strong>Implicit Intents</strong> :</p>
+  <ol class="steps-list">
+    <li>Ajoutez un nouveau bouton, <strong>Take a Picture</strong>, en bas de l'écran.</li>
+    <li>Quand l'utilisateur clique dessus, lancez une application appareil photo pour prendre une photo. Il n'est pas nécessaire de renvoyer la photo à l'application d'origine.</li>
+  </ol>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Indices de l'énoncé</p>
+    <ul>
+      <li>L'action à utiliser est <code>MediaStore.ACTION_IMAGE_CAPTURE</code>.</li>
+      <li>Ajoutez-la au bloc <code>&lt;queries&gt;</code> du manifeste pour que <code>resolveActivity()</code> trouve l'appareil photo.</li>
+    </ul>
+  </div></div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Caméra de l'émulateur</p>
+    <p>Dans le <strong>Device Manager</strong>, modifiez l'appareil virtuel, ouvrez <strong>Show Advanced Settings</strong> (ou <strong>Advanced Settings</strong>) et choisissez <strong>Emulated</strong> ou <strong>VirtualScene</strong> pour les caméras avant et arrière. Redémarrez l'émulateur si nécessaire.</p>
+  </div></div>
+
+  <h3>Une solution</h3>
+  <p>La chaîne et le bouton, ajoutés après le couple Share This Text :</p>
+  <!--SNIP lang="xml" title="strings.xml et activity_main.xml"-->
+<!-- strings.xml -->
+<string name="button_picture">Take a Picture</string>
+
+<!-- activity_main.xml : prendre une photo avec une application appareil photo -->
+<Button
+    android:id="@+id/take_picture_button"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="@string/button_picture"
+    android:onClick="takePicture" />
+  <!--/SNIP-->
+  <p>La méthode : un Intent implicite <strong>sans données</strong>, seulement une action. Comme la photo n'a pas à revenir, <code>startActivity()</code> suffit.</p>
+  <!--CODE path="ImplicitIntents/app/src/main/java/sn/uasz/massaly/implicitintents/MainActivity.java" from="public void takePicture" to="Can't handle" plus="2" title="MainActivity.java (takePicture)" mark="ACTION_IMAGE_CAPTURE"-->
+  <p>Le manifeste final d'Implicit Intents, avec l'appareil photo et le package du récepteur dans <code>&lt;queries&gt;</code> :</p>
+  <!--CODE path="ImplicitIntents/app/src/main/AndroidManifest.xml" mark="IMAGE_CAPTURE|Prendre une photo|package android:name|Rendre visible"-->
+  <div class="phones">
+    <!--IMG src="images/tp4/implicit-intents.png" alt="Le bouton Take a Picture sous les trois actions" caption="Le quatrième bouton" phone width="200"-->
+    <!--IMG src="images/tp4/photo.png" alt="L'application appareil photo ouverte par Take a Picture" caption="L'appareil photo s'ouvre" phone width="200"-->
+  </div>
+  <p class="small">Sur l'émulateur, la caméra émulée peut afficher un viseur noir : c'est normal, l'essentiel est que l'application appareil photo s'ouvre.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><strong>Take a Picture</strong> ouvre l'appareil photo, et Logcat n'affiche pas « Can't handle this intent! ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-title="Dépannage" data-min="à la demande">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>La compilation échoue sur <code>strings.xml</code> (apostrophe)</td><td><code>'</code> non échappée</td><td>Écrivez <code>\'Twas brillig…</code>.</td></tr>
+      <tr><td><em>cannot find symbol variable main</em></td><td><code>android:id="@+id/main"</code> perdu en passant au <code>LinearLayout</code></td><td>Remettez l'identifiant sur la balise racine.</td></tr>
+      <tr><td>Les champs touchent les bords de l'écran</td><td>Le code du modèle écrase le padding de 16dp</td><td>Ajoutez le padding dans <code>setOnApplyWindowInsetsListener</code> (étape 2).</td></tr>
+      <tr><td>Tous les éléments sur une ligne, certains hors de l'écran</td><td><code>android:orientation</code> absent</td><td><code>android:orientation="vertical"</code>.</td></tr>
+      <tr><td>Plantage au clic : <em>Could not find method …(View)</em></td><td>Méthode absente, mal nommée ou non publique</td><td>Même nom que <code>android:onClick</code>, <code>public void nom(View view)</code>.</td></tr>
+      <tr><td>« Mon bouton ne fait rien », Logcat : <em>Can't handle this intent!</em></td><td><code>&lt;queries&gt;</code> absent ou incomplet (schéma <code>http</code>, <code>geo</code>, <code>IMAGE_CAPTURE</code>)</td><td>Complétez le bloc <code>&lt;queries&gt;</code> (étapes 4 et 11).</td></tr>
+      <tr><td>Open Website : <em>Can't handle this intent!</em> une fois le récepteur autorisé</td><td>Le récepteur n'est pas visible (<code>http</code> déclaré sans hôte)</td><td><code>&lt;package android:name="…implicitintentsreceiver" /&gt;</code> dans <code>&lt;queries&gt;</code>.</td></tr>
+      <tr><td>Une URL n'est ouverte par aucun navigateur</td><td>Schéma manquant (<code>developer.android.com</code>)</td><td>Saisissez <code>http://</code> ou <code>https://</code>.</td></tr>
+      <tr><td>Open Location ne fait rien</td><td>Pas d'application de cartes (image AOSP)</td><td>Émulateur avec image Google APIs ou Google Play.</td></tr>
+      <tr><td>Récepteur, compilation : <em>&lt;item&gt; inner element must either be a resource reference or empty</em></td><td>Une ligne <code>&lt;item name="text_uri_message" type="id"&gt;…</code> créée par <kbd>Alt</kbd>+<kbd>Entrée</kbd> dans <code>strings.xml</code>, parce que le <code>TextView</code> n'avait pas d'identifiant</td><td>Supprimez cette ligne et ajoutez <code>android:id="@+id/text_uri_message"</code> au <code>TextView</code>.</td></tr>
+      <tr><td>Le récepteur n'est jamais proposé</td><td>Catégorie <code>DEFAULT</code> absente, ou <code>MAIN</code> au lieu de <code>VIEW</code> dans le second filtre</td><td>Reprenez le filtre de l'étape 8.</td></tr>
+      <tr><td>Android 12+ : le lien s'ouvre directement dans Chrome</td><td>Règle des Android App Links</td><td>Autorisez le lien pour le récepteur (étape 10), ou testez sous API 30 ou moins.</td></tr>
+      <tr><td>Rien à cocher dans « Ouvrir par défaut »</td><td>Ancienne version du récepteur installée (filtre sans <code>VIEW</code>)</td><td>Réinstallez les deux applications avec <strong>Run ▶</strong>, sur ce téléphone.</td></tr>
+      <tr><td>Le récepteur affiche un écran vide</td><td>Il a été lancé depuis son icône (Intent <code>MAIN</code> sans données)</td><td>Normal : ouvrez-le avec <strong>Open Website</strong>.</td></tr>
+      <tr><td>Le récepteur affiche <code>URI:http://…</code> sans espace</td><td>Espace final supprimé à la compilation</td><td><code>&lt;string name="uri_label"&gt;"URI: "&lt;/string&gt;</code>.</td></tr>
+      <tr><td>Take a Picture ne fait rien</td><td><code>IMAGE_CAPTURE</code> absent de <code>&lt;queries&gt;</code>, ou caméra désactivée</td><td>Complétez <code>&lt;queries&gt;</code> ; caméra <strong>Emulated</strong> dans les réglages avancés de l'AVD.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Sur le téléphone d'un camarade</p>
+    <p>Sous Android 11 ou moins, aucun réglage n'est nécessaire : <strong>Open Website</strong> affiche « Ouvrir avec », on choisit Implicit Intents Receiver puis <strong>Une seule fois</strong>. Si Chrome s'ouvre directement, c'est qu'il a été choisi « Toujours » : <strong>Paramètres &gt; Applications &gt; Chrome &gt; Ouvrir par défaut &gt; Effacer les paramètres par défaut</strong>. La version d'Android s'affiche dans <strong>Paramètres &gt; À propos du téléphone</strong>.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 13 -->
+<section class="step" data-title="Résumé et quiz" data-min="10">
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>Intent implicite</strong> : on le construit avec une action et des données, <code>new Intent(Intent.ACTION_VIEW, uri)</code>, quand on connaît l'action mais pas l'application qui la traitera.</li>
+    <li><strong>URI</strong> : les schémas <code>http(s)://</code> pour le web et <code>geo:</code> pour les cartes ; on encode les paramètres.</li>
+    <li><strong>Vérification</strong> : <code>resolveActivity(getPackageManager())</code> s'assure qu'une application peut traiter l'Intent.</li>
+    <li><strong>Visibilité des packages</strong> : depuis Android 11, on déclare les Intents attendus dans <code>&lt;queries&gt;</code>.</li>
+    <li><strong>Partage</strong> : <code>ShareCompat.IntentBuilder</code>, un type MIME et le sélecteur du système.</li>
+    <li><strong>Filtres d'Intent</strong> : <code>&lt;intent-filter&gt;</code> (action, catégories <code>DEFAULT</code>/<code>BROWSABLE</code>, données) rend une Activity capable de recevoir un Intent implicite. Si plusieurs Activities correspondent, Android affiche un sélecteur.</li>
+    <li><strong>Côté récepteur</strong> : <code>getIntent().getData()</code> lit les données reçues.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="a">
+      <p class="q-t">1. Quel appel crée un Intent implicite qui affiche une page web ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>new Intent(Intent.ACTION_VIEW, Uri.parse(url))</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>new Intent(this, Chrome.class)</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>new Intent(url)</code></span></button>
+      </div>
+      <p class="expl">Un Intent implicite décrit une action et ses données ; le système choisit l'application. B est un Intent explicite.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">2. Sous Android 14, un navigateur est installé, mais Logcat affiche « Can't handle this intent! ». Cause la plus probable ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>L'émulateur n'a pas accès à Internet.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Le manifeste ne déclare pas l'Intent dans <code>&lt;queries&gt;</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Il manque <code>android:exported="true"</code> sur <code>MainActivity</code>.</span></button>
+      </div>
+      <p class="expl">Depuis Android 11, sans <code>&lt;queries&gt;</code>, les autres applications sont invisibles et <code>resolveActivity()</code> renvoie <code>null</code>.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">3. Le filtre du récepteur contient <code>VIEW</code>, <code>BROWSABLE</code> et l'élément <code>data</code>, mais il n'est jamais proposé. Que manque-t-il ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>La catégorie <code>LAUNCHER</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>L'action <code>MAIN</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>La catégorie <code>DEFAULT</code></span></button>
+      </div>
+      <p class="expl"><code>startActivity()</code> ajoute <code>DEFAULT</code> à tout Intent implicite : le filtre doit la déclarer.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">4. Lancé depuis son icône, le récepteur affiche un écran vide. Pourquoi ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Le filtre d'Intent est mal écrit.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Il reçoit un Intent <code>MAIN</code> sans données : <code>getData()</code> renvoie <code>null</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Le <code>TextView</code> est invisible.</span></button>
+      </div>
+      <p class="expl">C'est le comportement attendu. L'URI n'est présent que si l'Activity a été ouverte par le filtre <code>VIEW</code>.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">5. Que fait <code>startChooser()</code> à la fin de la chaîne <code>ShareCompat.IntentBuilder</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Il affiche le sélecteur d'applications du système et envoie l'Intent.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Il choisit automatiquement la messagerie par défaut.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Il définit le titre du sélecteur.</span></button>
+      </div>
+      <p class="expl">Le titre est défini par <code>setChooserTitle()</code> ; <code>startChooser()</code> lance le sélecteur.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">6. Sous Android 12+, <code>http://developer.android.com</code> s'ouvre directement dans Chrome, sans sélecteur. Que faire ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Retirer la catégorie <code>BROWSABLE</code> du filtre.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Passer l'URL en <code>https</code>.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Autoriser le lien pour le récepteur dans « Ouvrir par défaut », ou tester sous API 30 ou moins.</span></button>
+      </div>
+      <p class="expl">Android 12+ réserve les liens web aux applications vérifiées ou autorisées par l'utilisateur. Un schéma personnalisé (<code>monapp://test</code>) contourne aussi la règle.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/guide/components/intents-filters?hl=fr" target="_blank" rel="noopener">Intents et filtres d'Intents</a>.</li>
+    <li><a href="https://developer.android.com/guide/components/intents-common?hl=fr" target="_blank" rel="noopener">Intents courants</a> (appareil photo, carte, e-mail, téléphone…).</li>
+    <li><a href="https://developer.android.com/training/package-visibility?hl=fr" target="_blank" rel="noopener">Visibilité des packages</a> (Android 11+).</li>
+    <li><a href="https://developer.android.com/training/sharing/send?hl=fr" target="_blank" rel="noopener">Envoyer des données simples à d'autres applications</a>.</li>
+  </ul>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Et ensuite ?</p>
+    <p>Au <a href="tp5-cycle-de-vie.html">TP 5</a>, vous observez le <strong>cycle de vie</strong> d'une Activity dans Logcat et vous conservez son état quand l'écran tourne.</p>
+  </div></div>
+</section>

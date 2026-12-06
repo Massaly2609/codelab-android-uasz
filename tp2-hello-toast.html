@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TP 2 · Première interface interactive : Hello Toast — Codelabs Android UASZ</title>
+<meta name="description" content="Vous dessinez un écran avec l&#x27;éditeur de layout et les contraintes de ConstraintLayout, vous le reprenez en XML, vous extrayez les textes dans strings.xml, puis vous écrivez en Java les gestionnaires de clic qui affichent un Toast et font avancer un compteur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2214%22%20fill%3D%22%233DDC84%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2212%22%20width%3D%2222%22%20height%3D%2240%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Cline%20x1%3D%2229%22%20y1%3D%2245%22%20x2%3D%2235%22%20y2%3D%2245%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem('codelab-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body data-page="tp" data-tp="tp2" data-href="tp2-hello-toast.html" data-label="TP 2">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
+  <symbol id="i-diff" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/><path d="M18 15.5V10a4 4 0 0 0-4-4H8.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></symbol>
+  </defs>
+</svg>
+<header class="topbar gutter">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="Accueil des codelabs">
+      <span class="logo"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span>
+      <span class="brand-t">Codelabs <b>Android</b></span>
+    </a>
+    <span class="crumb"><a href="#">TP 2 · Première interface interactive : Hello Toast</a></span><div class="top-progress" aria-hidden="true"><span id="bar"></span></div><span class="top-step"><span data-progress>12 étapes</span><small data-remaining></small></span>
+    <button class="icon-btn" id="theme" type="button" aria-label="Basculer entre thème clair et sombre"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section id="intro" class="intro">
+  <div class="wrap gutter">
+    <div class="hero">
+      <div>
+        <p class="hand">TP 2 · Développement mobile Android · UASZ</p>
+        <h1>Votre première interface interactive : Hello Toast</h1>
+        <p class="lede">Vous dessinez un écran avec l'éditeur de layout et les contraintes de <code>ConstraintLayout</code>, vous le reprenez en XML, vous extrayez les textes dans <code>strings.xml</code>, puis vous écrivez en Java les gestionnaires de clic qui affichent un Toast et font avancer un compteur.</p>
+        <div class="pills">
+          <span class="pill yellow"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>12 étapes · environ 2 h 05</span>
+          <span class="pill">Java</span><span class="pill">Empty Views Activity</span>
+          <span class="pill">Débutant</span>
+        </div>
+        <div class="cta">
+          <a class="btn" href="#etape-1">Commencer le TP <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+          <a class="btn ghost" href="#programme">Voir les étapes</a>
+          <a class="btn ghost" id="resume" href="#etape-1" hidden><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><span>Reprendre</span></a>
+        </div>
+      </div>
+      <aside class="card result"><div><h2>Le résultat</h2><p>Un bouton <strong>Toast</strong> qui affiche « Hello Toast! », un bouton <strong>Count</strong> qui incrémente le compteur sur fond jaune.</p><p class="small">Projet de référence : <code>LABS/HelloToast</code></p></div><div class="phone"><img src="images/tp2/hello-toast-toast.png" alt="Hello Toast : le compteur affiche 5 et le message Hello Toast! apparaît en bas" width="540" height="1200"></div></aside>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap gutter">
+      <h2 class="center">À la fin de ce TP, vous saurez…</h2>
+      <div class="goals"><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Concevoir un layout avec l'éditeur, en modes Design et Blueprint.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Positionner des vues avec les contraintes de <code>ConstraintLayout</code>.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Régler les attributs d'une vue : identifiant, taille, couleurs, texte.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Éditer un layout directement en XML.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Extraire les chaînes codées en dur vers <code>strings.xml</code>.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Écrire des gestionnaires de clic en Java, afficher un Toast et mettre à jour un <code>TextView</code>.</span></div></div>
+    </div>
+  </div>
+  <div class="wrap gutter prog" id="programme">
+    <h2 class="sec-title">Le programme</h2>
+    <div class="mods"><a class="mod" href="#etape-1" data-n="1"><span class="num">1</span><span class="mod-t">Avant de commencer</span><span class="mod-d">5 min</span></a><a class="mod" href="#etape-2" data-n="2"><span class="num">2</span><span class="mod-t">Créer le projet Hello Toast</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-3" data-n="3"><span class="num">3</span><span class="mod-t">Découvrir l'éditeur de layout</span><span class="mod-d">5 min</span></a><a class="mod" href="#etape-4" data-n="4"><span class="num">4</span><span class="mod-t">Placer deux boutons avec des contraintes</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-5" data-n="5"><span class="num">5</span><span class="mod-t">Dimensionner et styler les boutons</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-6" data-n="6"><span class="num">6</span><span class="mod-t">Ajouter le TextView du compteur</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-7" data-n="7"><span class="num">7</span><span class="mod-t">Passer au XML et extraire les chaînes</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-8" data-n="8"><span class="num">8</span><span class="mod-t">Relier les boutons au code avec onClick</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-9" data-n="9"><span class="num">9</span><span class="mod-t">Afficher un Toast</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-10" data-n="10"><span class="num">10</span><span class="mod-t">Faire compter le bouton Count</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-11" data-n="11"><span class="num">11</span><span class="mod-t">Dépannage</span><span class="mod-d">à la demande</span></a><a class="mod" href="#etape-12" data-n="12"><span class="num">12</span><span class="mod-t">Résumé et quiz</span><span class="mod-d">10 min</span></a></div>
+  </div>
+  <div class="wrap gutter archi"><h2 class="sec-title">Qui appelle quoi</h2><figure class="diagram"><svg viewBox="0 0 900 350" role="img" aria-label="Le bouton Toast appelle showToast(), le bouton Count appelle countUp(), qui met à jour le TextView." xmlns="http://www.w3.org/2000/svg"><rect class="fill-gray" x="32.0" y="16.0" width="192.0" height="318.0" rx="5"/><path class="rk" d="M30.3 14.6 Q129.4 16.4 226.8 15.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M28.8 13.9 Q129.4 12.8 227.2 14.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M225.9 13.3 Q224.3 173.7 226.1 336.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M225.4 15.1 Q227.1 173.8 226.7 335.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M226.3 335.0 Q126.5 335.0 28.7 337.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M227.3 337.0 Q128.5 337.7 29.5 337.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M29.2 337.1 Q31.3 175.5 30.5 15.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M29.6 335.1 Q28.6 174.4 29.1 12.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-violet" x="50.0" y="34.0" width="156.0" height="40.0" rx="5"/><clipPath id="toast-c1"><rect x="51" y="35" width="154" height="38"/></clipPath><path class="hatch-violet" clip-path="url(#toast-c1)" d="M4.0 76.0 L48.0 32.0 M14.0 76.0 L58.0 32.0 M24.0 76.0 L68.0 32.0 M34.0 76.0 L78.0 32.0 M44.0 76.0 L88.0 32.0 M54.0 76.0 L98.0 32.0 M64.0 76.0 L108.0 32.0 M74.0 76.0 L118.0 32.0 M84.0 76.0 L128.0 32.0 M94.0 76.0 L138.0 32.0 M104.0 76.0 L148.0 32.0 M114.0 76.0 L158.0 32.0 M124.0 76.0 L168.0 32.0 M134.0 76.0 L178.0 32.0 M144.0 76.0 L188.0 32.0 M154.0 76.0 L198.0 32.0 M164.0 76.0 L208.0 32.0 M174.0 76.0 L218.0 32.0 M184.0 76.0 L228.0 32.0 M194.0 76.0 L238.0 32.0 M204.0 76.0 L248.0 32.0" stroke-width="1.1" fill="none"/><path class="rk" d="M46.7 32.5 Q128.3 31.9 207.6 31.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M47.5 32.0 Q129.7 29.7 208.5 30.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M208.6 32.9 Q207.2 55.1 206.7 76.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M206.7 30.8 Q205.9 54.9 207.2 77.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M209.1 77.1 Q128.4 77.4 47.6 75.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M207.0 76.6 Q126.2 78.4 48.8 76.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M46.9 75.6 Q47.0 55.9 48.3 33.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M48.1 75.5 Q46.3 52.1 47.5 31.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-ui" x="128" y="60" font-size="15" text-anchor="middle" font-weight="700">TOAST</text><rect class="fill-yellow" x="50.0" y="94.0" width="156.0" height="162.0" rx="5"/><clipPath id="toast-c2"><rect x="51" y="95" width="154" height="160"/></clipPath><path class="hatch-yellow" clip-path="url(#toast-c2)" d="M-118.0 258.0 L48.0 92.0 M-108.0 258.0 L58.0 92.0 M-98.0 258.0 L68.0 92.0 M-88.0 258.0 L78.0 92.0 M-78.0 258.0 L88.0 92.0 M-68.0 258.0 L98.0 92.0 M-58.0 258.0 L108.0 92.0 M-48.0 258.0 L118.0 92.0 M-38.0 258.0 L128.0 92.0 M-28.0 258.0 L138.0 92.0 M-18.0 258.0 L148.0 92.0 M-8.0 258.0 L158.0 92.0 M2.0 258.0 L168.0 92.0 M12.0 258.0 L178.0 92.0 M22.0 258.0 L188.0 92.0 M32.0 258.0 L198.0 92.0 M42.0 258.0 L208.0 92.0 M52.0 258.0 L218.0 92.0 M62.0 258.0 L228.0 92.0 M72.0 258.0 L238.0 92.0 M82.0 258.0 L248.0 92.0 M92.0 258.0 L258.0 92.0 M102.0 258.0 L268.0 92.0 M112.0 258.0 L278.0 92.0 M122.0 258.0 L288.0 92.0 M132.0 258.0 L298.0 92.0 M142.0 258.0 L308.0 92.0 M152.0 258.0 L318.0 92.0 M162.0 258.0 L328.0 92.0 M172.0 258.0 L338.0 92.0 M182.0 258.0 L348.0 92.0 M192.0 258.0 L358.0 92.0 M202.0 258.0 L368.0 92.0" stroke-width="1.1" fill="none"/><path class="rk" d="M48.5 93.3 Q129.6 92.2 207.1 90.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M47.8 91.3 Q127.8 91.8 208.2 92.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M206.8 93.1 Q208.0 174.2 206.8 258.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M208.6 93.2 Q207.1 175.7 208.3 258.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M207.1 258.9 Q129.1 259.7 47.5 257.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M209.2 257.9 Q128.5 257.5 48.0 258.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M47.7 257.1 Q49.4 175.6 47.7 93.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M48.0 257.6 Q48.5 175.8 46.9 91.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="128" y="200" font-size="84" text-anchor="middle">0</text><rect class="fill-violet" x="50.0" y="276.0" width="156.0" height="40.0" rx="5"/><clipPath id="toast-c3"><rect x="51" y="277" width="154" height="38"/></clipPath><path class="hatch-violet" clip-path="url(#toast-c3)" d="M4.0 318.0 L48.0 274.0 M14.0 318.0 L58.0 274.0 M24.0 318.0 L68.0 274.0 M34.0 318.0 L78.0 274.0 M44.0 318.0 L88.0 274.0 M54.0 318.0 L98.0 274.0 M64.0 318.0 L108.0 274.0 M74.0 318.0 L118.0 274.0 M84.0 318.0 L128.0 274.0 M94.0 318.0 L138.0 274.0 M104.0 318.0 L148.0 274.0 M114.0 318.0 L158.0 274.0 M124.0 318.0 L168.0 274.0 M134.0 318.0 L178.0 274.0 M144.0 318.0 L188.0 274.0 M154.0 318.0 L198.0 274.0 M164.0 318.0 L208.0 274.0 M174.0 318.0 L218.0 274.0 M184.0 318.0 L228.0 274.0 M194.0 318.0 L238.0 274.0 M204.0 318.0 L248.0 274.0" stroke-width="1.1" fill="none"/><path class="rk" d="M47.6 274.7 Q128.8 275.6 208.7 274.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M47.6 274.5 Q128.5 274.9 207.4 274.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M207.5 275.2 Q206.2 296.9 208.4 318.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M207.4 274.4 Q208.2 297.7 207.9 318.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M207.6 318.4 Q127.6 319.8 48.6 318.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M209.0 318.5 Q129.2 318.9 49.2 319.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M47.1 318.9 Q48.8 297.2 49.1 273.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M48.6 317.1 Q49.3 295.4 48.7 274.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-ui" x="128" y="302" font-size="15" text-anchor="middle" font-weight="700">COUNT</text><rect class="fill-blue" x="472.0" y="32.0" width="406.0" height="296.0" rx="5"/><path class="rk" d="M470.3 30.7 Q673.6 29.4 880.4 30.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M469.8 30.4 Q675.0 28.8 879.3 30.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M879.9 29.3 Q878.7 178.0 878.8 329.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M879.2 28.8 Q880.0 179.6 879.9 329.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M879.3 331.0 Q673.2 330.1 468.7 329.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M879.0 330.9 Q674.7 328.4 469.7 328.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M470.1 329.6 Q471.3 180.1 470.2 31.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M470.8 330.4 Q470.6 179.9 469.7 29.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-mono" x="675" y="62" font-size="17" text-anchor="middle" font-weight="600">MainActivity.java</text><text class="sv-mono" x="500" y="112" font-size="18" text-anchor="start" font-weight="600">showToast(View view)</text><text class="sv-mono" x="500" y="138" font-size="14" text-anchor="start">Toast.makeText(…).show();</text><text class="sv-mono" x="500" y="222" font-size="18" text-anchor="start" font-weight="600">countUp(View view)</text><text class="sv-mono" x="500" y="250" font-size="14" text-anchor="start">mCount++;</text><text class="sv-mono" x="500" y="274" font-size="14" text-anchor="start">mShowCount.setText(…);</text><path class="rk" d="M215.2 55.2 Q356.5 57.8 490.0 106.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M215.0 52.7 Q354.5 58.6 490.0 106.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M490.3 105.1 Q483.4 106.5 477.4 108.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M489.3 105.5 Q485.5 107.8 478.3 107.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M490.2 105.4 Q485.9 100.4 482.1 96.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M491.3 106.0 Q484.4 101.8 480.3 96.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-blue" x="352" y="56" font-size="20" text-anchor="middle">android:onClick</text><path class="rk" d="M213.9 295.5 Q353.3 305.3 490.0 292.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M212.7 296.1 Q351.2 305.7 490.0 292.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M490.7 291.3 Q486.2 293.8 478.2 297.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M490.3 291.9 Q485.6 294.1 479.2 298.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M490.7 291.5 Q483.6 289.3 477.9 287.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M489.9 291.6 Q482.5 288.7 478.5 287.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-blue" x="352" y="328" font-size="20" text-anchor="middle">android:onClick</text><path class="rk-green" d="M489.9 263.1 Q346.8 244.0 216.0 176.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M488.7 262.7 Q344.9 244.1 216.0 176.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk-green" d="M216.5 176.3 Q222.3 176.5 228.9 177.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M216.9 175.2 Q221.1 177.5 228.5 177.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk-green" d="M216.5 175.8 Q221.3 180.2 223.2 187.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M215.9 176.1 Q218.6 181.4 223.7 186.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="352" y="196" font-size="21" text-anchor="middle">setText()</text><text class="sv-hand sv-violet" x="700" y="165" font-size="20" text-anchor="middle">→ « Hello Toast! » s'affiche</text></svg></figure></div>
+</section>
+<div id="course" class="course gutter" hidden>
+  <div>
+    <button class="steps-toggle" id="stepsToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+      <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span data-progress></span><span class="st-title" id="stTitle"></span>
+    </button>
+    <nav class="sidebar" id="sidebar" aria-label="Étapes du TP 2"><a class="side-item" href="#etape-1" data-n="1"><span class="num">1</span><span>Avant de commencer</span></a><a class="side-item" href="#etape-2" data-n="2"><span class="num">2</span><span>Créer le projet Hello Toast</span></a><a class="side-item" href="#etape-3" data-n="3"><span class="num">3</span><span>Découvrir l'éditeur de layout</span></a><a class="side-item" href="#etape-4" data-n="4"><span class="num">4</span><span>Placer deux boutons avec des contraintes</span></a><a class="side-item" href="#etape-5" data-n="5"><span class="num">5</span><span>Dimensionner et styler les boutons</span></a><a class="side-item" href="#etape-6" data-n="6"><span class="num">6</span><span>Ajouter le TextView du compteur</span></a><a class="side-item" href="#etape-7" data-n="7"><span class="num">7</span><span>Passer au XML et extraire les chaînes</span></a><a class="side-item" href="#etape-8" data-n="8"><span class="num">8</span><span>Relier les boutons au code avec onClick</span></a><a class="side-item" href="#etape-9" data-n="9"><span class="num">9</span><span>Afficher un Toast</span></a><a class="side-item" href="#etape-10" data-n="10"><span class="num">10</span><span>Faire compter le bouton Count</span></a><a class="side-item" href="#etape-11" data-n="11"><span class="num">11</span><span>Dépannage</span></a><a class="side-item" href="#etape-12" data-n="12"><span class="num">12</span><span>Résumé et quiz</span></a><div class="side-foot"><a href="tp1-hello-world.html">← TP 1</a> · <a href="index.html#parcours">Tous les TP</a> · <a href="tp3-activities-intents.html">TP 3 →</a><br><a href="#" data-print><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg> Imprimer tout le TP</a></div></nav>
+  </div>
+  <div class="content">
+<!-- ================================================================== 1 -->
+<section class="step" data-step="1" data-title="Avant de commencer" data-min="5" hidden>
+  <p class="eyebrow">Étape 1 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 min</span></p>
+  <h2>Avant de commencer</h2>
+  <p>L'interface affichée par une application Android est une hiérarchie d'objets appelés <strong>vues</strong> (<em>views</em>). Chaque élément de l'écran est une instance de la classe <code>View</code>, ou de l'une de ses sous-classes :</p>
+  <ul>
+    <li><code>TextView</code> pour afficher du texte, <code>EditText</code> pour en saisir ;</li>
+    <li><code>Button</code> et les autres éléments cliquables (<code>RadioButton</code>, <code>CheckBox</code>, <code>Spinner</code>) pour interagir ;</li>
+    <li><code>ScrollView</code> et <code>RecyclerView</code> pour faire défiler des éléments, <code>ImageView</code> pour les images ;</li>
+    <li><code>ConstraintLayout</code> et <code>LinearLayout</code> pour contenir et positionner d'autres vues : ce sont des <code>ViewGroup</code>.</li>
+  </ul>
+  <p>Le code Java qui pilote l'écran se trouve dans une classe qui étend <code>Activity</code>, associée à un <strong>layout</strong> XML qui porte en général son nom : <code>MainActivity</code> affiche <code>activity_main.xml</code>. Dans ce TP, vous créez votre première application <strong>interactive</strong>, qui réagit aux actions de l'utilisateur.</p>
+
+  <h3>Ce que vous allez construire</h3>
+  <p>L'application <strong>Hello Toast</strong> : deux boutons et un champ de texte.</p>
+  <ul>
+    <li>Le bouton <strong>Toast</strong> affiche un court message à l'écran, un <em>Toast</em>.</li>
+    <li>Le bouton <strong>Count</strong> incrémente le compteur affiché dans le <code>TextView</code>, qui commence à 0.</li>
+  </ul>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp2/hello-toast-depart.png" alt="Hello Toast au lancement : le compteur affiche 0" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Au lancement</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp2/hello-toast-compteur.png" alt="Le compteur affiche 5 après cinq appuis sur Count" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Après cinq appuis sur Count</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp2/hello-toast-toast.png" alt="Le message Hello Toast! apparaît en bas de l&#x27;écran" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Un appui sur Toast</figcaption></figure>
+  </div>
+
+  <h3>Ce que vous allez faire</h3>
+  <ul>
+    <li>Créer l'application et ajouter deux <code>Button</code> et un <code>TextView</code> au layout.</li>
+    <li>Contraindre chaque élément aux bords et aux autres éléments du <code>ConstraintLayout</code>.</li>
+    <li>Modifier les attributs des éléments, puis le layout en XML.</li>
+    <li>Extraire les chaînes codées en dur vers des ressources de chaînes.</li>
+    <li>Écrire les méthodes qui réagissent à l'appui sur chaque bouton.</li>
+  </ul>
+
+  <h3>Prérequis</h3>
+  <p>Savoir installer Android Studio, créer l'application Hello World et l'exécuter sur un émulateur ou un appareil : c'est le <a href="tp1-hello-world.html">TP 1</a>.</p>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Beaucoup de vocabulaire</p>
+    <p>Ce TP introduit de nombreux termes nouveaux (vue, contrainte, attribut, ressource, gestionnaire de clic…). Gardez sous la main le glossaire du cours <em>Android Developer Fundamentals</em> et celui en annexe des énoncés.</p>
+  </div></div>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-step="2" data-title="Créer le projet Hello Toast" data-min="10" hidden>
+  <p class="eyebrow">Étape 2 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Créer le projet Hello Toast</h2>
+  <ol class="steps-list">
+    <li>Démarrez Android Studio et créez un nouveau projet avec ces paramètres :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td>Application Name</td><td><code>Hello Toast</code></td></tr>
+      <tr><td>Package Name</td><td><code>com.example.hellotoast</code> (projet de référence : <code>sn.uasz.massaly.hellotoast</code>)</td></tr>
+      <tr><td>Phone and Tablet Minimum SDK</td><td><code>API 24: Android 7.0 (Nougat)</code></td></tr>
+      <tr><td>Template</td><td><strong>Empty Views Activity</strong></td></tr>
+      <tr><td>Language</td><td><code>Java</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Rappel : le bon modèle</p>
+    <p>Choisissez <strong>Empty Views Activity</strong>, qui produit un layout XML et du code Java, et non <strong>Empty Activity</strong>, qui produit du Jetpack Compose en Kotlin. Si votre projet contient un dossier <code>ui/theme</code> et des fichiers <code>.kt</code>, vous avez pris le mauvais modèle : recréez le projet.</p>
+  </div></div>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Choisissez <strong>Run &gt; Run 'app'</strong> ou cliquez sur <strong>Run</strong> ▶. L'application se construit et s'exécute sur l'émulateur ou votre appareil.</li>
+    <li>Vérifiez qu'elle affiche le texte « Hello World! ».</li>
+  </ol>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>L'application tourne et affiche « Hello World! » au centre de l'écran.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-step="3" data-title="Découvrir l&#x27;éditeur de layout" data-min="5" hidden>
+  <p class="eyebrow">Étape 3 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 min</span></p>
+  <h2>Découvrir l'éditeur de layout</h2>
+  <p>L'éditeur de layout permet de construire l'interface à la souris : faire glisser des éléments dans les vues <strong>Design</strong> et <strong>Blueprint</strong> (plan), les positionner, ajouter des <strong>contraintes</strong> et régler leurs attributs.</p>
+  <p>Une contrainte détermine la position d'un élément : c'est une connexion ou un alignement par rapport à une autre vue, au layout parent ou à un repère invisible (<em>guideline</em>).</p>
+  <ol class="steps-list">
+    <li>Dans le volet <strong>Project &gt; Android</strong>, ouvrez <strong>app &gt; res &gt; layout</strong> et double-cliquez sur <strong>activity_main.xml</strong>.</li>
+    <li>Sélectionnez le mode <strong>Design</strong> (en haut à droite de l'éditeur). Le mode <strong>Code</strong> sert à modifier le XML du layout.</li>
+    <li>Repérez les zones de l'éditeur :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Zone</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Palette</strong></td><td>Les éléments d'interface que vous pouvez ajouter au layout.</td></tr>
+      <tr><td><strong>Component Tree</strong></td><td>La hiérarchie des éléments, en parents et enfants. Ici, le <code>TextView</code> est un enfant du <code>ConstraintLayout</code>.</td></tr>
+      <tr><td><strong>Design</strong> et <strong>Blueprint</strong></td><td>Les deux panneaux qui affichent le layout. Pour l'instant, il ne contient qu'un <code>TextView</code> « Hello World! ».</td></tr>
+      <tr><td><strong>Attributes</strong></td><td>Le volet des propriétés de l'élément sélectionné.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Pour le détail de l'éditeur et des contraintes : <a href="https://developer.android.com/develop/ui/views/layout/constraint-layout?hl=fr" target="_blank" rel="noopener">Créer une interface responsive avec ConstraintLayout</a>.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Vous savez où se trouvent la palette, l'arborescence des composants, les panneaux Design et Blueprint, et le volet Attributes.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-step="4" data-title="Placer deux boutons avec des contraintes" data-min="15" hidden>
+  <p class="eyebrow">Étape 4 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Placer deux boutons avec des contraintes</h2>
+  <p>Vous créez maintenant le layout de Hello Toast avec les fonctionnalités de <code>ConstraintLayout</code>. Les contraintes se créent à la main ou automatiquement avec l'outil <strong>Autoconnect</strong>.</p>
+
+  <h3>Examiner les contraintes d'un élément</h3>
+  <ol class="steps-list">
+    <li>En mode <strong>Design</strong>, si le plan n'apparaît pas, cliquez sur <strong>Select Design Surface</strong> dans la barre d'outils et choisissez <strong>Design + Blueprint</strong>.</li>
+    <li>Repérez l'outil <strong>Autoconnect</strong> (l'aimant) dans la barre d'outils : il est activé par défaut, laissez-le activé.</li>
+    <li>Zoomez pour agrandir les panneaux.</li>
+    <li>Sélectionnez <strong>TextView</strong> dans le Component Tree : ses contraintes deviennent visibles.</li>
+    <li>Cliquez sur la poignée ronde à droite du <code>TextView</code> : la contrainte horizontale qui le relie au bord droit disparaît et il glisse vers la gauche. Pour la rétablir, tirez une ligne depuis cette poignée jusqu'au bord droit du layout.</li>
+  </ol>
+  <p>Un élément présente deux sortes de poignées :</p>
+  <ul>
+    <li>la <strong>poignée de contrainte</strong>, un cercle sur chaque côté : faites-la glisser vers une autre poignée ou un bord du parent pour créer une contrainte, dessinée par une ligne en zigzag ;</li>
+    <li>la <strong>poignée de redimensionnement</strong>, un carré à chaque coin : faites-la glisser pour redimensionner l'élément.</li>
+  </ul>
+
+  <h3>Ajouter le premier bouton</h3>
+  <ol class="steps-list">
+    <li>Partez d'un layout vide : sélectionnez le <code>TextView</code> et appuyez sur <kbd>Suppr</kbd> (ou <strong>Edit &gt; Delete</strong>).</li>
+    <li>Faites glisser un <strong>Button</strong> de la palette vers le haut du layout. Déposé en haut au centre, il reçoit parfois ses contraintes automatiquement ; sinon, tirez vous-même des contraintes vers le <strong>haut</strong>, le côté <strong>gauche</strong> et le côté <strong>droit</strong> du layout.</li>
+  </ol>
+
+  <h3>Ajouter le second bouton</h3>
+  <ol class="steps-list">
+    <li>Faites glisser un autre <strong>Button</strong> vers le milieu du layout. Autoconnect peut créer les contraintes horizontales ; sinon, tirez-les vous-même.</li>
+    <li>Tirez une contrainte verticale depuis le <strong>bas</strong> du bouton jusqu'au <strong>bas</strong> du layout : le bouton s'ancre en bas de l'écran.</li>
+  </ol>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Supprimer des contraintes</p>
+    <ul>
+      <li>Toutes celles d'un élément : survolez-le, puis cliquez sur le bouton <strong>Clear Constraints</strong>.</li>
+      <li>Une seule : cliquez sur la poignée qui la définit.</li>
+      <li>Toutes celles du layout : outil <strong>Clear All Constraints</strong> de la barre d'outils, pratique pour repartir de zéro.</li>
+    </ul>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : la vue non contrainte</p>
+    <p>Une vue sans contrainte s'affiche bien dans l'éditeur, mais se retrouve en haut à gauche (position 0,0) à l'exécution. L'éditeur prévient par l'avertissement <em>« This view is not constrained »</em>. Chaque vue d'un <code>ConstraintLayout</code> a besoin d'<strong>au moins une contrainte horizontale et une contrainte verticale</strong>.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Deux boutons : l'un contraint en haut, à gauche et à droite ; l'autre contraint en bas, à gauche et à droite. Aucun avertissement « not constrained ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-step="5" data-title="Dimensionner et styler les boutons" data-min="15" hidden>
+  <p class="eyebrow">Étape 5 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Dimensionner et styler les boutons</h2>
+  <h3>Changer la taille des boutons</h3>
+  <p>Les poignées de redimensionnement codent en dur la largeur et la hauteur : à éviter, car des dimensions fixes ne s'adaptent ni au contenu ni à l'écran. Utilisez plutôt l'<strong>inspecteur de vue</strong>, le carré en haut du volet <strong>Attributes</strong> : ses segments du haut et du bas règlent <code>layout_height</code>, ceux de gauche et de droite <code>layout_width</code>. Des chevrons signifient <code>wrap_content</code> ; le « 8 » indique une marge standard de 8dp.</p>
+  <ol class="steps-list">
+    <li>Sélectionnez le bouton du haut dans le Component Tree, puis ouvrez l'onglet <strong>Attributes</strong>.</li>
+    <li>Cliquez <strong>deux fois</strong> sur le contrôle de largeur : le premier clic le passe à <em>Fixed</em> (lignes droites), le second à <strong>Match Constraints</strong> (ressorts).</li>
+    <li>Vérifiez : <code>layout_width</code> affiche <code>match_constraint</code> (<code>0dp</code> en XML) et le bouton s'étire entre les bords gauche et droit, moins les marges.</li>
+    <li>Faites de même pour le second bouton.</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Valeur de <code>layout_width</code> / <code>layout_height</code></th><th>Effet</th></tr></thead>
+    <tbody>
+      <tr><td><code>match_constraint</code> (<code>0dp</code>)</td><td>La vue remplit l'espace autorisé par ses contraintes, moins les marges.</td></tr>
+      <tr><td><code>wrap_content</code></td><td>La vue prend juste la taille de son contenu. Sans contenu, elle devient invisible.</td></tr>
+      <tr><td>Valeur fixe en <code>dp</code></td><td>Taille fixe en pixels indépendants de la densité : <code>16dp</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : match_parent</p>
+    <p>Dans un <code>ConstraintLayout</code>, n'utilisez pas <code>match_parent</code> pour un enfant : il ignore les contraintes et donne des résultats imprévisibles. Utilisez <code>0dp</code> avec des contraintes des deux côtés.</p>
+  </div></div>
+
+  <h3>Identifiant, couleurs et texte</h3>
+  <p>Chaque vue a besoin d'un <strong>identifiant unique</strong> dans le layout ; un bouton a aussi besoin d'un texte, et peut avoir une couleur de fond.</p>
+  <ol class="steps-list">
+    <li>Sélectionnez le premier bouton. Dans le champ <strong>id</strong> du volet Attributes, saisissez <code>button_toast</code> : c'est l'attribut <code>android:id</code>.</li>
+    <li>Définissez la couleur <code>colorPrimary</code> : ouvrez <strong>res &gt; values &gt; colors.xml</strong> et ajoutez la ligne surlignée dans <code>&lt;resources&gt;</code>.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/res/values/colors.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-kw">&lt;resources</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"purple_200"</span><span class="t-kw">&gt;</span>#FFBB86FC<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"purple_500"</span><span class="t-kw">&gt;</span>#FF6200EE<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"purple_700"</span><span class="t-kw">&gt;</span>#FF3700B3<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"teal_200"</span><span class="t-kw">&gt;</span>#FF03DAC5<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"teal_700"</span><span class="t-kw">&gt;</span>#FF018786<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"black"</span><span class="t-kw">&gt;</span>#FF000000<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"white"</span><span class="t-kw">&gt;</span>#FFFFFFFF<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span>
+<span class="hl">    <span class="t-kw">&lt;color</span> <span class="t-key">name</span>=<span class="t-str">"colorPrimary"</span><span class="t-kw">&gt;</span>#FF410081<span class="t-kw">&lt;/color</span><span class="t-kw">&gt;</span></span>
+<span class="t-kw">&lt;/resources</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Une couleur se référence par <code>@color/colorPrimary</code> dans un layout et par <code>R.color.colorPrimary</code> en Java. Le format <code>#AARRGGBB</code> commence par la transparence : <code>FF</code> signifie opaque.</p>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>De retour dans le layout, premier bouton sélectionné : réglez <code>backgroundTint</code> sur <code>@color/colorPrimary</code>.</li>
+    <li>Réglez <code>textColor</code> sur <code>@android:color/white</code>.</li>
+    <li>Remplacez la valeur de <code>text</code> par <code>Toast</code>.</li>
+    <li>Faites de même pour le second bouton, avec l'ID <code>button_count</code>, le texte <code>Count</code> et les mêmes couleurs.</li>
+  </ol>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : android:background</p>
+    <p>Avec un thème Material Components ou Material 3, utilisé par défaut dans les nouveaux projets, l'attribut <code>android:background</code> d'un <code>Button</code> est ignoré : le bouton garde la couleur du thème. Utilisez <code>backgroundTint</code> (<code>app:backgroundTint</code>), comme ici.</p>
+  </div></div>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">En plus de l'énoncé</p>
+    <p>Le projet de référence ajoute <code>app:cornerRadius="12dp"</code> aux deux boutons pour arrondir leurs coins. Ce n'est pas demandé par le TP : libre à vous de l'ajouter ou non.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Deux boutons violets à texte blanc, <strong>TOAST</strong> en haut et <strong>COUNT</strong> en bas, qui occupent toute la largeur.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-step="6" data-title="Ajouter le TextView du compteur" data-min="15" hidden>
+  <p class="eyebrow">Étape 6 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Ajouter le TextView du compteur</h2>
+  <p>L'un des atouts de <code>ConstraintLayout</code> est de pouvoir contraindre les éléments <strong>les uns par rapport aux autres</strong>. Vous placez le compteur entre les deux boutons.</p>
+  <h3>Le TextView et ses contraintes</h3>
+  <ol class="steps-list">
+    <li>Faites glisser un <strong>TextView</strong> de la palette vers le haut du layout. Tirez une contrainte depuis le <strong>haut</strong> du <code>TextView</code> jusqu'à la poignée du <strong>bas</strong> du bouton Toast.</li>
+    <li>Tirez une contrainte depuis le <strong>bas</strong> du <code>TextView</code> jusqu'à la poignée du <strong>haut</strong> du bouton Count, puis des contraintes depuis ses côtés jusqu'aux côtés du layout. Le <code>TextView</code> se place au milieu, entre les deux boutons.</li>
+  </ol>
+  <h3>Ses attributs</h3>
+  <p>Sélectionnez le <code>TextView</code> et réglez dans le volet Attributes :</p>
+  <ol class="steps-list">
+    <li><code>id</code> : <code>show_count</code>.</li>
+    <li><code>text</code> : <code>0</code>.</li>
+    <li><code>textSize</code> : <code>160sp</code>.</li>
+    <li><code>textStyle</code> : <strong>Bold</strong>, et <code>textAlignment</code> : <code>center</code>. Si ce dernier n'apparaît pas, ajoutez <code>android:textAlignment="center"</code> en mode Code.</li>
+    <li>Les marges (<strong>Margin</strong>) : <code>8dp</code>.</li>
+    <li><code>layout_width</code> et <code>layout_height</code> : <code>match_constraint</code>.</li>
+    <li><code>textColor</code> : <code>@color/colorPrimary</code>.</li>
+    <li>En bas du volet, cliquez sur <strong>All Attributes</strong>, descendez jusqu'à <code>background</code> et saisissez <code>#FFFF00</code> pour un fond jaune.</li>
+    <li>Descendez jusqu'à <code>gravity</code>, dépliez-le et cochez <code>center</code>.</li>
+  </ol>
+  <p>En XML, voici le <code>TextView</code> obtenu (vous verrez le XML complet à l'étape 8) :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/res/layout/activity_main.xml (extrait)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Zone d'affichage du compteur, entre les deux boutons --&gt;</span>
+<span class="t-kw">&lt;TextView</span>
+    <span class="t-key">android:id</span>=<span class="t-str">"@+id/show_count"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"0dp"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"0dp"</span>
+    <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"8dp"</span>
+    <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"8dp"</span>
+    <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"8dp"</span>
+    <span class="t-key">android:layout_marginBottom</span>=<span class="t-str">"8dp"</span>
+    <span class="t-key">android:background</span>=<span class="t-str">"#FFEB3B"</span>
+    <span class="t-key">android:gravity</span>=<span class="t-str">"center"</span>
+    <span class="t-key">android:text</span>=<span class="t-str">"@string/count_initial_value"</span>
+    <span class="t-key">android:textAlignment</span>=<span class="t-str">"center"</span>
+    <span class="t-key">android:textColor</span>=<span class="t-str">"@color/colorPrimary"</span>
+    <span class="t-key">android:textSize</span>=<span class="t-str">"160sp"</span>
+    <span class="t-key">android:textStyle</span>=<span class="t-str">"bold"</span>
+<span class="hl">    <span class="t-key">app:layout_constraintBottom_toTopOf</span>=<span class="t-str">"@+id/button_count"</span></span>
+<span class="hl">    <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span></span>
+<span class="hl">    <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span></span>
+<span class="hl">    <span class="t-key">app:layout_constraintTop_toBottomOf</span>=<span class="t-str">"@+id/button_toast"</span> <span class="t-kw">/&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont les quatre contraintes : en haut le bouton Toast, en bas le bouton Count, et les deux bords du parent.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td><code>textSize</code></td><td>Taille du texte en <code>sp</code> (<em>scale-independent pixel</em>) : comme le <code>dp</code>, mais tient compte de la taille de police choisie dans les réglages d'accessibilité. Utilisez toujours <code>sp</code> pour le texte et <code>dp</code> pour le reste.</td></tr>
+      <tr><td><code>textStyle</code> / <code>textAlignment</code></td><td>Le style (ici gras) et l'alignement horizontal (ici centré).</td></tr>
+      <tr><td><code>gravity</code></td><td>La position du contenu à l'intérieur de la vue : avec <code>center</code>, le chiffre est centré horizontalement et verticalement dans la zone jaune.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Vous remarquerez que <code>background</code> est sur la première page du volet pour un <code>Button</code>, mais dans <strong>All Attributes</strong> pour un <code>TextView</code>. Le projet de référence utilise le jaune <code>#FFEB3B</code> au lieu de <code>#FFFF00</code> : les deux conviennent.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le layout est complet : bouton TOAST, grand « 0 » gras et centré sur fond jaune, bouton COUNT.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-step="7" data-title="Passer au XML et extraire les chaînes" data-min="15" hidden>
+  <p class="eyebrow">Étape 7 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Passer au XML et extraire les chaînes</h2>
+  <p>Le layout est presque terminé, mais un point d'exclamation accompagne chaque élément du Component Tree. Survolez-les : <em>« Hardcoded string… should use @string resource »</em>. Les chaînes codées en dur devraient être des <strong>ressources</strong>. Le plus simple est de corriger en XML.</p>
+  <h3>Ouvrir le XML du layout</h3>
+  <ol class="steps-list">
+    <li>Dans <code>activity_main.xml</code>, sélectionnez le mode <strong>Code</strong> en haut à droite. Les avertissements sont surlignés : <code>"Toast"</code>, <code>"Count"</code> et aussi <code>"0"</code>.</li>
+    <li>Survolez <code>"Toast"</code> pour lire le message.</li>
+  </ol>
+  <h3>Extraire les ressources de chaînes</h3>
+  <p>Regrouper les textes dans un fichier à part les rend plus faciles à gérer (surtout s'ils sont réutilisés) et c'est indispensable pour <strong>traduire</strong> l'application : un fichier par langue (<code>values/strings.xml</code>, <code>values-en/strings.xml</code>…).</p>
+  <ol class="steps-list">
+    <li>Cliquez une fois sur le mot <code>"Toast"</code>.</li>
+    <li>Appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> (macOS : <kbd>Option</kbd>+<kbd>Entrée</kbd>) et choisissez <strong>Extract string resource</strong>.</li>
+    <li><strong>Resource name</strong> : <code>button_label_toast</code>.</li>
+    <li>Cliquez sur <strong>OK</strong>. Android Studio crée la ressource dans <code>res/values/strings.xml</code> et la remplace dans le layout par <code>android:text="@string/button_label_toast"</code>. En Java, la même ressource s'écrit <code>R.string.button_label_toast</code>.</li>
+    <li>Extrayez de même <code>"Count"</code> en <code>button_label_count</code> et <code>"0"</code> en <code>count_initial_value</code>.</li>
+    <li>Ouvrez <strong>res &gt; values &gt; strings.xml</strong> et vérifiez vos ressources.</li>
+    <li>Le Toast affichera un message : ajoutez une ressource <code>toast_message</code> pour la phrase « Hello Toast! ». Le fichier final :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/res/values/strings.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;resources</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Nom de l'application (affiché sous l'icône et dans la barre d'application) --&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"app_name"</span><span class="t-kw">&gt;</span>Hello Toast<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Libellés des boutons --&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"button_label_toast"</span><span class="t-kw">&gt;</span>Toast<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"button_label_count"</span><span class="t-kw">&gt;</span>Count<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Valeur initiale du compteur --&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"count_initial_value"</span><span class="t-kw">&gt;</span>0<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Message affiché par le Toast --&gt;</span>
+<span class="hl">    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"toast_message"</span><span class="t-kw">&gt;</span>Hello Toast!<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></span>
+<span class="t-kw">&lt;/resources</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Ce fichier centralise tous les textes. Pour traduire l'application en anglais, il suffira de créer <code>res/values-en/strings.xml</code> avec les mêmes noms et des valeurs traduites, sans toucher au code.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Astuce</p>
+    <p><code>app_name</code> est le nom affiché dans la barre d'application et sous l'icône. Pour renommer l'application, modifiez simplement cette ressource.</p>
+  </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : l'apostrophe</p>
+    <p>Une apostrophe non échappée provoque une erreur de compilation : <code>&lt;string name="msg"&gt;L'application&lt;/string&gt;</code>. Écrivez <code>L\'application</code> ou entourez la chaîne de guillemets doubles.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Plus aucun avertissement « Hardcoded string » ; <code>strings.xml</code> contient <code>button_label_toast</code>, <code>button_label_count</code>, <code>count_initial_value</code> et <code>toast_message</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-step="8" data-title="Relier les boutons au code avec onClick" data-min="10" hidden>
+  <p class="eyebrow">Étape 8 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Relier les boutons au code avec onClick</h2>
+  <p>Un <strong>gestionnaire de clic</strong> (<em>click handler</em>) est une méthode appelée quand l'utilisateur appuie sur un élément cliquable. Vous pouvez donner son nom dans le champ <code>onClick</code> du volet Attributes, ou dans le XML avec l'attribut <code>android:onClick</code>. Vous utilisez le XML : les méthodes n'existent pas encore, et l'éditeur sait les créer.</p>
+  <ol class="steps-list">
+    <li>En mode <strong>Code</strong>, repérez le bouton dont l'<code>android:id</code> vaut <code>button_toast</code>.</li>
+    <li>Ajoutez-lui l'attribut <code>android:onClick="showToast"</code>.</li>
+    <li>Cliquez sur l'ampoule rouge qui apparaît, choisissez <strong>Create click handler</strong>, puis <strong>MainActivity</strong> et <strong>OK</strong>. Si l'ampoule n'apparaît pas, cliquez sur <code>"showToast"</code>, appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd> et choisissez <strong>Create 'showToast(View)' in 'MainActivity'</strong>.</li>
+    <li>Faites de même pour <code>button_count</code>, avec <code>android:onClick="countUp"</code>.</li>
+  </ol>
+  <p>Le layout complet :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/res/layout/activity_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-kw">&lt;androidx.constraintlayout.widget.ConstraintLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">android:id</span>=<span class="t-str">"@+id/main"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Bouton du haut : affiche un Toast --&gt;</span>
+    <span class="t-kw">&lt;Button</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/button_toast"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"0dp"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"8dp"</span>
+<span class="hl">        <span class="t-key">android:onClick</span>=<span class="t-str">"showToast"</span></span>
+        <span class="t-key">android:text</span>=<span class="t-str">"@string/button_label_toast"</span>
+        <span class="t-key">android:textColor</span>=<span class="t-str">"@android:color/white"</span>
+        <span class="t-key">app:backgroundTint</span>=<span class="t-str">"@color/colorPrimary"</span>
+        <span class="t-key">app:cornerRadius</span>=<span class="t-str">"12dp"</span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintTop_toTopOf</span>=<span class="t-str">"parent"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-com">&lt;!-- Bouton du bas : incrémente le compteur --&gt;</span>
+    <span class="t-kw">&lt;Button</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/button_count"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"0dp"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginBottom</span>=<span class="t-str">"8dp"</span>
+<span class="hl">        <span class="t-key">android:onClick</span>=<span class="t-str">"countUp"</span></span>
+        <span class="t-key">android:text</span>=<span class="t-str">"@string/button_label_count"</span>
+        <span class="t-key">android:textColor</span>=<span class="t-str">"@android:color/white"</span>
+        <span class="t-key">app:backgroundTint</span>=<span class="t-str">"@color/colorPrimary"</span>
+        <span class="t-key">app:cornerRadius</span>=<span class="t-str">"12dp"</span>
+        <span class="t-key">app:layout_constraintBottom_toBottomOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-com">&lt;!-- Zone d'affichage du compteur, entre les deux boutons --&gt;</span>
+    <span class="t-kw">&lt;TextView</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/show_count"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"0dp"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"0dp"</span>
+        <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginBottom</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:background</span>=<span class="t-str">"#FFEB3B"</span>
+        <span class="t-key">android:gravity</span>=<span class="t-str">"center"</span>
+        <span class="t-key">android:text</span>=<span class="t-str">"@string/count_initial_value"</span>
+        <span class="t-key">android:textAlignment</span>=<span class="t-str">"center"</span>
+        <span class="t-key">android:textColor</span>=<span class="t-str">"@color/colorPrimary"</span>
+        <span class="t-key">android:textSize</span>=<span class="t-str">"160sp"</span>
+        <span class="t-key">android:textStyle</span>=<span class="t-str">"bold"</span>
+        <span class="t-key">app:layout_constraintBottom_toTopOf</span>=<span class="t-str">"@+id/button_count"</span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintTop_toBottomOf</span>=<span class="t-str">"@+id/button_toast"</span> <span class="t-kw">/&gt;</span>
+
+<span class="t-kw">&lt;/androidx.constraintlayout.widget.ConstraintLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées relient chaque bouton à sa méthode Java.</p>
+  <p>Trois points à repérer :</p>
+  <ul>
+    <li>Les attributs <code>layout_constraint…</code> traduisent les contraintes tracées à la souris : <code>layout_constraintTop_toBottomOf="@+id/button_toast"</code> signifie « le haut de cette vue est attaché au bas du bouton Toast ».</li>
+    <li><code>layout_width="0dp"</code> correspond à <code>match_constraint</code>.</li>
+    <li><code>android:onClick</code> relie chaque bouton à sa méthode Java.</li>
+  </ul>
+  <p>Ouvrez <code>MainActivity.java</code> (dossier <strong>java</strong>, package de l'application) : Android Studio a ajouté deux squelettes de méthodes vides.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/java/sn/uasz/massaly/hellotoast/MainActivity.java (extrait)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">// Gestionnaire de clic du bouton Toast (généré par Android Studio)</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> showToast(<span class="t-ty">View</span> view) {
+}
+
+<span class="t-com">// Gestionnaire de clic du bouton Count (généré par Android Studio)</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> countUp(<span class="t-ty">View</span> view) {
+}</code></pre></figure>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Pièges classiques avec android:onClick</p>
+    <ul>
+      <li>La méthode doit être <code>public</code>, de type <code>void</code>, avec un seul paramètre de type <code>View</code>. Sinon, l'application plante au clic : <code>IllegalStateException: Could not find method showToast(View)</code>.</li>
+      <li>Le nom dans le XML doit correspondre exactement, majuscules comprises, au nom de la méthode.</li>
+      <li>La méthode doit se trouver dans l'Activity qui affiche le layout.</li>
+    </ul>
+  </div></div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p><code>android:onClick</code> fonctionne toujours mais n'est plus recommandé. Dans les projets réels, on enregistre plutôt un écouteur en Java, par exemple <code>button.setOnClickListener(v -&gt; showToast(v));</code>. Le TP garde <code>android:onClick</code> pour sa simplicité.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les deux boutons ont leur <code>android:onClick</code>, et <code>MainActivity</code> contient <code>showToast(View)</code> et <code>countUp(View)</code>. L'application compile.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-step="9" data-title="Afficher un Toast" data-min="10" hidden>
+  <p class="eyebrow">Étape 9 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Afficher un Toast</h2>
+  <p>Un <strong>Toast</strong> affiche un message simple dans une petite fenêtre contextuelle. Il n'occupe que la place du message, et l'Activity reste visible et interactive : pratique pour vérifier qu'un bouton réagit.</p>
+  <ol class="steps-list">
+    <li>Dans <code>showToast()</code>, créez un Toast avec la méthode de fabrique <code>makeText()</code> : <code>Toast toast = Toast.makeText(</code>. L'instruction reste incomplète jusqu'à l'étape 4.</li>
+    <li>Premier argument, le <strong>contexte</strong> : le Toast s'affiche par-dessus l'Activity, le système a besoin d'informations sur elle. Vous êtes dans l'Activity : passez <code>this</code>.</li>
+    <li>Deuxième argument, le <strong>message</strong> : la ressource <code>toast_message</code>, soit <code>R.string.toast_message</code> en Java.</li>
+    <li>Troisième argument, la <strong>durée</strong> : <code>Toast.LENGTH_SHORT</code> (environ 2 secondes) ou <code>Toast.LENGTH_LONG</code> (environ 3,5 secondes).</li>
+    <li>Affichez le Toast en appelant <code>show()</code>. La méthode complète :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/java/sn/uasz/massaly/hellotoast/MainActivity.java (extrait)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">// Gestionnaire de clic du bouton Toast</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> showToast(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Crée un message court à partir de la ressource toast_message</span>
+    <span class="t-ty">Toast</span> toast = <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, <span class="t-ty">R</span>.string.toast_message,
+            <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>);
+    <span class="t-com">// Affiche le message à l'écran</span>
+    toast.show();
+}</code></pre></figure>
+  <p><code>makeText()</code> ne fait que <em>construire</em> le Toast ; c'est <code>show()</code> qui l'affiche. Le paramètre <code>view</code> reçoit le bouton cliqué : inutilisé ici, il est obligatoire dans la signature d'un gestionnaire <code>onClick</code>.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique : oublier show()</p>
+    <p>Le code compile, aucune erreur n'apparaît… et aucun message ne s'affiche. L'écriture compacte limite ce risque : <code>Toast.makeText(this, R.string.toast_message, Toast.LENGTH_SHORT).show();</code></p>
+  </div></div>
+  <ol class="steps-list" start="6" style="counter-reset: s 5">
+    <li>Exécutez l'application et appuyez sur <strong>Toast</strong>.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp2/hello-toast-toast.png" alt="Le Toast Hello Toast! affiché en bas de l&#x27;écran" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>« Hello Toast! » apparaît en bas de l'écran</figcaption></figure>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Chaque appui sur <strong>Toast</strong> affiche « Hello Toast! » pendant environ deux secondes.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-step="10" data-title="Faire compter le bouton Count" data-min="15" hidden>
+  <p class="eyebrow">Étape 10 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Faire compter le bouton Count</h2>
+  <p>Le gestionnaire du bouton Count doit <strong>mémoriser</strong> le compteur à chaque appui et <strong>afficher</strong> la nouvelle valeur dans le <code>TextView</code>.</p>
+  <ol class="steps-list">
+    <li>Dans <code>countUp()</code>, saisissez <code>mCount++;</code>. <code>mCount</code> est souligné en rouge : la variable n'existe pas encore.</li>
+    <li>Cliquez sur l'ampoule rouge et choisissez <strong>Create field 'mCount' in 'MainActivity'</strong>. Android Studio crée <code>private int mCount;</code> en haut de la classe.</li>
+    <li>Initialisez-la explicitement : <code>private int mCount = 0;</code></li>
+    <li>Ajoutez une seconde variable membre pour la référence au <code>TextView</code> : <code>private TextView mShowCount;</code>. Le préfixe <code>m</code> (<em>member</em>) est une convention historique d'Android pour les attributs d'instance.</li>
+    <li>Récupérez cette référence <strong>une seule fois</strong>, dans <code>onCreate()</code>, <strong>après</strong> <code>setContentView()</code> : <code>mShowCount = (TextView) findViewById(R.id.show_count);</code></li>
+    <li>Dans <code>countUp()</code>, affichez la valeur : <code>if (mShowCount != null) mShowCount.setText(Integer.toString(mCount));</code></li>
+  </ol>
+  <p>Le fichier complet :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/java/sn/uasz/massaly/hellotoast/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> sn.uasz.massaly.hellotoast;
+
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">TextView</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">Toast</span>;
+
+<span class="t-kw">import</span> androidx.activity.<span class="t-ty">EdgeToEdge</span>;
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+<span class="t-kw">import</span> androidx.core.graphics.<span class="t-ty">Insets</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">ViewCompat</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowInsetsCompat</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+<span class="hl">    <span class="t-kw">private</span> <span class="t-kw">int</span> mCount = <span class="t-num">0</span>;          <span class="t-com">// Valeur courante du compteur</span></span>
+<span class="hl">    <span class="t-kw">private</span> <span class="t-ty">TextView</span> mShowCount;     <span class="t-com">// Référence vers le TextView qui affiche le compteur</span></span>
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+        <span class="t-ty">EdgeToEdge</span>.enable(<span class="t-kw">this</span>);
+        setContentView(<span class="t-ty">R</span>.layout.activity_main);       <span class="t-com">// Construit les vues à partir du layout XML</span>
+        <span class="t-ty">ViewCompat</span>.setOnApplyWindowInsetsListener(findViewById(<span class="t-ty">R</span>.id.main), (v, insets) -&gt; {
+            <span class="t-ty">Insets</span> systemBars = insets.getInsets(<span class="t-ty">WindowInsetsCompat</span>.<span class="t-ty">Type</span>.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            <span class="t-kw">return</span> insets;
+        });
+<span class="hl">        mShowCount = (<span class="t-ty">TextView</span>) findViewById(<span class="t-ty">R</span>.id.show_count); <span class="t-com">// Récupère le TextView par son ID</span></span>
+    }
+
+    <span class="t-com">// Gestionnaire de clic du bouton Toast</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> showToast(<span class="t-ty">View</span> view) {
+        <span class="t-com">// Crée un message court à partir de la ressource toast_message</span>
+        <span class="t-ty">Toast</span> toast = <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, <span class="t-ty">R</span>.string.toast_message,
+                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>);
+        <span class="t-com">// Affiche le message à l'écran</span>
+        toast.show();
+    }
+
+    <span class="t-com">// Gestionnaire de clic du bouton Count</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> countUp(<span class="t-ty">View</span> view) {
+<span class="hl">        ++mCount;                                            <span class="t-com">// Incrémente le compteur</span></span>
+<span class="hl">        <span class="t-kw">if</span> (mShowCount != <span class="t-kw">null</span>)                              <span class="t-com">// Sécurité : le TextView a bien été trouvé</span></span>
+<span class="hl">            mShowCount.setText(<span class="t-ty">Integer</span>.toString(mCount));    <span class="t-com">// Affiche la nouvelle valeur</span></span>
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ul>
+    <li><code>onCreate()</code> « gonfle » (<em>inflate</em>) le layout : il construit les objets <code>View</code> à partir du XML. On en profite pour récupérer les références aux vues. Le cycle de vie, dont <code>onCreate()</code> fait partie, est au programme du TP 5.</li>
+    <li><code>findViewById()</code> prend l'ID d'une vue et renvoie la vue correspondante. Elle renvoyait autrefois un <code>View</code>, d'où le transtypage <code>(TextView)</code> ; depuis l'API 26, elle est générique et <code>mShowCount = findViewById(R.id.show_count);</code> suffit. Les deux écritures sont correctes.</li>
+    <li><code>setText()</code> attend du texte : on convertit l'entier avec <code>Integer.toString()</code>. Le test <code>!= null</code> évite un plantage si le <code>TextView</code> n'a pas été trouvé.</li>
+  </ul>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Deux pièges classiques</p>
+    <ul>
+      <li>Appeler <code>findViewById()</code> <strong>avant</strong> <code>setContentView()</code> : les vues n'existent pas encore, la méthode renvoie <code>null</code> et l'application plante plus tard avec une <code>NullPointerException</code>.</li>
+      <li>Écrire <code>mShowCount.setText(mCount);</code> avec un <code>int</code> : ça compile, car il existe <code>setText(int resId)</code> qui attend un identifiant de ressource, mais l'application plante avec <code>Resources$NotFoundException: String resource ID #0x1</code>. Convertissez toujours le nombre en texte.</li>
+    </ul>
+  </div></div>
+  <ol class="steps-list" start="7" style="counter-reset: s 6">
+    <li>Exécutez l'application et appuyez plusieurs fois sur <strong>Count</strong>.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp2/hello-toast-compteur.png" alt="Le compteur affiche 5" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Cinq appuis sur COUNT : le compteur affiche 5</figcaption></figure>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg><div>
+    <p class="lbl">Pour réfléchir</p>
+    <p>Comptez jusqu'à 5, puis faites pivoter l'émulateur. Le compteur revient à 0 : l'Activity est <strong>recréée</strong> lors d'un changement de configuration. Ce comportement, et la façon de le corriger, sont étudiés au TP 5.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le nombre augmente de 1 à chaque appui sur <strong>Count</strong>, et <strong>Toast</strong> affiche toujours son message.</p>
+  </div>
+  <p>Pour aller plus loin sur les contraintes : <a href="https://developer.android.com/develop/ui/views/layout/constraint-layout?hl=fr" target="_blank" rel="noopener">Créer une interface responsive avec ConstraintLayout</a>.</p>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-step="11" data-title="Dépannage" data-min="à la demande" hidden>
+  <p class="eyebrow">Étape 11 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>à la demande</span></p>
+  <h2>Dépannage</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>Le projet contient des fichiers <code>.kt</code> et un dossier <code>ui/theme</code></td><td>Modèle <strong>Empty Activity</strong> (Compose) choisi</td><td>Recréez le projet avec <strong>Empty Views Activity</strong> et le langage Java.</td></tr>
+      <tr><td>Une vue se retrouve en haut à gauche à l'exécution</td><td>Contraintes manquantes</td><td>Au moins une contrainte horizontale et une verticale par vue.</td></tr>
+      <tr><td>Disposition imprévisible</td><td><code>match_parent</code> dans un <code>ConstraintLayout</code></td><td><code>0dp</code> avec des contraintes des deux côtés.</td></tr>
+      <tr><td>Le bouton garde la couleur du thème</td><td><code>android:background</code> ignoré par Material</td><td>Utilisez <code>app:backgroundTint</code>.</td></tr>
+      <tr><td>Erreur de compilation dans <code>strings.xml</code></td><td>Apostrophe non échappée</td><td><code>L\'application</code> ou guillemets doubles.</td></tr>
+      <tr><td><code>IllegalStateException: Could not find method …(View)</code></td><td>Signature ou nom de méthode incorrect</td><td><code>public void nom(View view)</code>, même nom exact que dans le XML, dans <code>MainActivity</code>.</td></tr>
+      <tr><td>Le Toast ne s'affiche pas</td><td><code>show()</code> oublié</td><td><code>Toast.makeText(…).show();</code></td></tr>
+      <tr><td><code>Resources$NotFoundException: String resource ID #0x1</code></td><td><code>setText()</code> reçoit un <code>int</code></td><td><code>setText(Integer.toString(mCount))</code>.</td></tr>
+      <tr><td><code>NullPointerException</code> sur <code>mShowCount</code></td><td><code>findViewById()</code> avant <code>setContentView()</code>, ou ID différent</td><td>Appelez-le après <code>setContentView()</code> ; vérifiez <code>show_count</code> dans le layout.</td></tr>
+      <tr><td>Le compteur revient à 0 quand l'écran tourne</td><td>L'Activity est recréée</td><td>Comportement normal à ce stade : solution au TP 5.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-step="12" data-title="Résumé et quiz" data-min="10" hidden>
+  <p class="eyebrow">Étape 12 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Résumé et quiz</h2>
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>Éditeur de layout</strong> : modes Design, Blueprint et Code, palette, Component Tree, volet Attributes.</li>
+    <li><strong>Contraintes</strong> : positionner des vues dans un <code>ConstraintLayout</code>, avec ou sans Autoconnect, et les supprimer.</li>
+    <li><strong>Dimensions</strong> : <code>wrap_content</code>, <code>match_constraint</code> (<code>0dp</code>) ou une valeur fixe en <code>dp</code> ; <code>sp</code> pour le texte.</li>
+    <li><strong>Attributs</strong> : <code>id</code>, <code>text</code>, <code>textColor</code>, <code>backgroundTint</code>, <code>background</code>, <code>textSize</code>, <code>textStyle</code>, <code>gravity</code>, marges.</li>
+    <li><strong>Ressources</strong> : textes dans <code>strings.xml</code>, couleurs dans <code>colors.xml</code>.</li>
+    <li><strong>Événements</strong> : <code>android:onClick</code> relie un bouton à une méthode Java.</li>
+    <li><strong>Java</strong> : <code>Toast.makeText(…).show()</code>, <code>findViewById()</code>, <code>setText()</code>.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="b">
+      <p class="q-t">1. Dans un <code>ConstraintLayout</code>, quelle largeur donner à un bouton pour qu'il s'étire entre ses contraintes ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>match_parent</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>0dp</code> (match_constraint)</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>wrap_content</code></span></button>
+      </div>
+      <p class="expl"><code>0dp</code> remplit l'espace défini par les contraintes ; <code>match_parent</code> les ignore et est à proscrire pour un enfant de <code>ConstraintLayout</code>.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">2. Une vue n'a aucune contrainte. Où s'affiche-t-elle à l'exécution ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Là où vous l'avez déposée dans l'éditeur.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Au centre de l'écran.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>En haut à gauche, en position (0,0).</span></button>
+      </div>
+      <p class="expl">La position dans l'éditeur n'est qu'un aperçu ; à l'exécution, sans contrainte, la vue part en (0,0). D'où l'avertissement « This view is not constrained ».</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">3. Quelle unité utiliser pour une taille de texte ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>dp</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>px</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>sp</code></span></button>
+      </div>
+      <p class="expl">Le <code>sp</code> suit en plus la taille de police choisie par l'utilisateur dans les réglages d'accessibilité.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">4. Que se passe-t-il avec <code>mShowCount.setText(mCount);</code> si <code>mCount</code> est un <code>int</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Le nombre s'affiche normalement.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Le code ne compile pas.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Ça compile, mais l'application plante (<code>Resources$NotFoundException</code>).</span></button>
+      </div>
+      <p class="expl"><code>setText(int)</code> attend un identifiant de ressource. Il faut convertir : <code>Integer.toString(mCount)</code>.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">5. Un bouton porte <code>android:onClick="showToast"</code>. Quelle signature doit avoir la méthode ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>public void showToast(View view)</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>private void showToast()</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>public boolean showToast(Button b)</code></span></button>
+      </div>
+      <p class="expl">Publique, <code>void</code>, un seul paramètre <code>View</code>, et dans l'Activity qui affiche le layout.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">6. Pourquoi extraire les textes dans <code>strings.xml</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Pour que l'application démarre plus vite.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Pour les gérer en un seul endroit et pouvoir traduire l'application.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Parce qu'un layout ne peut pas contenir de texte.</span></button>
+      </div>
+      <p class="expl">Un fichier <code>strings.xml</code> par langue (<code>values-en</code>, <code>values-fr</code>…) suffit à traduire l'application, sans toucher au code.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/develop/ui/views/layout/constraint-layout?hl=fr" target="_blank" rel="noopener">Créer une interface responsive avec ConstraintLayout</a> (éditeur de layout et contraintes).</li>
+    <li><a href="https://developer.android.com/guide/topics/resources/string-resource?hl=fr" target="_blank" rel="noopener">Ressources de chaînes</a>.</li>
+    <li><a href="https://developer.android.com/guide/topics/ui/notifiers/toasts?hl=fr" target="_blank" rel="noopener">Présentation des Toasts</a>.</li>
+  </ul>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Et ensuite ?</p>
+    <p>Au <a href="tp3-activities-intents.html">TP 3</a>, votre application passe à deux écrans qui s'échangent des messages grâce aux Intents.</p>
+  </div></div>
+</section>
+    <nav class="stepnav" aria-label="Navigation entre les étapes">
+      <a class="btn ghost" id="prev" href="#"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Retour</a>
+      <a class="btn" id="next" href="#etape-2"><span id="nextLabel">Suivant</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </nav>
+  </div>
+</div>
+</main>
+
+<footer class="gutter">
+  <div class="wrap">
+    <span>Préparé par Medoune Massaly · Master 1 Génie Logiciel · UASZ · Enseignant : M. Assane Gueye</span>
+    <span>Code vérifié sur l'émulateur Pixel 8 · Android 14 (API 34)</span>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

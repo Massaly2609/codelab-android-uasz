@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codelabs Android — UASZ</title>
+<meta name="description" content="Les TP de développement mobile Android de l&#x27;UASZ, rédigés étape par étape façon codelab.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2214%22%20fill%3D%22%233DDC84%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2212%22%20width%3D%2222%22%20height%3D%2240%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Cline%20x1%3D%2229%22%20y1%3D%2245%22%20x2%3D%2235%22%20y2%3D%2245%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem('codelab-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body data-page="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
+  <symbol id="i-diff" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/><path d="M18 15.5V10a4 4 0 0 0-4-4H8.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></symbol>
+  </defs>
+</svg>
+<header class="topbar gutter">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="Accueil des codelabs">
+      <span class="logo"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span>
+      <span class="brand-t">Codelabs <b>Android</b></span>
+    </a>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="theme" type="button" aria-label="Basculer entre thème clair et sombre"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="wrap gutter hero home-hero">
+  <div>
+    <p class="hand">Développement mobile Android · Master 1 GL-RS · UASZ</p>
+    <h1>Les TP Android, pas à pas, façon codelab</h1>
+    <p class="lede">Chaque TP du module est rejoué ici étape par étape : ce qu'il faut faire dans Android Studio, le code exact à copier (celui des projets qui tournent), le résultat attendu sur l'émulateur et les pièges qui font perdre du temps.</p>
+    <div class="pills">
+      <span class="pill yellow"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>5 TP · 58 étapes</span>
+      <span class="pill">Java · Android Studio</span>
+      <span class="pill green" id="globalProgress">Progression enregistrée dans votre navigateur</span>
+    </div>
+    <div class="cta">
+      <a class="btn" href="tp1-hello-world.html">Commencer par le TP 1 <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a class="btn ghost" href="#parcours">Voir le parcours</a>
+      <a class="btn ghost" id="resumeAll" href="#" hidden><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><span>Reprendre</span></a>
+    </div>
+  </div>
+  <div class="collage" aria-hidden="true"><div class="phone"><img src="images/tp1/hello-world.png" alt="L&#x27;application Hello World sur l&#x27;émulateur : la barre d&#x27;application affiche Hello World"></div><div class="phone"><img src="images/tp2/hello-toast-toast.png" alt="Hello Toast : le compteur affiche 5 et le message Hello Toast! apparaît en bas"></div><div class="phone"><img src="images/tp3/main-reponse.png" alt="Two Activities : l&#x27;Activity principale affiche Reply Received et la réponse Salut !"></div></div>
+</section>
+
+<section class="wrap gutter prog" id="parcours">
+  <h2 class="sec-title">Le parcours</h2>
+  <ol class="path">
+    <li class="tp-card" data-tp="tp1" data-n="11" data-href="tp1-hello-world.html">
+      <div class="tp-num">TP<b>1</b></div>
+      <div>
+        <h3><a href="tp1-hello-world.html">Android Studio et Hello World</a></h3>
+        <p>Installer l'IDE, créer un projet Java à partir d'un modèle, explorer ses fichiers, l'exécuter sur un émulateur, modifier Gradle et lire ses premiers logs.</p>
+        <div class="chips"><span class="chip">Android Studio</span><span class="chip">Émulateur (AVD)</span><span class="chip">Gradle</span><span class="chip">Manifeste</span><span class="chip">Logcat</span></div>
+      </div>
+      <div class="tp-side">
+        <span class="tp-meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> environ 2 h 10 · 11 étapes</span>
+        <div class="mini-bar" aria-hidden="true"><span></span></div>
+        <span class="tp-meta" data-status>11 étapes</span>
+        <a class="btn small" data-go href="tp1-hello-world.html"><span>Commencer</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+      </div>
+    </li><li class="tp-card" data-tp="tp2" data-n="12" data-href="tp2-hello-toast.html">
+      <div class="tp-num">TP<b>2</b></div>
+      <div>
+        <h3><a href="tp2-hello-toast.html">Première interface interactive : Hello Toast</a></h3>
+        <p>Deux boutons et un compteur : éditeur de layout, contraintes, attributs, ressources de chaînes et gestionnaires de clic en Java.</p>
+        <div class="chips"><span class="chip">ConstraintLayout</span><span class="chip">Attributs</span><span class="chip">strings.xml</span><span class="chip">android:onClick</span><span class="chip">Toast</span><span class="chip">findViewById()</span></div>
+      </div>
+      <div class="tp-side">
+        <span class="tp-meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> environ 2 h 05 · 12 étapes</span>
+        <div class="mini-bar" aria-hidden="true"><span></span></div>
+        <span class="tp-meta" data-status>12 étapes</span>
+        <a class="btn small" data-go href="tp2-hello-toast.html"><span>Commencer</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+      </div>
+    </li><li class="tp-card" data-tp="tp3" data-n="12" data-href="tp3-activities-intents.html">
+      <div class="tp-num">TP<b>3</b></div>
+      <div>
+        <h3><a href="tp3-activities-intents.html">Activities et Intents</a></h3>
+        <p>L'application Two Activities : créer une seconde Activity, la lancer avec un Intent explicite, envoyer un message et récupérer une réponse.</p>
+        <div class="chips"><span class="chip">Intent explicite</span><span class="chip">Extras</span><span class="chip">parentActivityName</span><span class="chip">startActivityForResult()</span><span class="chip">setResult()</span></div>
+      </div>
+      <div class="tp-side">
+        <span class="tp-meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> environ 2 h · 12 étapes</span>
+        <div class="mini-bar" aria-hidden="true"><span></span></div>
+        <span class="tp-meta" data-status>12 étapes</span>
+        <a class="btn small" data-go href="tp3-activities-intents.html"><span>Commencer</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+      </div>
+    </li><li class="tp-card" data-tp="tp4" data-n="13" data-href="tp4-intents-implicites.html">
+      <div class="tp-num">TP<b>4</b></div>
+      <div>
+        <h3><a href="tp4-intents-implicites.html">Les Intents implicites</a></h3>
+        <p>Implicit Intents : ouvrir une URL, une carte, partager du texte, prendre une photo, et une application réceptrice qui déclare un filtre d'Intent.</p>
+        <div class="chips"><span class="chip">ACTION_VIEW</span><span class="chip">resolveActivity()</span><span class="chip">&lt;queries&gt;</span><span class="chip">ShareCompat</span><span class="chip">&lt;intent-filter&gt;</span></div>
+      </div>
+      <div class="tp-side">
+        <span class="tp-meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> environ 2 h 35 · 13 étapes</span>
+        <div class="mini-bar" aria-hidden="true"><span></span></div>
+        <span class="tp-meta" data-status>13 étapes</span>
+        <a class="btn small" data-go href="tp4-intents-implicites.html"><span>Commencer</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+      </div>
+    </li><li class="tp-card" data-tp="tp5" data-n="10" data-href="tp5-cycle-de-vie.html">
+      <div class="tp-num">TP<b>5</b></div>
+      <div>
+        <h3><a href="tp5-cycle-de-vie.html">Cycle de vie et état d'une Activity</a></h3>
+        <p>TwoActivities complétée : journaliser chaque rappel du cycle de vie, observer les transitions dans Logcat et conserver la réponse lors d'une rotation.</p>
+        <div class="chips"><span class="chip">onCreate() → onDestroy()</span><span class="chip">Logcat</span><span class="chip">Rotation</span><span class="chip">onSaveInstanceState()</span><span class="chip">Bundle</span></div>
+      </div>
+      <div class="tp-side">
+        <span class="tp-meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> environ 1 h 50 · 10 étapes</span>
+        <div class="mini-bar" aria-hidden="true"><span></span></div>
+        <span class="tp-meta" data-status>10 étapes</span>
+        <a class="btn small" data-go href="tp5-cycle-de-vie.html"><span>Commencer</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<div class="band">
+  <div class="wrap gutter">
+    <h2 class="center">Comment utiliser ces codelabs</h2>
+    <div class="how">
+      <div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></span><span><b>Le code exact</b>Chaque bloc indique le chemin du fichier. Le code vient directement des projets qui compilent : un clic sur « Copier » suffit.</span></div>
+      <div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span><b>Des points de contrôle</b>Chaque étape se termine par un encadré jaune : ne passez à la suite que lorsqu'il est validé.</span></div>
+      <div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg></span><span><b>Votre progression</b>Les étapes validées sont mémorisées dans ce navigateur. Le bouton « Reprendre » vous ramène où vous en étiez.</span></div>
+      <div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg></span><span><b>Au clavier</b>Les flèches <kbd>←</kbd> et <kbd>→</kbd> passent d'une étape à l'autre. Chaque TP s'imprime en entier depuis sa barre latérale.</span></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="gutter">
+  <div class="wrap">
+    <span>Préparé par Medoune Massaly · Master 1 Génie Logiciel · UASZ · Enseignant : M. Assane Gueye</span>
+    <span>Code vérifié sur l'émulateur Pixel 8 · Android 14 (API 34)</span>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

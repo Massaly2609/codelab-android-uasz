@@ -125,4 +125,16 @@ Variantes de `callout` : `info` (icône `#i-info`), `tip` (`#i-bulb`), `warn` (`
 
 ## Publication
 
-Le dossier est prêt pour GitHub Pages : **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/docs`. Pages exige un dépôt public, sauf avec une offre GitHub payante.
+Le dépôt des TP, `labs-android-uasz`, reste privé. Le site est publié depuis un dépôt public à part, `codelab-android-uasz`, qui ne contient que ce dossier `docs/` (à sa racine) : <https://massaly2609.github.io/codelab-android-uasz/>. Dans ce dépôt, GitHub Pages est réglé sur **Deploy from a branch**, branche `main`, dossier `/ (root)`.
+
+Pour mettre le site à jour après un TP, depuis la racine de `LABS` :
+
+```powershell
+python docs/source/build.py
+git add docs
+git commit -m "Site : TP N"
+git push origin main
+git subtree push --prefix docs site main
+```
+
+`site` est le remote du dépôt public (`git remote add site https://github.com/Massaly2609/codelab-android-uasz.git`, une seule fois). La page est en ligne une à deux minutes après le push.

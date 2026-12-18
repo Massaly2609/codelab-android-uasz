@@ -485,7 +485,7 @@ public boolean onOptionsItemSelected(MenuItem item) {
   </div>
 
   <h3>3.3 Démarrer une Activity depuis un élément de menu</h3>
-  <p>Dans une vraie application, Order ouvrirait la commande. Remplacez le traitement de <code>action_order</code> par le même code que le bouton flottant :</p>
+  <p>Dans une vraie application, Order ouvrirait la commande. Remplacez le traitement de <code>action_order</code> par le même code que le bouton flottant. La ligne <code>displayToast(getString(R.string.action_order_message));</code> disparaît ; si vous la gardez, « You selected Order. » s'affiche encore pendant que la commande s'ouvre :</p>
   <!--SNIP lang="java" title="MainActivity.java (onOptionsItemSelected)" mark="new Intent|putExtra|startActivity"-->
 if (id == R.id.action_order) {
     // Ouvre l'écran de commande en lui transmettant le message de commande
@@ -794,6 +794,18 @@ public void processDatePickerResult(int year, int month, int day) {
     <p class="lbl">Les guillemets de « Date: »</p>
     <p>Dans une ressource, les espaces en début et en fin de texte sont supprimés, sauf entre guillemets. <code>"Date: "</code> garde l'espace avant la date ; sans guillemets, le Toast afficherait « Date:12/15/2026 ».</p>
   </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Copier ces ressources dans <code>strings.xml</code> et oublier le code Java. L'application marche quand même, donc rien ne le signale, mais les deux textes restent écrits en dur. Relisez <code>MainActivity</code> : vous devez y trouver ces deux appels.</p>
+  </div></div>
+  <!--SNIP lang="java" title="PickerForDate : MainActivity.java (après l'extraction des deux chaînes)" mark="R.string" note="Les deux lignes surlignées remplacent celles où les textes étaient écrits en dur."-->
+// Dans showDatePicker()
+newFragment.show(getSupportFragmentManager(), getString(R.string.datepicker));
+
+// Dans processDatePickerResult()
+Toast.makeText(this, getString(R.string.date) + dateMessage,
+        Toast.LENGTH_SHORT).show();
+  <!--/SNIP-->
   <ol class="steps-list" start="3">
     <li>Dans <code>DatePickerFragment</code>, complétez <code>onDateSet()</code> : elle transmet la date à <code>MainActivity</code>.</li>
   </ol>
@@ -1126,7 +1138,7 @@ git commit -m "TP6 : date de livraison"
   </div>
 
   <h3>Code complet de la solution</h3>
-  <p>Les fichiers des projets de référence, compilés et testés sur l'émulateur (en-tête de licence de Droid Cafe omis). Le <code>DatePickerFragment</code> de Droid Cafe est en entier à l'étape 10.3.</p>
+  <p>Les fichiers des trois projets terminés, compilés et testés sur l'émulateur. Les imports inutilisés et l'en-tête de licence de Google sont omis : si vous copiez un fichier entier dans Droid Cafe, laissez cet en-tête en haut du fichier. Dans Dialog For Alert et Picker For Date, gardez votre propre <code>package</code> sur la première ligne. Le <code>DatePickerFragment</code> de Droid Cafe est en entier à l'étape 10.3.</p>
   <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
     <button type="button" role="tab" id="tab-tp6-menu" aria-selected="true" aria-controls="tp6-menu">menu_main.xml</button>
     <button type="button" role="tab" id="tab-tp6-main" aria-selected="false" aria-controls="tp6-main">MainActivity (Droid Cafe)</button>
@@ -1383,70 +1395,11 @@ public class OrderActivity extends AppCompatActivity {
   <!--/SNIP-->
   </div>
   <div class="tabpanel" id="tp6-alert" role="tabpanel" aria-labelledby="tab-tp6-alert" hidden>
-  <!--SNIP lang="java" title="DialogForAlert/app/src/main/java/com/example/dialogforalert/MainActivity.java" hl="29-57"-->
-package com.example.dialogforalert;
-
-import android.content.DialogInterface;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-public class MainActivity extends AppCompatActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-    }
-
-    /**
-     * Gestionnaire de clic du bouton Alert : construit puis affiche la boîte de dialogue.
-     */
-    public void onClickShowAlert(View view) {
-        // Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity
-        AlertDialog.Builder myAlertBuilder = new AlertDialog.Builder(MainActivity.this);
-        // Définir le titre et le message de la boîte de dialogue.
-        myAlertBuilder.setTitle(getString(R.string.alert_title));
-        myAlertBuilder.setMessage(getString(R.string.alert_message));
-        // Ajouter les boutons de la boîte de dialogue.
-        myAlertBuilder.setPositiveButton(getString(R.string.ok_button), new
-                DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        // L'utilisateur a cliqué sur le bouton OK.
-                        Toast.makeText(getApplicationContext(), getString(R.string.pressed_ok),
-                                Toast.LENGTH_SHORT).show();
-                    }
-                });
-        myAlertBuilder.setNegativeButton(getString(R.string.cancel_button), new
-                DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        // L'utilisateur a annulé la boîte de dialogue.
-                        Toast.makeText(getApplicationContext(), getString(R.string.pressed_cancel),
-                                Toast.LENGTH_SHORT).show();
-                    }
-                });
-        // Créer et afficher l'AlertDialog.
-        myAlertBuilder.show();
-    }
-}
-  <!--/SNIP-->
+  <!--CODE path="DialogForAlert/app/src/main/java/sn/uasz/massaly/dialogforalert/MainActivity.java" title="DialogForAlert/app/src/main/java/sn/uasz/massaly/dialogforalert/MainActivity.java" hl="29-54"-->
   </div>
   <div class="tabpanel" id="tp6-frag" role="tabpanel" aria-labelledby="tab-tp6-frag" hidden>
-  <!--SNIP lang="java" title="PickerForDate/app/src/main/java/com/example/pickerfordate/DatePickerFragment.java"-->
-package com.example.pickerfordate;
+  <!--SNIP lang="java" title="PickerForDate/app/src/main/java/sn/uasz/massaly/pickerfordate/DatePickerFragment.java"-->
+package sn.uasz.massaly.pickerfordate;
 
 import android.app.DatePickerDialog;
 import android.app.Dialog;
@@ -1488,58 +1441,7 @@ public class DatePickerFragment extends DialogFragment
   <!--/SNIP-->
   </div>
   <div class="tabpanel" id="tp6-picker" role="tabpanel" aria-labelledby="tab-tp6-picker" hidden>
-  <!--SNIP lang="java" title="PickerForDate/app/src/main/java/com/example/pickerfordate/MainActivity.java" hl="28-49"-->
-package com.example.pickerfordate;
-
-import android.os.Bundle;
-import android.view.View;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.DialogFragment;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-public class MainActivity extends AppCompatActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-    }
-
-    /**
-     * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.
-     */
-    public void showDatePicker(View view) {
-        // Crée le Fragment du sélecteur et l'affiche via le FragmentManager
-        DialogFragment newFragment = new DatePickerFragment();
-        newFragment.show(getSupportFragmentManager(), getString(R.string.datepicker));
-    }
-
-    /**
-     * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.
-     */
-    public void processDatePickerResult(int year, int month, int day) {
-        String month_string = Integer.toString(month + 1);   // +1 : janvier vaut 0
-        String day_string = Integer.toString(day);
-        String year_string = Integer.toString(year);
-        String dateMessage = (month_string +
-                "/" + day_string + "/" + year_string);
-
-        Toast.makeText(this, getString(R.string.date) + dateMessage,
-                Toast.LENGTH_SHORT).show();
-    }
-}
-  <!--/SNIP-->
+  <!--CODE path="PickerForDate/app/src/main/java/sn/uasz/massaly/pickerfordate/MainActivity.java" title="PickerForDate/app/src/main/java/sn/uasz/massaly/pickerfordate/MainActivity.java" hl="28-43"-->
   </div>
 
   <h3>Pour aller plus loin</h3>

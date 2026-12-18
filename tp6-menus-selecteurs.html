@@ -535,7 +535,7 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
   </div>
 
   <h3>3.3 Démarrer une Activity depuis un élément de menu</h3>
-  <p>Dans une vraie application, Order ouvrirait la commande. Remplacez le traitement de <code>action_order</code> par le même code que le bouton flottant :</p>
+  <p>Dans une vraie application, Order ouvrirait la commande. Remplacez le traitement de <code>action_order</code> par le même code que le bouton flottant. La ligne <code>displayToast(getString(R.string.action_order_message));</code> disparaît ; si vous la gardez, « You selected Order. » s'affiche encore pendant que la commande s'ouvre :</p>
   <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onOptionsItemSelected)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_order) {
     <span class="t-com">// Ouvre l'écran de commande en lui transmettant le message de commande</span>
 <span class="hl">    <span class="t-ty">Intent</span> intent = <span class="t-kw">new</span> <span class="t-ty">Intent</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>, <span class="t-ty">OrderActivity</span>.<span class="t-kw">class</span>);</span>
@@ -822,6 +822,16 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
     <p class="lbl">Les guillemets de « Date: »</p>
     <p>Dans une ressource, les espaces en début et en fin de texte sont supprimés, sauf entre guillemets. <code>"Date: "</code> garde l'espace avant la date ; sans guillemets, le Toast afficherait « Date:12/15/2026 ».</p>
   </div></div>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Copier ces ressources dans <code>strings.xml</code> et oublier le code Java. L'application marche quand même, donc rien ne le signale, mais les deux textes restent écrits en dur. Relisez <code>MainActivity</code> : vous devez y trouver ces deux appels.</p>
+  </div></div>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate : MainActivity.java (après l'extraction des deux chaînes)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">// Dans showDatePicker()</span>
+<span class="hl">newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));</span>
+
+<span class="t-com">// Dans processDatePickerResult()</span>
+<span class="hl"><span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, getString(<span class="t-ty">R</span>.string.date) + dateMessage,</span>
+        <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</code></pre></figure><p class="code-note">Les deux lignes surlignées remplacent celles où les textes étaient écrits en dur.</p>
   <ol class="steps-list" start="3" style="counter-reset: s 2">
     <li>Dans <code>DatePickerFragment</code>, complétez <code>onDateSet()</code> : elle transmet la date à <code>MainActivity</code>.</li>
   </ol>
@@ -1142,7 +1152,7 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
   </div>
 
   <h3>Code complet de la solution</h3>
-  <p>Les fichiers des projets de référence, compilés et testés sur l'émulateur (en-tête de licence de Droid Cafe omis). Le <code>DatePickerFragment</code> de Droid Cafe est en entier à l'étape 10.3.</p>
+  <p>Les fichiers des trois projets terminés, compilés et testés sur l'émulateur. Les imports inutilisés et l'en-tête de licence de Google sont omis : si vous copiez un fichier entier dans Droid Cafe, laissez cet en-tête en haut du fichier. Dans Dialog For Alert et Picker For Date, gardez votre propre <code>package</code> sur la première ligne. Le <code>DatePickerFragment</code> de Droid Cafe est en entier à l'étape 10.3.</p>
   <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
     <button type="button" role="tab" id="tab-tp6-menu" aria-selected="true" aria-controls="tp6-menu">menu_main.xml</button>
     <button type="button" role="tab" id="tab-tp6-main" aria-selected="false" aria-controls="tp6-main">MainActivity (Droid Cafe)</button>
@@ -1393,7 +1403,7 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
 }</code></pre></figure><p class="code-note">Les lignes surlignées sont celles ajoutées à l'étape 10.</p>
   </div>
   <div class="tabpanel" id="tp6-alert" role="tabpanel" aria-labelledby="tab-tp6-alert" hidden>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">DialogForAlert/app/src/main/java/com/example/dialogforalert/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.dialogforalert;
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DialogForAlert/app/src/main/java/sn/uasz/massaly/dialogforalert/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> sn.uasz.massaly.dialogforalert;
 
 <span class="t-kw">import</span> android.content.<span class="t-ty">DialogInterface</span>;
 <span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
@@ -1421,9 +1431,6 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
         });
     }
 
-<span class="hl">    <span class="t-com">/**</span></span>
-<span class="hl"><span class="t-com">     * Gestionnaire de clic du bouton Alert : construit puis affiche la boîte de dialogue.</span></span>
-<span class="hl"><span class="t-com">     */</span></span>
 <span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> onClickShowAlert(<span class="t-ty">View</span> view) {</span>
 <span class="hl">        <span class="t-com">// Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity</span></span>
 <span class="hl">        <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span> myAlertBuilder = <span class="t-kw">new</span> <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>);</span>
@@ -1453,7 +1460,7 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
 }</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
   </div>
   <div class="tabpanel" id="tp6-frag" role="tabpanel" aria-labelledby="tab-tp6-frag" hidden>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate/app/src/main/java/com/example/pickerfordate/DatePickerFragment.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.pickerfordate;
+  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate/app/src/main/java/sn/uasz/massaly/pickerfordate/DatePickerFragment.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> sn.uasz.massaly.pickerfordate;
 
 <span class="t-kw">import</span> android.app.<span class="t-ty">DatePickerDialog</span>;
 <span class="t-kw">import</span> android.app.<span class="t-ty">Dialog</span>;
@@ -1494,18 +1501,18 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
 }</code></pre></figure>
   </div>
   <div class="tabpanel" id="tp6-picker" role="tabpanel" aria-labelledby="tab-tp6-picker" hidden>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate/app/src/main/java/com/example/pickerfordate/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.pickerfordate;
+  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate/app/src/main/java/sn/uasz/massaly/pickerfordate/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> sn.uasz.massaly.pickerfordate;
 
 <span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
 <span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
 <span class="t-kw">import</span> android.widget.<span class="t-ty">Toast</span>;
 
 <span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
-<span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;
 <span class="t-kw">import</span> androidx.core.graphics.<span class="t-ty">Insets</span>;
 <span class="t-kw">import</span> androidx.core.view.<span class="t-ty">ViewCompat</span>;
 <span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowCompat</span>;
 <span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowInsetsCompat</span>;
+<span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;
 
 <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
 
@@ -1521,18 +1528,12 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
         });
     }
 
-<span class="hl">    <span class="t-com">/**</span></span>
-<span class="hl"><span class="t-com">     * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.</span></span>
-<span class="hl"><span class="t-com">     */</span></span>
 <span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {</span>
 <span class="hl">        <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span></span>
 <span class="hl">        <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();</span>
 <span class="hl">        newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));</span>
 <span class="hl">    }</span>
 <span class="hl"></span>
-<span class="hl">    <span class="t-com">/**</span></span>
-<span class="hl"><span class="t-com">     * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.</span></span>
-<span class="hl"><span class="t-com">     */</span></span>
 <span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> processDatePickerResult(<span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {</span>
 <span class="hl">        <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span></span>
 <span class="hl">        <span class="t-ty">String</span> day_string = <span class="t-ty">Integer</span>.toString(day);</span>

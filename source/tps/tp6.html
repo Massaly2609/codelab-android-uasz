@@ -13,7 +13,7 @@
   "result_img": "images/tp6/icones-portrait.png",
   "result_alt": "Droid Cafe : le panier et l'icône d'information dans la barre d'application, au-dessus de la liste des desserts",
   "result_text": "Le panier et l'icône d'information sont toujours dans la barre d'application ; Favorites et Contact passent dans le menu de débordement. Chaque choix affiche un Toast, et le panier ouvre la commande.",
-  "result_note": "Projets : <code>DroidCafe</code> (dossier <code>android-fundamentals-master</code>), <code>Dialog For Alert</code> et <code>Picker For Date</code>",
+  "result_note": "Projets : <code>DroidCafe</code> (branche <code>droid-cafe-input</code>), <code>Dialog For Alert</code> et <code>Picker For Date</code>",
   "goals": [
     "Ajouter des éléments au menu d'options.",
     "Ajouter des icônes aux éléments du menu.",
@@ -71,24 +71,28 @@
 
 <!-- ================================================================== 2 -->
 <section class="step" data-title="Ouvrir le projet Droid Cafe" data-min="10">
-  <p>L'énoncé fait partir le TP du projet <strong>DroidCafeInput</strong>, à cloner depuis la branche <code>droid-cafe-input</code> du dépôt du cours :</p>
-  <!--SNIP lang="bash" title="Terminal (énoncé)"-->
-# Clone uniquement la branche droid-cafe-input du dépôt du cours
-git clone --branch droid-cafe-input <url-du-depot.git>
+  <p>L'énoncé fait partir le TP du projet <strong>DroidCafeInput</strong>, à cloner depuis la branche <code>droid-cafe-input</code> du dépôt du cours. Utilisez plutôt ce dépôt, remis en état pour Android Studio 2026 :</p>
+  <!--SNIP lang="bash" title="Terminal"-->
+# Clone la branche droid-cafe-input, le point de départ du TP
+git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
   <!--/SNIP-->
+  <p>Sans Git, <a href="https://github.com/Massaly2609/DroidCafe/archive/refs/heads/droid-cafe-input.zip">téléchargez le projet en ZIP</a> (124 Ko) et décompressez-le dans votre dossier de TP.</p>
   <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
-    <p class="lbl">Différence avec l'énoncé : le projet est déjà prêt</p>
-    <p>Le clonage n'ayant pas fonctionné, le dépôt du cours a été téléchargé en entier dans <code>LABS\android-fundamentals-master</code>. Son projet <code>DroidCafe</code> ne compilait pas avec Android Studio 2026 : son Gradle 8.12 ne démarre pas avec le JDK 25 fourni par Android Studio (<code>Unsupported class file major version 69</code>). Le projet a été remis en état :</p>
+    <p class="lbl">Différence avec l'énoncé : un autre dépôt</p>
+    <p>Le dépôt du cours n'a pas pu être cloné, et son projet <code>DroidCafe</code> ne compilait pas avec Android Studio 2026 : son Gradle 8.12 ne démarre pas avec le JDK 25 fourni par Android Studio (<code>Unsupported class file major version 69</code>). Ce qui change dans le projet remis en état :</p>
     <ul>
-      <li><strong>Build</strong> : la même chaîne que vos autres TP (Gradle 9.6.0, AGP 9.5.3, scripts <code>build.gradle.kts</code> et catalogue <code>libs.versions.toml</code>, compileSdk 37, minSdk 24, JDK 25 d'Android Studio).</li>
+      <li><strong>Build</strong> : la configuration d'un nouveau projet Android Studio 2026.2 (Gradle 9.6.0, AGP 9.5.3, scripts <code>build.gradle.kts</code> et catalogue <code>libs.versions.toml</code>, compileSdk 37, minSdk 24).</li>
       <li><strong>Code</strong> : l'état DroidCafeInput de la figure 2 de l'énoncé. Le bouton panier ouvre <code>OrderActivity</code> avec la commande ; l'écran de commande a son formulaire et le choix du mode de livraison ; le menu ne contient que <em>Settings</em>.</li>
       <li><strong>Ressources</strong> : l'icône <code>ic_shopping_cart</code> du bouton flottant, et le retrait des chaînes et icônes d'une ancienne solution qui auraient créé des doublons à l'étape suivante.</li>
-      <li><strong>Ménage</strong> : les 49 autres projets du téléchargement ont été supprimés. L'archive <code>android-fundamentals-master.zip</code> est conservée.</li>
     </ul>
-    <p>Ces changements forment un commit, <code>18e373f</code>, dans le dépôt Git du dossier <code>DroidCafe</code>. Il n'a pas été poussé vers GitHub : faites <code>git push</code> vous-même si vous le souhaitez.</p>
+    <p>La branche <code>droid-cafe-input</code> reste sur ce point de départ.</p>
+  </div></div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Version d'Android Studio et connexion</p>
+    <p>Un Android Studio plus ancien que 2026.2 peut refuser AGP 9.5.3 : mettez-le à jour avec <strong>Help &gt; Check for Updates</strong>. Restez connecté à Internet pendant la première synchronisation : Gradle et les bibliothèques sont téléchargés s'ils manquent sur votre PC.</p>
   </div></div>
   <ol class="steps-list">
-    <li>Dans Android Studio, choisissez <strong>File &gt; Open</strong> et sélectionnez le dossier <code>LABS\android-fundamentals-master\DroidCafe</code>.</li>
+    <li>Dans Android Studio, choisissez <strong>File &gt; Open</strong> et sélectionnez le dossier qui contient <code>settings.gradle.kts</code> : <code>DroidCafe</code> après un clonage, <code>DroidCafe-droid-cafe-input</code> après le ZIP. Windows crée parfois deux dossiers de ce nom l'un dans l'autre : ouvrez celui de l'intérieur.</li>
     <li>Si Android Studio demande s'il doit faire confiance au projet, choisissez <strong>Trust Project</strong>.</li>
     <li>Attendez la fin de la synchronisation Gradle (barre de progression en bas). Si un assistant propose une mise à niveau d'AGP, ignorez-le : le projet est déjà à jour.</li>
     <li>Exécutez l'application. Touchez le donut, puis le bouton panier.</li>

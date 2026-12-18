@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TP 6 · Menus et sélecteurs — Codelabs Android UASZ</title>
+<meta name="description" content="Vous donnez à Droid Cafe un vrai menu d&#x27;options : des éléments ordonnés, des icônes dans la barre d&#x27;application et un gestionnaire de clic qui ouvre l&#x27;écran de commande. Puis vous créez deux petites applications : l&#x27;une affiche une alerte OK / Cancel, l&#x27;autre un sélecteur de date dans un DialogFragment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2214%22%20fill%3D%22%233DDC84%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2212%22%20width%3D%2222%22%20height%3D%2240%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Cline%20x1%3D%2229%22%20y1%3D%2245%22%20x2%3D%2235%22%20y2%3D%2245%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem('codelab-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body data-page="tp" data-tp="tp6" data-href="tp6-menus-selecteurs.html" data-label="TP 6">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
+  <symbol id="i-diff" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/><path d="M18 15.5V10a4 4 0 0 0-4-4H8.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></symbol>
+  </defs>
+</svg>
+<header class="topbar gutter">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="Accueil des codelabs">
+      <span class="logo"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span>
+      <span class="brand-t">Codelabs <b>Android</b></span>
+    </a>
+    <span class="crumb"><a href="#">TP 6 · Menus et sélecteurs</a></span><div class="top-progress" aria-hidden="true"><span id="bar"></span></div><span class="top-step"><span data-progress>12 étapes</span><small data-remaining></small></span>
+    <button class="icon-btn" id="theme" type="button" aria-label="Basculer entre thème clair et sombre"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section id="intro" class="intro">
+  <div class="wrap gutter">
+    <div class="hero">
+      <div>
+        <p class="hand">TP 6 · Développement mobile Android · UASZ</p>
+        <h1>Menus, boîtes de dialogue et sélecteurs de date</h1>
+        <p class="lede">Vous donnez à Droid Cafe un vrai menu d'options : des éléments ordonnés, des icônes dans la barre d'application et un gestionnaire de clic qui ouvre l'écran de commande. Puis vous créez deux petites applications : l'une affiche une alerte OK / Cancel, l'autre un sélecteur de date dans un DialogFragment.</p>
+        <div class="pills">
+          <span class="pill yellow"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>12 étapes · environ 2 h 35</span>
+          <span class="pill">Java</span><span class="pill">Leçon 4.3</span>
+          <span class="pill">Débutant</span>
+        </div>
+        <div class="cta">
+          <a class="btn" href="#etape-1">Commencer le TP <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+          <a class="btn ghost" href="#programme">Voir les étapes</a>
+          <a class="btn ghost" id="resume" href="#etape-1" hidden><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><span>Reprendre</span></a>
+        </div>
+      </div>
+      <aside class="card result"><div><h2>Le résultat</h2><p>Le panier et l'icône d'information sont toujours dans la barre d'application ; Favorites et Contact passent dans le menu de débordement. Chaque choix affiche un Toast, et le panier ouvre la commande.</p><p class="small">Projets : <code>DroidCafe</code> (dossier <code>android-fundamentals-master</code>), <code>Dialog For Alert</code> et <code>Picker For Date</code></p></div><div class="phone"><img src="images/tp6/icones-portrait.png" alt="Droid Cafe : le panier et l&#x27;icône d&#x27;information dans la barre d&#x27;application, au-dessus de la liste des desserts" width="540" height="1200"></div></aside>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap gutter">
+      <h2 class="center">À la fin de ce TP, vous saurez…</h2>
+      <div class="goals"><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Ajouter des éléments au menu d'options.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Ajouter des icônes aux éléments du menu.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Choisir quels éléments s'affichent dans la barre d'application.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Ajouter des gestionnaires de clic aux éléments du menu.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Afficher une boîte de dialogue d'alerte.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Ajouter un sélecteur de date dans un <code>DialogFragment</code>.</span></div></div>
+    </div>
+  </div>
+  <div class="wrap gutter prog" id="programme">
+    <h2 class="sec-title">Le programme</h2>
+    <div class="mods"><a class="mod" href="#etape-1" data-n="1"><span class="num">1</span><span class="mod-t">Avant de commencer</span><span class="mod-d">5 min</span></a><a class="mod" href="#etape-2" data-n="2"><span class="num">2</span><span class="mod-t">Ouvrir le projet Droid Cafe</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-3" data-n="3"><span class="num">3</span><span class="mod-t">Examiner le code de la barre d'application</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-4" data-n="4"><span class="num">4</span><span class="mod-t">Ajouter des éléments au menu d'options</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-5" data-n="5"><span class="num">5</span><span class="mod-t">Créer les icônes du menu</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-6" data-n="6"><span class="num">6</span><span class="mod-t">Afficher les icônes dans la barre d'application</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-7" data-n="7"><span class="num">7</span><span class="mod-t">Réagir au choix d'un élément de menu</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-8" data-n="8"><span class="num">8</span><span class="mod-t">Une boîte de dialogue d'alerte</span><span class="mod-d">20 min</span></a><a class="mod" href="#etape-9" data-n="9"><span class="num">9</span><span class="mod-t">Un sélecteur de date</span><span class="mod-d">25 min</span></a><a class="mod" href="#etape-10" data-n="10"><span class="num">10</span><span class="mod-t">Travail à faire : une date de livraison</span><span class="mod-d">25 min</span></a><a class="mod" href="#etape-11" data-n="11"><span class="num">11</span><span class="mod-t">Dépannage</span><span class="mod-d">à la demande</span></a><a class="mod" href="#etape-12" data-n="12"><span class="num">12</span><span class="mod-t">Résumé et quiz</span><span class="mod-d">10 min</span></a></div>
+  </div>
+  <div class="wrap gutter archi"><h2 class="sec-title">Le menu d'options et le sélecteur de date</h2><figure class="diagram"><svg viewBox="0 0 900 340" role="img" aria-label="Le menu défini dans menu_main.xml est gonflé dans la barre d&#x27;application ; un clic appelle onOptionsItemSelected(). Le bouton Date affiche un DatePickerFragment ; la date choisie revient à l&#x27;Activity par processDatePickerResult()." xmlns="http://www.w3.org/2000/svg"><text class="sv-hand sv-violet" x="22" y="24" font-size="18" text-anchor="start">1. Menu d'options (Droid Cafe)</text><rect class="fill-blue" x="22.0" y="42.0" width="226.0" height="108.0" rx="5"/><clipPath id="menus-c1"><rect x="23" y="43" width="224" height="106"/></clipPath><path class="hatch-blue" clip-path="url(#menus-c1)" d="M-92.0 152.0 L20.0 40.0 M-82.0 152.0 L30.0 40.0 M-72.0 152.0 L40.0 40.0 M-62.0 152.0 L50.0 40.0 M-52.0 152.0 L60.0 40.0 M-42.0 152.0 L70.0 40.0 M-32.0 152.0 L80.0 40.0 M-22.0 152.0 L90.0 40.0 M-12.0 152.0 L100.0 40.0 M-2.0 152.0 L110.0 40.0 M8.0 152.0 L120.0 40.0 M18.0 152.0 L130.0 40.0 M28.0 152.0 L140.0 40.0 M38.0 152.0 L150.0 40.0 M48.0 152.0 L160.0 40.0 M58.0 152.0 L170.0 40.0 M68.0 152.0 L180.0 40.0 M78.0 152.0 L190.0 40.0 M88.0 152.0 L200.0 40.0 M98.0 152.0 L210.0 40.0 M108.0 152.0 L220.0 40.0 M118.0 152.0 L230.0 40.0 M128.0 152.0 L240.0 40.0 M138.0 152.0 L250.0 40.0 M148.0 152.0 L260.0 40.0 M158.0 152.0 L270.0 40.0 M168.0 152.0 L280.0 40.0 M178.0 152.0 L290.0 40.0 M188.0 152.0 L300.0 40.0 M198.0 152.0 L310.0 40.0 M208.0 152.0 L320.0 40.0 M218.0 152.0 L330.0 40.0 M228.0 152.0 L340.0 40.0 M238.0 152.0 L350.0 40.0 M248.0 152.0 L360.0 40.0" stroke-width="1.1" fill="none"/><path class="rk" d="M19.5 39.1 Q135.1 38.5 250.4 38.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M18.9 40.0 Q132.3 38.4 248.8 39.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.8 40.8 Q249.9 97.7 249.0 151.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M250.2 39.7 Q252.0 94.5 251.2 150.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.1 151.0 Q133.1 152.2 19.5 152.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M250.4 151.7 Q133.7 150.2 20.1 150.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M20.5 151.8 Q19.8 95.3 19.5 40.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.8 152.5 Q20.1 97.7 19.3 40.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="135" y="80" font-size="25" text-anchor="middle">menu_main.xml</text><text class="sv-mono" x="135" y="108" font-size="13" text-anchor="middle">&lt;item&gt; · orderInCategory</text><text class="sv-mono" x="135" y="130" font-size="13" text-anchor="middle">app:showAsAction</text><path class="rk" d="M254.6 95.4 Q287.9 94.5 318.0 96.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M253.8 96.7 Q284.6 96.0 318.0 96.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M316.8 96.4 Q313.2 98.5 307.0 101.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M318.5 96.2 Q313.7 100.5 306.5 101.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M317.9 96.4 Q312.1 95.4 305.2 90.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M318.8 95.4 Q310.7 93.0 306.0 90.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-blue" x="286" y="82" font-size="18" text-anchor="middle">inflate()</text><rect class="fill-violet" x="326.0" y="42.0" width="266.0" height="108.0" rx="5"/><clipPath id="menus-c2"><rect x="327" y="43" width="264" height="106"/></clipPath><path class="hatch-violet" clip-path="url(#menus-c2)" d="M212.0 152.0 L324.0 40.0 M222.0 152.0 L334.0 40.0 M232.0 152.0 L344.0 40.0 M242.0 152.0 L354.0 40.0 M252.0 152.0 L364.0 40.0 M262.0 152.0 L374.0 40.0 M272.0 152.0 L384.0 40.0 M282.0 152.0 L394.0 40.0 M292.0 152.0 L404.0 40.0 M302.0 152.0 L414.0 40.0 M312.0 152.0 L424.0 40.0 M322.0 152.0 L434.0 40.0 M332.0 152.0 L444.0 40.0 M342.0 152.0 L454.0 40.0 M352.0 152.0 L464.0 40.0 M362.0 152.0 L474.0 40.0 M372.0 152.0 L484.0 40.0 M382.0 152.0 L494.0 40.0 M392.0 152.0 L504.0 40.0 M402.0 152.0 L514.0 40.0 M412.0 152.0 L524.0 40.0 M422.0 152.0 L534.0 40.0 M432.0 152.0 L544.0 40.0 M442.0 152.0 L554.0 40.0 M452.0 152.0 L564.0 40.0 M462.0 152.0 L574.0 40.0 M472.0 152.0 L584.0 40.0 M482.0 152.0 L594.0 40.0 M492.0 152.0 L604.0 40.0 M502.0 152.0 L614.0 40.0 M512.0 152.0 L624.0 40.0 M522.0 152.0 L634.0 40.0 M532.0 152.0 L644.0 40.0 M542.0 152.0 L654.0 40.0 M552.0 152.0 L664.0 40.0 M562.0 152.0 L674.0 40.0 M572.0 152.0 L684.0 40.0 M582.0 152.0 L694.0 40.0 M592.0 152.0 L704.0 40.0" stroke-width="1.1" fill="none"/><path class="rk" d="M323.1 39.0 Q456.7 38.9 592.9 40.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M323.7 41.0 Q458.5 41.8 592.9 39.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M594.8 40.9 Q593.6 97.7 593.4 151.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M595.2 39.1 Q593.2 95.1 593.2 151.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M594.2 151.4 Q458.0 151.8 322.7 151.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M595.2 152.5 Q460.2 150.8 324.0 152.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M325.0 152.7 Q324.6 96.4 325.0 40.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M323.0 152.3 Q321.9 94.4 322.9 38.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="459" y="78" font-size="23" text-anchor="middle">Barre d'application</text><text class="sv-ui" x="459" y="106" font-size="14" text-anchor="middle">icônes : always, ifRoom</text><text class="sv-ui" x="459" y="128" font-size="14" text-anchor="middle">débordement : never</text><path class="rk" d="M597.6 94.8 Q623.0 94.6 652.0 96.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M597.0 95.6 Q623.1 97.5 652.0 96.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M652.3 95.1 Q645.5 96.8 639.7 101.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.9 97.3 Q645.1 98.0 640.2 101.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M651.6 95.4 Q644.7 94.1 641.1 89.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.1 95.1 Q646.3 93.8 640.4 89.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="625" y="82" font-size="18" text-anchor="middle">clic</text><rect class="fill-green" x="660.0" y="42.0" width="228.0" height="108.0" rx="5"/><clipPath id="menus-c3"><rect x="661" y="43" width="226" height="106"/></clipPath><path class="hatch-green" clip-path="url(#menus-c3)" d="M546.0 152.0 L658.0 40.0 M556.0 152.0 L668.0 40.0 M566.0 152.0 L678.0 40.0 M576.0 152.0 L688.0 40.0 M586.0 152.0 L698.0 40.0 M596.0 152.0 L708.0 40.0 M606.0 152.0 L718.0 40.0 M616.0 152.0 L728.0 40.0 M626.0 152.0 L738.0 40.0 M636.0 152.0 L748.0 40.0 M646.0 152.0 L758.0 40.0 M656.0 152.0 L768.0 40.0 M666.0 152.0 L778.0 40.0 M676.0 152.0 L788.0 40.0 M686.0 152.0 L798.0 40.0 M696.0 152.0 L808.0 40.0 M706.0 152.0 L818.0 40.0 M716.0 152.0 L828.0 40.0 M726.0 152.0 L838.0 40.0 M736.0 152.0 L848.0 40.0 M746.0 152.0 L858.0 40.0 M756.0 152.0 L868.0 40.0 M766.0 152.0 L878.0 40.0 M776.0 152.0 L888.0 40.0 M786.0 152.0 L898.0 40.0 M796.0 152.0 L908.0 40.0 M806.0 152.0 L918.0 40.0 M816.0 152.0 L928.0 40.0 M826.0 152.0 L938.0 40.0 M836.0 152.0 L948.0 40.0 M846.0 152.0 L958.0 40.0 M856.0 152.0 L968.0 40.0 M866.0 152.0 L978.0 40.0 M876.0 152.0 L988.0 40.0 M886.0 152.0 L998.0 40.0" stroke-width="1.1" fill="none"/><path class="rk" d="M658.9 40.5 Q773.0 41.1 889.4 39.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M658.1 40.7 Q774.9 41.7 889.6 39.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M890.9 40.8 Q889.9 96.8 890.8 152.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M889.6 38.8 Q888.3 95.8 888.8 151.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M891.2 151.9 Q776.8 152.1 659.1 153.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M889.3 151.3 Q773.7 152.7 657.2 151.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M658.9 151.9 Q657.1 96.9 658.4 40.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M659.1 152.7 Q657.7 97.4 658.7 39.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="774" y="78" font-size="23" text-anchor="middle">Gestionnaire</text><text class="sv-mono" x="774" y="106" font-size="12.5" text-anchor="middle">onOptionsItemSelected()</text><text class="sv-mono" x="774" y="128" font-size="12.5" text-anchor="middle">if / else if → Toast, Intent</text><text class="sv-hand sv-orange" x="22" y="200" font-size="18" text-anchor="start">2. Sélecteur de date (Picker For Date)</text><rect class="fill-yellow" x="22.0" y="218.0" width="226.0" height="108.0" rx="5"/><clipPath id="menus-c4"><rect x="23" y="219" width="224" height="106"/></clipPath><path class="hatch-yellow" clip-path="url(#menus-c4)" d="M-92.0 328.0 L20.0 216.0 M-82.0 328.0 L30.0 216.0 M-72.0 328.0 L40.0 216.0 M-62.0 328.0 L50.0 216.0 M-52.0 328.0 L60.0 216.0 M-42.0 328.0 L70.0 216.0 M-32.0 328.0 L80.0 216.0 M-22.0 328.0 L90.0 216.0 M-12.0 328.0 L100.0 216.0 M-2.0 328.0 L110.0 216.0 M8.0 328.0 L120.0 216.0 M18.0 328.0 L130.0 216.0 M28.0 328.0 L140.0 216.0 M38.0 328.0 L150.0 216.0 M48.0 328.0 L160.0 216.0 M58.0 328.0 L170.0 216.0 M68.0 328.0 L180.0 216.0 M78.0 328.0 L190.0 216.0 M88.0 328.0 L200.0 216.0 M98.0 328.0 L210.0 216.0 M108.0 328.0 L220.0 216.0 M118.0 328.0 L230.0 216.0 M128.0 328.0 L240.0 216.0 M138.0 328.0 L250.0 216.0 M148.0 328.0 L260.0 216.0 M158.0 328.0 L270.0 216.0 M168.0 328.0 L280.0 216.0 M178.0 328.0 L290.0 216.0 M188.0 328.0 L300.0 216.0 M198.0 328.0 L310.0 216.0 M208.0 328.0 L320.0 216.0 M218.0 328.0 L330.0 216.0 M228.0 328.0 L340.0 216.0 M238.0 328.0 L350.0 216.0 M248.0 328.0 L360.0 216.0" stroke-width="1.1" fill="none"/><path class="rk" d="M19.6 216.8 Q135.0 217.9 251.2 215.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.6 215.1 Q136.3 216.2 249.0 215.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.1 216.8 Q249.6 272.8 251.2 328.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M249.0 214.7 Q250.2 273.1 251.2 328.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.8 329.0 Q134.4 327.4 20.8 327.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M249.3 328.2 Q133.0 329.5 19.4 327.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M19.6 327.9 Q19.6 274.0 20.2 217.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.0 328.1 Q19.8 270.3 20.1 214.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="135" y="256" font-size="24" text-anchor="middle">Bouton Date</text><text class="sv-mono" x="135" y="284" font-size="13" text-anchor="middle">showDatePicker()</text><text class="sv-mono" x="135" y="306" font-size="13" text-anchor="middle">FragmentManager</text><path class="rk" d="M252.7 272.8 Q284.7 271.9 318.0 272.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M254.6 272.1 Q285.3 272.1 318.0 272.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M318.1 272.7 Q310.8 274.5 305.3 277.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M318.7 272.0 Q314.1 275.0 306.5 278.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M318.3 272.0 Q312.1 269.6 306.3 266.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M317.9 273.1 Q314.0 269.4 306.8 267.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-blue" x="286" y="258" font-size="18" text-anchor="middle">show()</text><rect class="fill-orange" x="326.0" y="218.0" width="266.0" height="108.0" rx="5"/><clipPath id="menus-c5"><rect x="327" y="219" width="264" height="106"/></clipPath><path class="hatch-orange" clip-path="url(#menus-c5)" d="M212.0 328.0 L324.0 216.0 M222.0 328.0 L334.0 216.0 M232.0 328.0 L344.0 216.0 M242.0 328.0 L354.0 216.0 M252.0 328.0 L364.0 216.0 M262.0 328.0 L374.0 216.0 M272.0 328.0 L384.0 216.0 M282.0 328.0 L394.0 216.0 M292.0 328.0 L404.0 216.0 M302.0 328.0 L414.0 216.0 M312.0 328.0 L424.0 216.0 M322.0 328.0 L434.0 216.0 M332.0 328.0 L444.0 216.0 M342.0 328.0 L454.0 216.0 M352.0 328.0 L464.0 216.0 M362.0 328.0 L474.0 216.0 M372.0 328.0 L484.0 216.0 M382.0 328.0 L494.0 216.0 M392.0 328.0 L504.0 216.0 M402.0 328.0 L514.0 216.0 M412.0 328.0 L524.0 216.0 M422.0 328.0 L534.0 216.0 M432.0 328.0 L544.0 216.0 M442.0 328.0 L554.0 216.0 M452.0 328.0 L564.0 216.0 M462.0 328.0 L574.0 216.0 M472.0 328.0 L584.0 216.0 M482.0 328.0 L594.0 216.0 M492.0 328.0 L604.0 216.0 M502.0 328.0 L614.0 216.0 M512.0 328.0 L624.0 216.0 M522.0 328.0 L634.0 216.0 M532.0 328.0 L644.0 216.0 M542.0 328.0 L654.0 216.0 M552.0 328.0 L664.0 216.0 M562.0 328.0 L674.0 216.0 M572.0 328.0 L684.0 216.0 M582.0 328.0 L694.0 216.0 M592.0 328.0 L704.0 216.0" stroke-width="1.1" fill="none"/><path class="rk" d="M324.2 217.2 Q458.2 215.9 594.9 215.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M322.9 215.3 Q458.9 217.3 592.9 216.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M593.1 216.6 Q595.1 273.5 594.4 327.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M593.3 217.2 Q595.3 273.8 593.7 328.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M593.1 327.8 Q457.5 327.0 324.0 327.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M594.6 326.8 Q457.6 326.7 324.1 327.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M324.3 328.0 Q324.6 274.3 322.9 217.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M323.0 327.4 Q322.1 270.7 322.8 216.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="459" y="256" font-size="22" text-anchor="middle">DatePickerFragment</text><text class="sv-mono" x="459" y="284" font-size="13" text-anchor="middle">extends DialogFragment</text><text class="sv-mono" x="459" y="306" font-size="11.5" text-anchor="middle">onCreateDialog() → DatePickerDialog</text><path class="rk" d="M597.8 273.1 Q626.3 271.0 652.0 272.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M597.1 273.1 Q625.3 272.8 652.0 272.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M650.9 270.8 Q644.3 275.7 640.8 277.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.3 272.8 Q644.2 277.0 639.2 278.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M651.9 271.6 Q645.3 268.2 640.4 267.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.1 271.3 Q644.1 267.3 639.3 265.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="625" y="258" font-size="18" text-anchor="middle">OK</text><rect class="fill-green" x="660.0" y="218.0" width="228.0" height="108.0" rx="5"/><clipPath id="menus-c6"><rect x="661" y="219" width="226" height="106"/></clipPath><path class="hatch-green" clip-path="url(#menus-c6)" d="M546.0 328.0 L658.0 216.0 M556.0 328.0 L668.0 216.0 M566.0 328.0 L678.0 216.0 M576.0 328.0 L688.0 216.0 M586.0 328.0 L698.0 216.0 M596.0 328.0 L708.0 216.0 M606.0 328.0 L718.0 216.0 M616.0 328.0 L728.0 216.0 M626.0 328.0 L738.0 216.0 M636.0 328.0 L748.0 216.0 M646.0 328.0 L758.0 216.0 M656.0 328.0 L768.0 216.0 M666.0 328.0 L778.0 216.0 M676.0 328.0 L788.0 216.0 M686.0 328.0 L798.0 216.0 M696.0 328.0 L808.0 216.0 M706.0 328.0 L818.0 216.0 M716.0 328.0 L828.0 216.0 M726.0 328.0 L838.0 216.0 M736.0 328.0 L848.0 216.0 M746.0 328.0 L858.0 216.0 M756.0 328.0 L868.0 216.0 M766.0 328.0 L878.0 216.0 M776.0 328.0 L888.0 216.0 M786.0 328.0 L898.0 216.0 M796.0 328.0 L908.0 216.0 M806.0 328.0 L918.0 216.0 M816.0 328.0 L928.0 216.0 M826.0 328.0 L938.0 216.0 M836.0 328.0 L948.0 216.0 M846.0 328.0 L958.0 216.0 M856.0 328.0 L968.0 216.0 M866.0 328.0 L978.0 216.0 M876.0 328.0 L988.0 216.0 M886.0 328.0 L998.0 216.0" stroke-width="1.1" fill="none"/><path class="rk" d="M657.5 215.5 Q774.1 214.3 890.7 215.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M657.6 214.7 Q774.3 214.9 889.4 214.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M889.2 215.9 Q891.3 271.2 891.1 327.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M890.0 216.9 Q890.5 274.2 889.7 328.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M889.6 328.9 Q773.7 328.1 658.5 328.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M888.8 327.0 Q772.0 326.6 656.9 328.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M656.9 328.9 Q657.2 271.7 659.0 216.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M657.5 327.9 Q656.4 273.5 657.1 215.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="774" y="256" font-size="23" text-anchor="middle">onDateSet()</text><text class="sv-mono" x="774" y="284" font-size="12" text-anchor="middle">processDatePickerResult()</text><text class="sv-ui" x="774" y="306" font-size="13" text-anchor="middle">Toast « Date: 12/15/2026 »</text></svg></figure></div>
+</section>
+<div id="course" class="course gutter" hidden>
+  <div>
+    <button class="steps-toggle" id="stepsToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+      <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span data-progress></span><span class="st-title" id="stTitle"></span>
+    </button>
+    <nav class="sidebar" id="sidebar" aria-label="Étapes du TP 6"><a class="side-item" href="#etape-1" data-n="1"><span class="num">1</span><span>Avant de commencer</span></a><a class="side-item" href="#etape-2" data-n="2"><span class="num">2</span><span>Ouvrir le projet Droid Cafe</span></a><a class="side-item" href="#etape-3" data-n="3"><span class="num">3</span><span>Examiner le code de la barre d'application</span></a><a class="side-item" href="#etape-4" data-n="4"><span class="num">4</span><span>Ajouter des éléments au menu d'options</span></a><a class="side-item" href="#etape-5" data-n="5"><span class="num">5</span><span>Créer les icônes du menu</span></a><a class="side-item" href="#etape-6" data-n="6"><span class="num">6</span><span>Afficher les icônes dans la barre d'application</span></a><a class="side-item" href="#etape-7" data-n="7"><span class="num">7</span><span>Réagir au choix d'un élément de menu</span></a><a class="side-item" href="#etape-8" data-n="8"><span class="num">8</span><span>Une boîte de dialogue d'alerte</span></a><a class="side-item" href="#etape-9" data-n="9"><span class="num">9</span><span>Un sélecteur de date</span></a><a class="side-item" href="#etape-10" data-n="10"><span class="num">10</span><span>Travail à faire : une date de livraison</span></a><a class="side-item" href="#etape-11" data-n="11"><span class="num">11</span><span>Dépannage</span></a><a class="side-item" href="#etape-12" data-n="12"><span class="num">12</span><span>Résumé et quiz</span></a><div class="side-foot"><a href="tp5-cycle-de-vie.html">← TP 5</a> · <a href="index.html#parcours">Tous les TP</a> · <a href="tp7-recyclerview.html">TP 7 →</a><br><a href="#" data-print><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg> Imprimer tout le TP</a></div></nav>
+  </div>
+  <div class="content">
+<!-- ================================================================== 1 -->
+<section class="step" data-step="1" data-title="Avant de commencer" data-min="5" hidden>
+  <p class="eyebrow">Étape 1 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 min</span></p>
+  <h2>Avant de commencer</h2>
+  <p>La <strong>barre d'application</strong> (<em>app bar</em>), aussi appelée barre d'action (<em>action bar</em>), est l'espace réservé en haut de chaque écran d'Activity. Le modèle <strong>Basic Views Activity</strong> d'Android Studio l'inclut d'office. Son <strong>menu d'options</strong> propose en général des options de navigation, vers une autre Activity par exemple, et des choix qui concernent l'application elle-même, comme les réglages ou le profil.</p>
+  <ol>
+    <li><strong>Barre d'application</strong> : le titre de l'application, le menu d'options et le bouton de débordement.</li>
+    <li><strong>Icônes d'action</strong> : les premiers éléments du menu peuvent apparaître sous forme d'icônes dans la barre.</li>
+    <li><strong>Bouton de débordement</strong> : les trois points verticaux ouvrent un menu avec les autres éléments.</li>
+    <li><strong>Menu de débordement</strong> : la liste qui s'ouvre, avec les éléments qui ne sont pas en icône.</li>
+  </ol>
+  <p>Une <strong>boîte de dialogue</strong> (<em>dialog</em>) est une fenêtre qui apparaît par-dessus l'écran et interrompt l'Activity, par exemple une alerte qui oblige à choisir OK ou Cancel. Android fournit aussi des boîtes de dialogue prêtes à l'emploi, les <strong>sélecteurs</strong> (<em>pickers</em>), qui garantissent une date ou une heure valide et adaptée aux paramètres régionaux.</p>
+  <figure class="diagram"><svg viewBox="0 0 900 340" role="img" aria-label="Le menu défini dans menu_main.xml est gonflé dans la barre d&#x27;application ; un clic appelle onOptionsItemSelected(). Le bouton Date affiche un DatePickerFragment ; la date choisie revient à l&#x27;Activity par processDatePickerResult()." xmlns="http://www.w3.org/2000/svg"><text class="sv-hand sv-violet" x="22" y="24" font-size="18" text-anchor="start">1. Menu d'options (Droid Cafe)</text><rect class="fill-blue" x="22.0" y="42.0" width="226.0" height="108.0" rx="5"/><clipPath id="s-menus-c1"><rect x="23" y="43" width="224" height="106"/></clipPath><path class="hatch-blue" clip-path="url(#s-menus-c1)" d="M-92.0 152.0 L20.0 40.0 M-82.0 152.0 L30.0 40.0 M-72.0 152.0 L40.0 40.0 M-62.0 152.0 L50.0 40.0 M-52.0 152.0 L60.0 40.0 M-42.0 152.0 L70.0 40.0 M-32.0 152.0 L80.0 40.0 M-22.0 152.0 L90.0 40.0 M-12.0 152.0 L100.0 40.0 M-2.0 152.0 L110.0 40.0 M8.0 152.0 L120.0 40.0 M18.0 152.0 L130.0 40.0 M28.0 152.0 L140.0 40.0 M38.0 152.0 L150.0 40.0 M48.0 152.0 L160.0 40.0 M58.0 152.0 L170.0 40.0 M68.0 152.0 L180.0 40.0 M78.0 152.0 L190.0 40.0 M88.0 152.0 L200.0 40.0 M98.0 152.0 L210.0 40.0 M108.0 152.0 L220.0 40.0 M118.0 152.0 L230.0 40.0 M128.0 152.0 L240.0 40.0 M138.0 152.0 L250.0 40.0 M148.0 152.0 L260.0 40.0 M158.0 152.0 L270.0 40.0 M168.0 152.0 L280.0 40.0 M178.0 152.0 L290.0 40.0 M188.0 152.0 L300.0 40.0 M198.0 152.0 L310.0 40.0 M208.0 152.0 L320.0 40.0 M218.0 152.0 L330.0 40.0 M228.0 152.0 L340.0 40.0 M238.0 152.0 L350.0 40.0 M248.0 152.0 L360.0 40.0" stroke-width="1.1" fill="none"/><path class="rk" d="M19.5 39.1 Q135.1 38.5 250.4 38.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M18.9 40.0 Q132.3 38.4 248.8 39.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.8 40.8 Q249.9 97.7 249.0 151.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M250.2 39.7 Q252.0 94.5 251.2 150.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.1 151.0 Q133.1 152.2 19.5 152.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M250.4 151.7 Q133.7 150.2 20.1 150.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M20.5 151.8 Q19.8 95.3 19.5 40.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.8 152.5 Q20.1 97.7 19.3 40.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="135" y="80" font-size="25" text-anchor="middle">menu_main.xml</text><text class="sv-mono" x="135" y="108" font-size="13" text-anchor="middle">&lt;item&gt; · orderInCategory</text><text class="sv-mono" x="135" y="130" font-size="13" text-anchor="middle">app:showAsAction</text><path class="rk" d="M254.6 95.4 Q287.9 94.5 318.0 96.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M253.8 96.7 Q284.6 96.0 318.0 96.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M316.8 96.4 Q313.2 98.5 307.0 101.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M318.5 96.2 Q313.7 100.5 306.5 101.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M317.9 96.4 Q312.1 95.4 305.2 90.9" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M318.8 95.4 Q310.7 93.0 306.0 90.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-blue" x="286" y="82" font-size="18" text-anchor="middle">inflate()</text><rect class="fill-violet" x="326.0" y="42.0" width="266.0" height="108.0" rx="5"/><clipPath id="s-menus-c2"><rect x="327" y="43" width="264" height="106"/></clipPath><path class="hatch-violet" clip-path="url(#s-menus-c2)" d="M212.0 152.0 L324.0 40.0 M222.0 152.0 L334.0 40.0 M232.0 152.0 L344.0 40.0 M242.0 152.0 L354.0 40.0 M252.0 152.0 L364.0 40.0 M262.0 152.0 L374.0 40.0 M272.0 152.0 L384.0 40.0 M282.0 152.0 L394.0 40.0 M292.0 152.0 L404.0 40.0 M302.0 152.0 L414.0 40.0 M312.0 152.0 L424.0 40.0 M322.0 152.0 L434.0 40.0 M332.0 152.0 L444.0 40.0 M342.0 152.0 L454.0 40.0 M352.0 152.0 L464.0 40.0 M362.0 152.0 L474.0 40.0 M372.0 152.0 L484.0 40.0 M382.0 152.0 L494.0 40.0 M392.0 152.0 L504.0 40.0 M402.0 152.0 L514.0 40.0 M412.0 152.0 L524.0 40.0 M422.0 152.0 L534.0 40.0 M432.0 152.0 L544.0 40.0 M442.0 152.0 L554.0 40.0 M452.0 152.0 L564.0 40.0 M462.0 152.0 L574.0 40.0 M472.0 152.0 L584.0 40.0 M482.0 152.0 L594.0 40.0 M492.0 152.0 L604.0 40.0 M502.0 152.0 L614.0 40.0 M512.0 152.0 L624.0 40.0 M522.0 152.0 L634.0 40.0 M532.0 152.0 L644.0 40.0 M542.0 152.0 L654.0 40.0 M552.0 152.0 L664.0 40.0 M562.0 152.0 L674.0 40.0 M572.0 152.0 L684.0 40.0 M582.0 152.0 L694.0 40.0 M592.0 152.0 L704.0 40.0" stroke-width="1.1" fill="none"/><path class="rk" d="M323.1 39.0 Q456.7 38.9 592.9 40.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M323.7 41.0 Q458.5 41.8 592.9 39.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M594.8 40.9 Q593.6 97.7 593.4 151.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M595.2 39.1 Q593.2 95.1 593.2 151.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M594.2 151.4 Q458.0 151.8 322.7 151.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M595.2 152.5 Q460.2 150.8 324.0 152.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M325.0 152.7 Q324.6 96.4 325.0 40.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M323.0 152.3 Q321.9 94.4 322.9 38.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="459" y="78" font-size="23" text-anchor="middle">Barre d'application</text><text class="sv-ui" x="459" y="106" font-size="14" text-anchor="middle">icônes : always, ifRoom</text><text class="sv-ui" x="459" y="128" font-size="14" text-anchor="middle">débordement : never</text><path class="rk" d="M597.6 94.8 Q623.0 94.6 652.0 96.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M597.0 95.6 Q623.1 97.5 652.0 96.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M652.3 95.1 Q645.5 96.8 639.7 101.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.9 97.3 Q645.1 98.0 640.2 101.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M651.6 95.4 Q644.7 94.1 641.1 89.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.1 95.1 Q646.3 93.8 640.4 89.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="625" y="82" font-size="18" text-anchor="middle">clic</text><rect class="fill-green" x="660.0" y="42.0" width="228.0" height="108.0" rx="5"/><clipPath id="s-menus-c3"><rect x="661" y="43" width="226" height="106"/></clipPath><path class="hatch-green" clip-path="url(#s-menus-c3)" d="M546.0 152.0 L658.0 40.0 M556.0 152.0 L668.0 40.0 M566.0 152.0 L678.0 40.0 M576.0 152.0 L688.0 40.0 M586.0 152.0 L698.0 40.0 M596.0 152.0 L708.0 40.0 M606.0 152.0 L718.0 40.0 M616.0 152.0 L728.0 40.0 M626.0 152.0 L738.0 40.0 M636.0 152.0 L748.0 40.0 M646.0 152.0 L758.0 40.0 M656.0 152.0 L768.0 40.0 M666.0 152.0 L778.0 40.0 M676.0 152.0 L788.0 40.0 M686.0 152.0 L798.0 40.0 M696.0 152.0 L808.0 40.0 M706.0 152.0 L818.0 40.0 M716.0 152.0 L828.0 40.0 M726.0 152.0 L838.0 40.0 M736.0 152.0 L848.0 40.0 M746.0 152.0 L858.0 40.0 M756.0 152.0 L868.0 40.0 M766.0 152.0 L878.0 40.0 M776.0 152.0 L888.0 40.0 M786.0 152.0 L898.0 40.0 M796.0 152.0 L908.0 40.0 M806.0 152.0 L918.0 40.0 M816.0 152.0 L928.0 40.0 M826.0 152.0 L938.0 40.0 M836.0 152.0 L948.0 40.0 M846.0 152.0 L958.0 40.0 M856.0 152.0 L968.0 40.0 M866.0 152.0 L978.0 40.0 M876.0 152.0 L988.0 40.0 M886.0 152.0 L998.0 40.0" stroke-width="1.1" fill="none"/><path class="rk" d="M658.9 40.5 Q773.0 41.1 889.4 39.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M658.1 40.7 Q774.9 41.7 889.6 39.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M890.9 40.8 Q889.9 96.8 890.8 152.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M889.6 38.8 Q888.3 95.8 888.8 151.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M891.2 151.9 Q776.8 152.1 659.1 153.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M889.3 151.3 Q773.7 152.7 657.2 151.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M658.9 151.9 Q657.1 96.9 658.4 40.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M659.1 152.7 Q657.7 97.4 658.7 39.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="774" y="78" font-size="23" text-anchor="middle">Gestionnaire</text><text class="sv-mono" x="774" y="106" font-size="12.5" text-anchor="middle">onOptionsItemSelected()</text><text class="sv-mono" x="774" y="128" font-size="12.5" text-anchor="middle">if / else if → Toast, Intent</text><text class="sv-hand sv-orange" x="22" y="200" font-size="18" text-anchor="start">2. Sélecteur de date (Picker For Date)</text><rect class="fill-yellow" x="22.0" y="218.0" width="226.0" height="108.0" rx="5"/><clipPath id="s-menus-c4"><rect x="23" y="219" width="224" height="106"/></clipPath><path class="hatch-yellow" clip-path="url(#s-menus-c4)" d="M-92.0 328.0 L20.0 216.0 M-82.0 328.0 L30.0 216.0 M-72.0 328.0 L40.0 216.0 M-62.0 328.0 L50.0 216.0 M-52.0 328.0 L60.0 216.0 M-42.0 328.0 L70.0 216.0 M-32.0 328.0 L80.0 216.0 M-22.0 328.0 L90.0 216.0 M-12.0 328.0 L100.0 216.0 M-2.0 328.0 L110.0 216.0 M8.0 328.0 L120.0 216.0 M18.0 328.0 L130.0 216.0 M28.0 328.0 L140.0 216.0 M38.0 328.0 L150.0 216.0 M48.0 328.0 L160.0 216.0 M58.0 328.0 L170.0 216.0 M68.0 328.0 L180.0 216.0 M78.0 328.0 L190.0 216.0 M88.0 328.0 L200.0 216.0 M98.0 328.0 L210.0 216.0 M108.0 328.0 L220.0 216.0 M118.0 328.0 L230.0 216.0 M128.0 328.0 L240.0 216.0 M138.0 328.0 L250.0 216.0 M148.0 328.0 L260.0 216.0 M158.0 328.0 L270.0 216.0 M168.0 328.0 L280.0 216.0 M178.0 328.0 L290.0 216.0 M188.0 328.0 L300.0 216.0 M198.0 328.0 L310.0 216.0 M208.0 328.0 L320.0 216.0 M218.0 328.0 L330.0 216.0 M228.0 328.0 L340.0 216.0 M238.0 328.0 L350.0 216.0 M248.0 328.0 L360.0 216.0" stroke-width="1.1" fill="none"/><path class="rk" d="M19.6 216.8 Q135.0 217.9 251.2 215.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.6 215.1 Q136.3 216.2 249.0 215.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.1 216.8 Q249.6 272.8 251.2 328.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M249.0 214.7 Q250.2 273.1 251.2 328.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M249.8 329.0 Q134.4 327.4 20.8 327.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M249.3 328.2 Q133.0 329.5 19.4 327.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M19.6 327.9 Q19.6 274.0 20.2 217.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.0 328.1 Q19.8 270.3 20.1 214.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="135" y="256" font-size="24" text-anchor="middle">Bouton Date</text><text class="sv-mono" x="135" y="284" font-size="13" text-anchor="middle">showDatePicker()</text><text class="sv-mono" x="135" y="306" font-size="13" text-anchor="middle">FragmentManager</text><path class="rk" d="M252.7 272.8 Q284.7 271.9 318.0 272.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M254.6 272.1 Q285.3 272.1 318.0 272.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M318.1 272.7 Q310.8 274.5 305.3 277.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M318.7 272.0 Q314.1 275.0 306.5 278.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M318.3 272.0 Q312.1 269.6 306.3 266.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M317.9 273.1 Q314.0 269.4 306.8 267.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-blue" x="286" y="258" font-size="18" text-anchor="middle">show()</text><rect class="fill-orange" x="326.0" y="218.0" width="266.0" height="108.0" rx="5"/><clipPath id="s-menus-c5"><rect x="327" y="219" width="264" height="106"/></clipPath><path class="hatch-orange" clip-path="url(#s-menus-c5)" d="M212.0 328.0 L324.0 216.0 M222.0 328.0 L334.0 216.0 M232.0 328.0 L344.0 216.0 M242.0 328.0 L354.0 216.0 M252.0 328.0 L364.0 216.0 M262.0 328.0 L374.0 216.0 M272.0 328.0 L384.0 216.0 M282.0 328.0 L394.0 216.0 M292.0 328.0 L404.0 216.0 M302.0 328.0 L414.0 216.0 M312.0 328.0 L424.0 216.0 M322.0 328.0 L434.0 216.0 M332.0 328.0 L444.0 216.0 M342.0 328.0 L454.0 216.0 M352.0 328.0 L464.0 216.0 M362.0 328.0 L474.0 216.0 M372.0 328.0 L484.0 216.0 M382.0 328.0 L494.0 216.0 M392.0 328.0 L504.0 216.0 M402.0 328.0 L514.0 216.0 M412.0 328.0 L524.0 216.0 M422.0 328.0 L534.0 216.0 M432.0 328.0 L544.0 216.0 M442.0 328.0 L554.0 216.0 M452.0 328.0 L564.0 216.0 M462.0 328.0 L574.0 216.0 M472.0 328.0 L584.0 216.0 M482.0 328.0 L594.0 216.0 M492.0 328.0 L604.0 216.0 M502.0 328.0 L614.0 216.0 M512.0 328.0 L624.0 216.0 M522.0 328.0 L634.0 216.0 M532.0 328.0 L644.0 216.0 M542.0 328.0 L654.0 216.0 M552.0 328.0 L664.0 216.0 M562.0 328.0 L674.0 216.0 M572.0 328.0 L684.0 216.0 M582.0 328.0 L694.0 216.0 M592.0 328.0 L704.0 216.0" stroke-width="1.1" fill="none"/><path class="rk" d="M324.2 217.2 Q458.2 215.9 594.9 215.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M322.9 215.3 Q458.9 217.3 592.9 216.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M593.1 216.6 Q595.1 273.5 594.4 327.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M593.3 217.2 Q595.3 273.8 593.7 328.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M593.1 327.8 Q457.5 327.0 324.0 327.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M594.6 326.8 Q457.6 326.7 324.1 327.8" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M324.3 328.0 Q324.6 274.3 322.9 217.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M323.0 327.4 Q322.1 270.7 322.8 216.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="459" y="256" font-size="22" text-anchor="middle">DatePickerFragment</text><text class="sv-mono" x="459" y="284" font-size="13" text-anchor="middle">extends DialogFragment</text><text class="sv-mono" x="459" y="306" font-size="11.5" text-anchor="middle">onCreateDialog() → DatePickerDialog</text><path class="rk" d="M597.8 273.1 Q626.3 271.0 652.0 272.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M597.1 273.1 Q625.3 272.8 652.0 272.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M650.9 270.8 Q644.3 275.7 640.8 277.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.3 272.8 Q644.2 277.0 639.2 278.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M651.9 271.6 Q645.3 268.2 640.4 267.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M652.1 271.3 Q644.1 267.3 639.3 265.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="625" y="258" font-size="18" text-anchor="middle">OK</text><rect class="fill-green" x="660.0" y="218.0" width="228.0" height="108.0" rx="5"/><clipPath id="s-menus-c6"><rect x="661" y="219" width="226" height="106"/></clipPath><path class="hatch-green" clip-path="url(#s-menus-c6)" d="M546.0 328.0 L658.0 216.0 M556.0 328.0 L668.0 216.0 M566.0 328.0 L678.0 216.0 M576.0 328.0 L688.0 216.0 M586.0 328.0 L698.0 216.0 M596.0 328.0 L708.0 216.0 M606.0 328.0 L718.0 216.0 M616.0 328.0 L728.0 216.0 M626.0 328.0 L738.0 216.0 M636.0 328.0 L748.0 216.0 M646.0 328.0 L758.0 216.0 M656.0 328.0 L768.0 216.0 M666.0 328.0 L778.0 216.0 M676.0 328.0 L788.0 216.0 M686.0 328.0 L798.0 216.0 M696.0 328.0 L808.0 216.0 M706.0 328.0 L818.0 216.0 M716.0 328.0 L828.0 216.0 M726.0 328.0 L838.0 216.0 M736.0 328.0 L848.0 216.0 M746.0 328.0 L858.0 216.0 M756.0 328.0 L868.0 216.0 M766.0 328.0 L878.0 216.0 M776.0 328.0 L888.0 216.0 M786.0 328.0 L898.0 216.0 M796.0 328.0 L908.0 216.0 M806.0 328.0 L918.0 216.0 M816.0 328.0 L928.0 216.0 M826.0 328.0 L938.0 216.0 M836.0 328.0 L948.0 216.0 M846.0 328.0 L958.0 216.0 M856.0 328.0 L968.0 216.0 M866.0 328.0 L978.0 216.0 M876.0 328.0 L988.0 216.0 M886.0 328.0 L998.0 216.0" stroke-width="1.1" fill="none"/><path class="rk" d="M657.5 215.5 Q774.1 214.3 890.7 215.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M657.6 214.7 Q774.3 214.9 889.4 214.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M889.2 215.9 Q891.3 271.2 891.1 327.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M890.0 216.9 Q890.5 274.2 889.7 328.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M889.6 328.9 Q773.7 328.1 658.5 328.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M888.8 327.0 Q772.0 326.6 656.9 328.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M656.9 328.9 Q657.2 271.7 659.0 216.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M657.5 327.9 Q656.4 273.5 657.1 215.9" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="774" y="256" font-size="23" text-anchor="middle">onDateSet()</text><text class="sv-mono" x="774" y="284" font-size="12" text-anchor="middle">processDatePickerResult()</text><text class="sv-ui" x="774" y="306" font-size="13" text-anchor="middle">Toast « Date: 12/15/2026 »</text></svg></figure>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Conseil</p>
+    <p>Pour une expérience familière, présentez les actions et les options de vos Activities avec les API de menu : les utilisateurs savent déjà s'en servir.</p>
+  </div></div>
+
+  <h3>Ce que vous allez faire</h3>
+  <ul>
+    <li>Poursuivre le développement du projet <strong>Droid Cafe</strong>.</li>
+    <li>Ajouter des éléments au menu d'options, puis des icônes pour que certains apparaissent dans la barre d'application.</li>
+    <li>Relier les clics sur les éléments du menu à des gestionnaires d'événements.</li>
+    <li>Utiliser une boîte de dialogue d'alerte pour demander un choix à l'utilisateur.</li>
+    <li>Utiliser un sélecteur de date pour la saisie d'une date.</li>
+  </ul>
+
+  <h3>Les applications</h3>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/depart-main.png" alt="Droid Cafe : Droid Desserts, trois desserts et le Toast You ordered a donut." width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Droid Cafe : la liste des desserts</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/depart-order.png" alt="Order Activity : commande, formulaire et mode de livraison" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>OrderActivity : la commande</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/alert-dialog.png" alt="Dialog For Alert : la boîte de dialogue avec Cancel et OK" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Dialog For Alert</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/date-selecteur.png" alt="Picker For Date : le calendrier du sélecteur de date" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Picker For Date</figcaption></figure>
+  </div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Créer et exécuter une application dans Android Studio (<a href="tp1-hello-world.html">TP 1</a>).</li>
+    <li>Modifier un layout dans l'éditeur ou en XML, et accéder aux vues depuis Java (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Ajouter un gestionnaire de clic à un bouton (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Démarrer une Activity avec un Intent (<a href="tp3-activities-intents.html">TP 3</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-step="2" data-title="Ouvrir le projet Droid Cafe" data-min="10" hidden>
+  <p class="eyebrow">Étape 2 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Ouvrir le projet Droid Cafe</h2>
+  <p>L'énoncé fait partir le TP du projet <strong>DroidCafeInput</strong>, à cloner depuis la branche <code>droid-cafe-input</code> du dépôt du cours :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">Terminal (énoncé)</span><span class="code-lang">bash</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-bash"># Clone uniquement la branche droid-cafe-input du dépôt du cours
+git clone --branch droid-cafe-input &lt;url-du-depot.git&gt;</code></pre></figure>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé : le projet est déjà prêt</p>
+    <p>Le clonage n'ayant pas fonctionné, le dépôt du cours a été téléchargé en entier dans <code>LABS\android-fundamentals-master</code>. Son projet <code>DroidCafe</code> ne compilait pas avec Android Studio 2026 : son Gradle 8.12 ne démarre pas avec le JDK 25 fourni par Android Studio (<code>Unsupported class file major version 69</code>). Le projet a été remis en état :</p>
+    <ul>
+      <li><strong>Build</strong> : la même chaîne que vos autres TP (Gradle 9.6.0, AGP 9.5.3, scripts <code>build.gradle.kts</code> et catalogue <code>libs.versions.toml</code>, compileSdk 37, minSdk 24, JDK 25 d'Android Studio).</li>
+      <li><strong>Code</strong> : l'état DroidCafeInput de la figure 2 de l'énoncé. Le bouton panier ouvre <code>OrderActivity</code> avec la commande ; l'écran de commande a son formulaire et le choix du mode de livraison ; le menu ne contient que <em>Settings</em>.</li>
+      <li><strong>Ressources</strong> : l'icône <code>ic_shopping_cart</code> du bouton flottant, et le retrait des chaînes et icônes d'une ancienne solution qui auraient créé des doublons à l'étape suivante.</li>
+      <li><strong>Ménage</strong> : les 49 autres projets du téléchargement ont été supprimés. L'archive <code>android-fundamentals-master.zip</code> est conservée.</li>
+    </ul>
+    <p>Ces changements forment un commit, <code>18e373f</code>, dans le dépôt Git du dossier <code>DroidCafe</code>. Il n'a pas été poussé vers GitHub : faites <code>git push</code> vous-même si vous le souhaitez.</p>
+  </div></div>
+  <ol class="steps-list">
+    <li>Dans Android Studio, choisissez <strong>File &gt; Open</strong> et sélectionnez le dossier <code>LABS\android-fundamentals-master\DroidCafe</code>.</li>
+    <li>Si Android Studio demande s'il doit faire confiance au projet, choisissez <strong>Trust Project</strong>.</li>
+    <li>Attendez la fin de la synchronisation Gradle (barre de progression en bas). Si un assistant propose une mise à niveau d'AGP, ignorez-le : le projet est déjà à jour.</li>
+    <li>Exécutez l'application. Touchez le donut, puis le bouton panier.</li>
+  </ol>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/depart-main.png" alt="Droid Cafe : Toast You ordered a donut. après un appui sur le donut" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Un dessert touché : Toast de commande</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/depart-order.png" alt="Order Activity : You ordered a donut., formulaire rempli, Same day messenger service choisi" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le panier ouvre OrderActivity</figcaption></figure>
+  </div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet se synchronise sans erreur. Le panier ouvre <em>Order Activity</em> avec le message « You ordered a donut. », et chaque bouton radio affiche le mode de livraison dans un Toast.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-step="3" data-title="Examiner le code de la barre d&#x27;application" data-min="10" hidden>
+  <p class="eyebrow">Étape 3 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Examiner le code de la barre d'application</h2>
+  <p>Ouvrez les layouts de <strong>res &gt; layout</strong> : <code>activity_main.xml</code>, le layout principal de <code>MainActivity</code> ; <code>content_main.xml</code>, le contenu de l'écran, inclus dans le premier ; <code>activity_order.xml</code>, le layout de <code>OrderActivity</code>.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>content_main.xml</code> en mode <strong>Code</strong>. L'attribut <code>app:layout_behavior</code> du <code>ConstraintLayout</code> vaut <code>@string/appbar_scrolling_view_behavior</code> : il règle le défilement du contenu par rapport à la barre d'application. Cette chaîne vient d'un fichier généré, <code>values.xml</code>, à ne pas modifier.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/content_main.xml (racine)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;androidx.constraintlayout.widget.ConstraintLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+<span class="hl">    <span class="t-key">app:layout_behavior</span>=<span class="t-str">"@string/appbar_scrolling_view_behavior"</span></span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span>
+    <span class="t-key">tools:showIn</span>=<span class="t-str">"@layout/activity_main"</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Ouvrez <code>activity_main.xml</code> en mode <strong>Code</strong>. Le layout utilise un <code>CoordinatorLayout</code> qui contient un <code>AppBarLayout</code>, tous deux écrits avec leur nom complet : <code>androidx.coordinatorlayout.widget.CoordinatorLayout</code> et <code>com.google.android.material.appbar.AppBarLayout</code> (bibliothèque Material Components). L'<code>AppBarLayout</code> se comporte comme un <code>LinearLayout</code> vertical ; il contient la <code>Toolbar</code> d'AndroidX, d'identifiant <code>toolbar</code>, qui remplace l'ActionBar native.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/activity_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="hl"><span class="t-kw">&lt;androidx.coordinatorlayout.widget.CoordinatorLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span></span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:fitsSystemWindows</span>=<span class="t-str">"true"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">"com.example.android.droidcafe.MainActivity"</span><span class="t-kw">&gt;</span>
+
+<span class="hl">    <span class="t-kw">&lt;com.google.android.material.appbar.AppBarLayout</span></span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:theme</span>=<span class="t-str">"@style/AppTheme.AppBarOverlay"</span><span class="t-kw">&gt;</span>
+
+<span class="hl">        <span class="t-kw">&lt;androidx.appcompat.widget.Toolbar</span></span>
+<span class="hl">            <span class="t-key">android:id</span>=<span class="t-str">"@+id/toolbar"</span></span>
+            <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+            <span class="t-key">android:layout_height</span>=<span class="t-str">"?attr/actionBarSize"</span>
+            <span class="t-key">android:background</span>=<span class="t-str">"?attr/colorPrimary"</span>
+            <span class="t-key">app:popupTheme</span>=<span class="t-str">"@style/AppTheme.PopupOverlay"</span> <span class="t-kw">/&gt;</span>
+
+<span class="hl">    <span class="t-kw">&lt;/com.google.android.material.appbar.AppBarLayout</span><span class="t-kw">&gt;</span></span>
+
+<span class="hl">    <span class="t-kw">&lt;include</span> <span class="t-key">layout</span>=<span class="t-str">"@layout/content_main"</span> <span class="t-kw">/&gt;</span></span>
+
+    <span class="t-kw">&lt;com.google.android.material.floatingactionbutton.FloatingActionButton</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/fab"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_gravity</span>=<span class="t-str">"bottom|end"</span>
+        <span class="t-key">android:layout_margin</span>=<span class="t-str">"@dimen/fab_margin"</span>
+        <span class="t-key">app:srcCompat</span>=<span class="t-str">"@drawable/ic_shopping_cart"</span> <span class="t-kw">/&gt;</span>
+
+<span class="t-kw">&lt;/androidx.coordinatorlayout.widget.CoordinatorLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>La <code>Toolbar</code> d'AndroidX fonctionne sur le plus grand nombre d'appareils, se personnalise au fil du développement et apporte les nouveautés de la bibliothèque à tout appareil compatible. L'ActionBar native, elle, se comporte différemment selon la version d'Android. La balise <code>&lt;include layout=…&gt;</code> insère tout <code>content_main.xml</code> : le contenu, qui sera peut-être traduit, reste séparé de la structure de la page.</p>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Exécutez l'application. La barre affiche le nom de l'application, <strong>Droid Cafe</strong>, et à droite le bouton de débordement. Touchez-le : le menu ne contient qu'une option, <strong>Settings</strong>.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp6/menu-settings.png" alt="Le menu de débordement de Droid Cafe ne propose que Settings" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 5 : le menu de débordement ne propose que « Settings »</figcaption></figure>
+  <ol class="steps-list" start="4" style="counter-reset: s 3">
+    <li>Ouvrez <code>AndroidManifest.xml</code>. <code>MainActivity</code> utilise un thème <strong>NoActionBar</strong>. Dans ce projet ancien, il est défini dans <strong>res &gt; values &gt; styles.xml</strong> (<code>themes.xml</code> dans les projets récents) : <code>windowActionBar</code> vaut <code>false</code>, pas de barre fournie par la fenêtre, et <code>windowNoTitle</code> vaut <code>true</code>, pas de titre. C'est voulu : la barre vient de l'<code>AppBarLayout</code> et de sa <code>Toolbar</code>.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">AndroidManifest.xml (extrait)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;activity</span>
+    <span class="t-key">android:name</span>=<span class="t-str">".MainActivity"</span>
+    <span class="t-key">android:exported</span>=<span class="t-str">"true"</span>
+<span class="hl">    <span class="t-key">android:theme</span>=<span class="t-str">"@style/AppTheme.NoActionBar"</span><span class="t-kw">&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/styles.xml (extrait)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"AppTheme.NoActionBar"</span><span class="t-kw">&gt;</span>
+<span class="hl">    <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"windowActionBar"</span><span class="t-kw">&gt;</span>false<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span></span>
+<span class="hl">    <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"windowNoTitle"</span><span class="t-kw">&gt;</span>true<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span></span>
+<span class="t-kw">&lt;/style</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Utiliser un thème avec ActionBar et appeler <code>setSupportActionBar(toolbar)</code>. L'application plante au démarrage avec <code>IllegalStateException: This Activity already has an action bar supplied by the window decor</code>. Avec une <code>Toolbar</code>, le thème doit être de type NoActionBar.</p>
+  </div></div>
+  <ol class="steps-list" start="5" style="counter-reset: s 4">
+    <li>Ouvrez <code>MainActivity</code>. La classe étend <code>AppCompatActivity</code>. Sa méthode <code>onCreate()</code> définit <code>activity_main.xml</code> comme contenu, récupère la <code>Toolbar</code>, puis appelle <code>setSupportActionBar()</code> : la <code>Toolbar</code> devient la barre d'application de l'Activity.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onCreate)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+    <span class="t-kw">super</span>.onCreate(savedInstanceState);
+<span class="hl">    setContentView(<span class="t-ty">R</span>.layout.activity_main);</span>
+<span class="hl">    <span class="t-ty">Toolbar</span> toolbar = findViewById(<span class="t-ty">R</span>.id.toolbar);</span>
+<span class="hl">    setSupportActionBar(toolbar);</span>
+
+    <span class="t-com">// Le bouton d'action flottant (panier) ouvre l'écran de commande</span>
+    <span class="t-ty">FloatingActionButton</span> fab = findViewById(<span class="t-ty">R</span>.id.fab);
+    fab.setOnClickListener(<span class="t-kw">new</span> <span class="t-ty">View</span>.<span class="t-ty">OnClickListener</span>() {
+        <span class="t-ann">@Override</span>
+        <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+            <span class="t-ty">Intent</span> intent = <span class="t-kw">new</span> <span class="t-ty">Intent</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>, <span class="t-ty">OrderActivity</span>.<span class="t-kw">class</span>);
+            intent.putExtra(<span class="t-num">EXTRA_MESSAGE</span>, mOrderMessage);
+            startActivity(intent);
+        }
+    });
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Vous savez où sont définis la barre d'application (<code>activity_main.xml</code>), son thème NoActionBar (<code>styles.xml</code>) et l'appel qui l'active (<code>setSupportActionBar()</code>). Le menu ne propose que <em>Settings</em>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-step="4" data-title="Ajouter des éléments au menu d&#x27;options" data-min="15" hidden>
+  <p class="eyebrow">Étape 4 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Ajouter des éléments au menu d'options</h2>
+  <p>Vous allez ajouter quatre éléments au menu d'options :</p>
+  <ul>
+    <li><strong>Order</strong> : aller à <code>OrderActivity</code> pour voir la commande ;</li>
+    <li><strong>Status</strong> : consulter le statut d'une commande ;</li>
+    <li><strong>Favorites</strong> : afficher les desserts favoris ;</li>
+    <li><strong>Contact</strong> : contacter le café. L'élément <em>Settings</em>, inutile ici, devient Contact.</li>
+  </ul>
+  <p>Android propose un format XML standard pour les menus. Au lieu de construire le menu dans le code, vous le décrivez dans une <strong>ressource de menu</strong>, que l'Activity <strong>gonfle</strong> (<em>inflate</em>), c'est-à-dire charge sous forme d'objet <code>Menu</code>.</p>
+  <ol class="steps-list">
+    <li>Dans le volet <strong>Project &gt; Android</strong>, dépliez <strong>res &gt; menu</strong> et ouvrez <code>menu_main.xml</code>. Le seul élément est <code>action_settings</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/menu/menu_main.xml (au départ)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;item</span>
+    <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_settings"</span>
+    <span class="t-key">android:orderInCategory</span>=<span class="t-str">"100"</span>
+    <span class="t-key">android:title</span>=<span class="t-str">"@string/action_settings"</span>
+    <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span></code></pre></figure>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Transformez-le en élément <code>action_contact</code>. Ne touchez pas à <code>android:orderInCategory</code> :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td><code>android:id</code></td><td><code>"@+id/action_contact"</code></td></tr>
+      <tr><td><code>android:title</code></td><td><code>"Contact"</code></td></tr>
+      <tr><td><code>app:showAsAction</code></td><td><code>"never"</code></td></tr>
+    </tbody>
+  </table></div>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Extrayez la chaîne codée en dur « Contact » vers la ressource <code>action_contact</code> : curseur sur le texte, <kbd>Alt</kbd>+<kbd>Entrée</kbd>, <strong>Extract string resource</strong>.</li>
+    <li>Ajoutez un élément <code>&lt;item&gt;</code> dans le bloc <code>&lt;menu&gt;</code> : <code>android:id="@+id/action_order"</code>, <code>android:orderInCategory="10"</code>, <code>android:title="Order"</code>, <code>app:showAsAction="never"</code>.</li>
+    <li>Extrayez « Order » vers la ressource <code>action_order</code>.</li>
+    <li>Ajoutez de la même manière <strong>Status</strong> (<code>action_status</code>, ordre <code>20</code>) et <strong>Favorites</strong> (<code>action_favorites</code>, ordre <code>30</code>), avec <code>app:showAsAction="never"</code>.</li>
+    <li>Extrayez « Status » vers <code>action_status</code> et « Favorites » vers <code>action_favorites</code>.</li>
+  </ol>
+  <p><code>android:orderInCategory</code> fixe l'ordre d'apparition : plus le nombre est petit, plus l'élément est haut. Contact vaut 100 pour rester en bas ; Order vaut 10, ce qui laisse de la place pour d'autres éléments entre les deux.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/menu/menu_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;menu</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;item</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_order"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"10"</span>
+<span class="hl">        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_order"</span></span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span>
+    <span class="t-kw">&lt;item</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_status"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"20"</span>
+<span class="hl">        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_status"</span></span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span>
+    <span class="t-kw">&lt;item</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_favorites"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"30"</span>
+<span class="hl">        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_favorites"</span></span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span>
+    <span class="t-kw">&lt;item</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_contact"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"100"</span>
+<span class="hl">        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_contact"</span></span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span>
+<span class="t-kw">&lt;/menu</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="8" style="counter-reset: s 7">
+    <li>Ouvrez <code>strings.xml</code> et ajoutez les messages qui seront affichés pour chaque élément :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/strings.xml (ajouts)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_contact"</span><span class="t-kw">&gt;</span>Contact<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_order"</span><span class="t-kw">&gt;</span>Order<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_status"</span><span class="t-kw">&gt;</span>Status<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_favorites"</span><span class="t-kw">&gt;</span>Favorites<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+
+<span class="t-com">&lt;!-- Messages affichés lors du choix d'un élément de menu --&gt;</span>
+<span class="hl"><span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_order_message"</span><span class="t-kw">&gt;</span>You selected Order.<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></span>
+<span class="hl"><span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_status_message"</span><span class="t-kw">&gt;</span>You selected Status.<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></span>
+<span class="hl"><span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_favorites_message"</span><span class="t-kw">&gt;</span>You selected Favorites.<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></span>
+<span class="hl"><span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"action_contact_message"</span><span class="t-kw">&gt;</span>You selected Contact.<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Les quatre premières lignes ont été créées par les extractions des étapes 3, 5 et 7 : vérifiez simplement qu'elles sont là.</p>
+  <ol class="steps-list" start="9" style="counter-reset: s 8">
+    <li>Dans <code>MainActivity</code>, méthode <code>onOptionsItemSelected()</code>, remplacez <code>action_settings</code> par <code>action_order</code> dans le <code>if</code>. L'identifiant <code>action_settings</code> n'existe plus : sans ce changement, la compilation échoue.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onOptionsItemSelected)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">boolean</span> onOptionsItemSelected(<span class="t-ty">MenuItem</span> item) {
+    <span class="t-kw">int</span> id = item.getItemId();
+
+<span class="hl">    <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_order) {</span>
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+    }
+    <span class="t-kw">return</span> <span class="t-kw">super</span>.onOptionsItemSelected(item);
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="10" style="counter-reset: s 9">
+    <li>Exécutez l'application et touchez le bouton de débordement.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp6/menu-texte.png" alt="Le menu de débordement affiche Order, Status, Favorites et Contact" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 6 : Order, Status, Favorites et Contact, dans l'ordre de orderInCategory</figcaption></figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément du menu</th><th><code>orderInCategory</code></th></tr></thead>
+    <tbody>
+      <tr><td>Order</td><td>10</td></tr>
+      <tr><td>Status</td><td>20</td></tr>
+      <tr><td>Favorites</td><td>30</td></tr>
+      <tr><td>Contact</td><td>100</td></tr>
+    </tbody>
+  </table></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le menu de débordement affiche les quatre éléments dans cet ordre. Les choisir ne fait encore rien : les gestionnaires arrivent à l'étape 7.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-step="5" data-title="Créer les icônes du menu" data-min="10" hidden>
+  <p class="eyebrow">Étape 5 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Créer les icônes du menu</h2>
+  <p>Les actions les plus fréquentes gagnent à être des <strong>icônes</strong> de la barre d'application : l'utilisateur les touche directement, sans ouvrir le débordement. On suppose ici qu'Order et Status sont les plus utilisés, Favorites de temps en temps et Contact rarement :</p>
+  <ul>
+    <li>Order et Status apparaissent <strong>toujours</strong> dans la barre ;</li>
+    <li>Favorites apparaît dans la barre <strong>s'il y a de la place</strong>, sinon dans le débordement ;</li>
+    <li>Contact n'apparaît <strong>jamais</strong> dans la barre.</li>
+  </ul>
+  <p>Une icône doit d'abord exister dans le dossier <code>drawable</code>. Order utilise la même icône que le bouton flottant, <code>ic_shopping_cart.png</code>, déjà présente dans le projet. Contact n'en a pas besoin. Créez les deux autres avec Image Asset Studio :</p>
+  <ol class="steps-list">
+    <li>Dans le volet <strong>Project &gt; Android</strong>, dépliez <strong>res</strong> et faites un clic droit sur le dossier <strong>drawable</strong>.</li>
+    <li>Choisissez <strong>New &gt; Image Asset</strong>. La fenêtre <strong>Configure Image Asset</strong> s'ouvre.</li>
+    <li>Dans la liste <strong>Icon Type</strong>, choisissez <strong>Action Bar and Tab Icons</strong>.</li>
+    <li>Remplacez le nom <code>ic_action_name</code> par <code>ic_status_info</code>.</li>
+    <li>Cliquez sur l'image à côté de <strong>Clip Art</strong>, cherchez « info » et choisissez l'icône d'information.</li>
+    <li>Dans la liste <strong>Theme</strong>, choisissez <strong>HOLO_DARK</strong> : l'icône devient blanche, adaptée au fond sombre de la barre. Cliquez sur <strong>Next</strong>, puis <strong>Finish</strong>.</li>
+    <li>Recommencez pour l'icône Favorites : nom <code>ic_favorite</code>, clip art « favorite » (un cœur), thème HOLO_DARK.</li>
+  </ol>
+  <p>Android Studio crée une image PNG par densité d'écran, dans les dossiers <code>drawable-mdpi</code>, <code>drawable-hdpi</code>, <code>drawable-xhdpi</code> et <code>drawable-xxhdpi</code>. Dans la vue Android du volet Project, elles apparaissent regroupées sous <code>drawable &gt; ic_status_info</code>.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Conseil</p>
+    <p>Vous pouvez aussi utiliser <strong>New &gt; Vector Asset</strong> : une icône vectorielle (un seul fichier XML) reste nette à toutes les densités. Pensez alors à la rendre blanche (<code>android:tint="#FFFFFF"</code> ou couleur <code>FFFFFF</code> dans l'assistant).</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><code>ic_status_info</code> et <code>ic_favorite</code> apparaissent sous <strong>res &gt; drawable</strong>, à côté de <code>ic_shopping_cart</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-step="6" data-title="Afficher les icônes dans la barre d&#x27;application" data-min="10" hidden>
+  <p class="eyebrow">Étape 6 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Afficher les icônes dans la barre d'application</h2>
+  <p>L'attribut <code>app:showAsAction</code> de <code>menu_main.xml</code> décide si un élément apparaît comme icône dans la barre :</p>
+  <ul>
+    <li><code>"always"</code> : toujours dans la barre ; s'il n'y a pas assez de place, des icônes peuvent se chevaucher ;</li>
+    <li><code>"ifRoom"</code> : dans la barre s'il y a de la place ;</li>
+    <li><code>"never"</code> : jamais dans la barre ; le texte de l'élément va dans le menu de débordement.</li>
+  </ul>
+  <ol class="steps-list">
+    <li>Rouvrez <code>menu_main.xml</code> et modifiez Order, Status et Favorites :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément</th><th><code>android:icon</code></th><th><code>app:showAsAction</code></th></tr></thead>
+    <tbody>
+      <tr><td>Order</td><td><code>"@drawable/ic_shopping_cart"</code></td><td><code>"never"</code> → <code>"always"</code></td></tr>
+      <tr><td>Status</td><td><code>"@drawable/ic_status_info"</code></td><td><code>"never"</code> → <code>"always"</code></td></tr>
+      <tr><td>Favorites</td><td><code>"@drawable/ic_favorite"</code></td><td><code>"never"</code> → <code>"ifRoom"</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Le fichier complet :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/menu/menu_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;menu</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Toujours visible dans la barre d'application --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_order"</span>
+<span class="hl">        <span class="t-key">android:icon</span>=<span class="t-str">"@drawable/ic_shopping_cart"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"10"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_order"</span>
+<span class="hl">        <span class="t-key">app:showAsAction</span>=<span class="t-str">"always"</span> <span class="t-kw">/&gt;</span></span>
+
+    <span class="t-com">&lt;!-- Toujours visible dans la barre d'application --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_status"</span>
+<span class="hl">        <span class="t-key">android:icon</span>=<span class="t-str">"@drawable/ic_status_info"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"20"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_status"</span>
+<span class="hl">        <span class="t-key">app:showAsAction</span>=<span class="t-str">"always"</span> <span class="t-kw">/&gt;</span></span>
+
+    <span class="t-com">&lt;!-- Visible dans la barre seulement s'il reste de la place --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_favorites"</span>
+<span class="hl">        <span class="t-key">android:icon</span>=<span class="t-str">"@drawable/ic_favorite"</span></span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"30"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_favorites"</span>
+<span class="hl">        <span class="t-key">app:showAsAction</span>=<span class="t-str">"ifRoom"</span> <span class="t-kw">/&gt;</span></span>
+
+    <span class="t-com">&lt;!-- Toujours dans le menu de débordement --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_contact"</span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"100"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_contact"</span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span>
+<span class="t-kw">&lt;/menu</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Écrire <code>android:showAsAction</code> au lieu de <code>app:showAsAction</code>. Avec une <code>Toolbar</code> AppCompat, seul l'espace de noms <code>app:</code> compte : avec <code>android:</code>, les icônes n'apparaissent jamais dans la barre, sans aucun message d'erreur.</p>
+  </div></div>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Exécutez l'application. Le panier (Order) et l'icône d'information (Status) apparaissent dans la barre ; Favorites et Contact restent dans le débordement.</li>
+    <li>Faites pivoter l'émulateur en paysage (boutons <strong>Rotate Left</strong> / <strong>Rotate Right</strong>, ou <kbd>Ctrl</kbd>+<kbd>←</kbd>). Le cœur de Favorites apparaît à son tour dans la barre.</li>
+  </ol>
+  <div class="phones land">
+    <figure class="phone-fig"><div class="phone" style="width:190px"><img src="images/tp6/icones-portrait.png" alt="Portrait : le panier et l&#x27;icône info dans la barre de Droid Cafe" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Portrait : panier et info</figcaption></figure>
+    <figure class="phone-fig"><div class="phone paysage" style="width:430px"><img src="images/tp6/icones-paysage.png" alt="Paysage : le panier, l&#x27;icône info et le cœur dans la barre de Droid Cafe" width="960" height="432" loading="lazy" decoding="async"></div><figcaption>Paysage : panier, info et cœur</figcaption></figure>
+  </div>
+  <p>Combien d'icônes tiennent dans la barre ? Cela dépend de l'orientation et de la largeur de l'écran : moins en portrait qu'en paysage. Les boutons d'action ne peuvent pas occuper plus de la moitié de la largeur de la barre.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Deux icônes en portrait, trois en paysage. Le débordement contient Favorites et Contact en portrait, Contact seul en paysage.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-step="7" data-title="Réagir au choix d&#x27;un élément de menu" data-min="15" hidden>
+  <p class="eyebrow">Étape 7 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Réagir au choix d'un élément de menu</h2>
+  <h3>3.1 Une méthode qui affiche le choix</h3>
+  <p>Chaque élément de menu affichera un Toast. Dans une vraie application, chacun déclencherait sa propre action, comme le démarrage d'une Activity en 3.3. <code>MainActivity</code> contient déjà <code>displayToast()</code> ; ajoutez-la si elle manque :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">// Affiche un message court à l'écran</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> displayToast(<span class="t-ty">String</span> message) {
+    <span class="t-ty">Toast</span>.makeText(getApplicationContext(), message,
+            <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();
+}</code></pre></figure>
+
+  <h3>3.2 Le gestionnaire onOptionsItemSelected()</h3>
+  <p><code>onOptionsItemSelected()</code> reçoit l'élément choisi. Remplacez son <code>if</code> par un aiguillage sur l'identifiant de l'élément :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onOptionsItemSelected)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">boolean</span> onOptionsItemSelected(<span class="t-ty">MenuItem</span> item) {
+    <span class="t-kw">int</span> id = item.getItemId();       <span class="t-com">// Identifiant de l'élément cliqué</span>
+
+    <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_order) {
+<span class="hl">        displayToast(getString(<span class="t-ty">R</span>.string.action_order_message));</span>
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;                 <span class="t-com">// true = événement traité</span>
+<span class="hl">    } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_status) {</span>
+<span class="hl">        displayToast(getString(<span class="t-ty">R</span>.string.action_status_message));</span>
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+<span class="hl">    } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_favorites) {</span>
+<span class="hl">        displayToast(getString(<span class="t-ty">R</span>.string.action_favorites_message));</span>
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+<span class="hl">    } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_contact) {</span>
+<span class="hl">        displayToast(getString(<span class="t-ty">R</span>.string.action_contact_message));</span>
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+    }
+    <span class="t-com">// Élément non géré ici : on laisse la classe mère le traiter</span>
+    <span class="t-kw">return</span> <span class="t-kw">super</span>.onOptionsItemSelected(item);
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>La méthode renvoie <code>true</code> quand l'élément est traité, ce qui arrête la propagation de l'événement. Sinon, elle délègue à <code>super.onOptionsItemSelected(item)</code>, qui gère par exemple le bouton Up.</p>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Pourquoi pas un switch ?</p>
+    <p>Depuis AGP 8, les identifiants <code>R.id.…</code> ne sont plus des constantes : un <code>switch (id)</code> avec <code>case R.id.action_order:</code> ne compile plus (<em>constant expression required</em>). On écrit donc des <code>if / else if</code>.</p>
+  </div></div>
+  <ol class="steps-list">
+    <li>Exécutez l'application. Choisissez chaque élément et vérifiez que chacun affiche son propre Toast.</li>
+  </ol>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/debordement-contact.png" alt="Le menu de débordement ouvert, avec Favorites et Contact" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>(1) Contact dans le débordement</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/toast-contact.png" alt="Le Toast You selected Contact. en bas de l&#x27;écran" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>(2) Le Toast « You selected Contact. »</figcaption></figure>
+  </div>
+
+  <h3>3.3 Démarrer une Activity depuis un élément de menu</h3>
+  <p>Dans une vraie application, Order ouvrirait la commande. Remplacez le traitement de <code>action_order</code> par le même code que le bouton flottant :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onOptionsItemSelected)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_order) {
+    <span class="t-com">// Ouvre l'écran de commande en lui transmettant le message de commande</span>
+<span class="hl">    <span class="t-ty">Intent</span> intent = <span class="t-kw">new</span> <span class="t-ty">Intent</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>, <span class="t-ty">OrderActivity</span>.<span class="t-kw">class</span>);</span>
+<span class="hl">    intent.putExtra(<span class="t-num">EXTRA_MESSAGE</span>, mOrderMessage);</span>
+<span class="hl">    startActivity(intent);</span>
+    <span class="t-kw">return</span> <span class="t-kw">true</span>;
+} <span class="t-com">// ... code des autres cas (else if) inchangé</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>On retrouve l'Intent explicite et ses extras du <a href="tp3-activities-intents.html">TP 3</a>. <code>MainActivity.this</code> désigne l'Activity : <code>this</code> seul marcherait ici, mais <code>MainActivity.this</code> reste correct même dans une classe anonyme.</p>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Exécutez l'application. Touchez un dessert, puis le panier <strong>de la barre d'application</strong> : <code>OrderActivity</code> s'ouvre directement avec la commande.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp6/order-depuis-menu.png" alt="Order Activity ouverte depuis le menu : You ordered a FroYo." width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le panier de la barre ouvre la commande (ici après un appui sur le FroYo)</figcaption></figure>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Status, Favorites et Contact affichent « You selected … » ; le panier de la barre ouvre <em>Order Activity</em>. Faites un commit Git maintenant : c'est l'état « DroidCafeOptions » du compte rendu (étape 10).</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-step="8" data-title="Une boîte de dialogue d&#x27;alerte" data-min="20" hidden>
+  <p class="eyebrow">Étape 8 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>20 min</span></p>
+  <h2>Une boîte de dialogue d'alerte</h2>
+  <p>Une alerte peut obliger l'utilisateur à lire un message et à cliquer sur Continue, ou lui faire accepter une action avec un bouton positif (OK) ou la refuser avec un bouton négatif (Cancel). On l'affiche avec <code>AlertDialog</code>, une sous-classe de <code>Dialog</code>. Ici, un bouton la déclenche ; dans une vraie application, ce serait plutôt une condition ou une action de l'utilisateur.</p>
+
+  <h3>Préparation</h3>
+  <p>Comme aux TP précédents, vérifiez que la nouvelle interface est activée : <strong>Customize &gt; All settings…</strong> depuis la fenêtre d'accueil, ou <strong>File &gt; Settings</strong> depuis un projet, puis <strong>Appearance &amp; Behavior &gt; New UI</strong> : cochez <strong>Enable new UI</strong> et <strong>Show main menu in a separate toolbar</strong>.</p>
+
+  <h3>4.1 Créer l'application</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Dialog For Alert</code>, modèle <strong>Empty Views Activity</strong>, langage <strong>Java</strong>, <strong>Minimum SDK</strong> API 24. Enregistrez-le dans <code>LABS</code> avec vos autres TP.</li>
+    <li>Ouvrez <strong>res &gt; values &gt; themes &gt; themes.xml</strong>, remplacez le parent du thème par <code>Theme.Material3.Light</code>, puis supprimez <code>themes.xml (night)</code>. L'application aura le même aspect pour tous, même si le mode sombre est activé.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/themes.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="hl"><span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"Base.Theme.DialogForAlert"</span> <span class="t-key">parent</span>=<span class="t-str">"Theme.Material3.Light"</span><span class="t-kw">&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Ouvrez <code>activity_main.xml</code> dans l'éditeur de layout.</li>
+    <li>Changez le texte du <code>TextView</code> en <code>Hello World! Tap to test the alert:</code>.</li>
+    <li>Ajoutez un <code>Button</code> sous le <code>TextView</code>. (Facultatif : contraignez-le au bas du <code>TextView</code> et aux côtés du layout, avec des marges de 8dp.)</li>
+    <li>Réglez le texte du bouton sur <code>Alert</code>.</li>
+    <li>En mode <strong>Code</strong>, extrayez les deux chaînes vers <code>strings.xml</code>.</li>
+    <li>Ajoutez au bouton <code>android:onClick="onClickShowAlert"</code>. Le nom reste souligné en rouge tant que la méthode n'existe pas.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/activity_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;androidx.constraintlayout.widget.ConstraintLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">android:id</span>=<span class="t-str">"@+id/main"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-kw">&lt;TextView</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/textView"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+<span class="hl">        <span class="t-key">android:text</span>=<span class="t-str">"@string/hello_alert"</span></span>
+        <span class="t-key">app:layout_constraintBottom_toBottomOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintTop_toTopOf</span>=<span class="t-str">"parent"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-com">&lt;!-- Bouton qui déclenche la boîte de dialogue d'alerte --&gt;</span>
+    <span class="t-kw">&lt;Button</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/button"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"8dp"</span>
+        <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"8dp"</span>
+<span class="hl">        <span class="t-key">android:onClick</span>=<span class="t-str">"onClickShowAlert"</span></span>
+<span class="hl">        <span class="t-key">android:text</span>=<span class="t-str">"@string/alert_button"</span></span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintTop_toBottomOf</span>=<span class="t-str">"@+id/textView"</span> <span class="t-kw">/&gt;</span>
+
+<span class="t-kw">&lt;/androidx.constraintlayout.widget.ConstraintLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différences avec l'énoncé</p>
+    <ul>
+      <li><strong>Noms des chaînes</strong> : l'énoncé ne les impose pas. Le guide utilise <code>hello_alert</code> et <code>alert_button</code> ; gardez ceux que propose Android Studio si vous préférez.</li>
+      <li><strong>« Alert » et non « ALERT »</strong> : les figures de l'énoncé viennent d'un ancien thème qui écrivait les boutons en majuscules. Avec Material 3, le texte s'affiche tel qu'il est écrit.</li>
+      <li><strong>Gardez <code>android:id="@+id/main"</code></strong> sur la racine : le code généré dans <code>onCreate()</code> l'utilise (<code>findViewById(R.id.main)</code>).</li>
+    </ul>
+  </div></div>
+
+  <h3>4.2 Ajouter la boîte de dialogue</h3>
+  <p>Le patron <strong>Builder</strong> (monteur) simplifie la création d'un objet qui a beaucoup d'attributs, obligatoires ou facultatifs : sans lui, il faudrait un constructeur par combinaison d'attributs. <code>AlertDialog.Builder</code>, une classe membre statique d'<code>AlertDialog</code>, fournit <code>setTitle()</code>, <code>setMessage()</code>, <code>setPositiveButton()</code> et <code>setNegativeButton()</code>. La boîte de dialogue est créée dans le gestionnaire du bouton, donc seulement au clic : cela suffit pour un test. On pourrait aussi la créer dans <code>onCreate()</code> pour qu'elle soit toujours prête.</p>
+  <ol class="steps-list">
+    <li>Dans <code>MainActivity</code>, ajoutez le début de <code>onClickShowAlert()</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-kw">void</span> onClickShowAlert(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity</span>
+    <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span> myAlertBuilder = <span class="t-kw">new</span> <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>);
+    <span class="t-com">// Définir le titre et le message de la boîte de dialogue.</span>
+}</code></pre></figure>
+  <p>Si <code>AlertDialog.Builder</code> n'est pas reconnu, cliquez sur l'ampoule rouge et importez la version AndroidX, <code>androidx.appcompat.app.AlertDialog</code>.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Importer <code>android.app.AlertDialog</code>, la version du framework. Le code compile, mais la boîte de dialogue ne suit pas le thème de l'application et son aspect varie selon la version d'Android.</p>
+  </div></div>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Après le commentaire, définissez le titre et le message : <code>myAlertBuilder.setTitle("Alert");</code> et <code>myAlertBuilder.setMessage("Click OK to continue, or Cancel to stop:");</code>.</li>
+    <li>Extrayez ces chaînes vers les ressources <code>alert_title</code> et <code>alert_message</code>.</li>
+    <li>Ajoutez les boutons OK et Cancel avec <code>setPositiveButton()</code> et <code>setNegativeButton()</code>. Chacun reçoit un écouteur, une classe anonyme qui implémente <code>DialogInterface.OnClickListener</code> ; la boîte se ferme d'elle-même après le clic.</li>
+    <li>Extrayez « OK » et « Cancel » vers <code>ok_button</code> et <code>cancel_button</code>, et les messages des Toasts vers <code>pressed_ok</code> et <code>pressed_cancel</code>.</li>
+    <li>À la fin de la méthode, appelez <code>show()</code>, qui crée puis affiche l'alerte.</li>
+  </ol>
+  <p>La méthode complète, une fois les chaînes extraites :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onClickShowAlert)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-kw">void</span> onClickShowAlert(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity</span>
+    <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span> myAlertBuilder = <span class="t-kw">new</span> <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>);
+    <span class="t-com">// Définir le titre et le message de la boîte de dialogue.</span>
+<span class="hl">    myAlertBuilder.setTitle(getString(<span class="t-ty">R</span>.string.alert_title));</span>
+<span class="hl">    myAlertBuilder.setMessage(getString(<span class="t-ty">R</span>.string.alert_message));</span>
+    <span class="t-com">// Ajouter les boutons de la boîte de dialogue.</span>
+<span class="hl">    myAlertBuilder.setPositiveButton(getString(<span class="t-ty">R</span>.string.ok_button), <span class="t-kw">new</span></span>
+            <span class="t-ty">DialogInterface</span>.<span class="t-ty">OnClickListener</span>() {
+                <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">DialogInterface</span> dialog, <span class="t-kw">int</span> which) {
+                    <span class="t-com">// L'utilisateur a cliqué sur le bouton OK.</span>
+                    <span class="t-ty">Toast</span>.makeText(getApplicationContext(), getString(<span class="t-ty">R</span>.string.pressed_ok),
+<span class="hl">                            <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</span>
+                }
+            });
+<span class="hl">    myAlertBuilder.setNegativeButton(getString(<span class="t-ty">R</span>.string.cancel_button), <span class="t-kw">new</span></span>
+            <span class="t-ty">DialogInterface</span>.<span class="t-ty">OnClickListener</span>() {
+                <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">DialogInterface</span> dialog, <span class="t-kw">int</span> which) {
+                    <span class="t-com">// L'utilisateur a annulé la boîte de dialogue.</span>
+                    <span class="t-ty">Toast</span>.makeText(getApplicationContext(), getString(<span class="t-ty">R</span>.string.pressed_cancel),
+<span class="hl">                            <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</span>
+                }
+            });
+    <span class="t-com">// Créer et afficher l'AlertDialog.</span>
+<span class="hl">    myAlertBuilder.show();</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/strings.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;resources</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"app_name"</span><span class="t-kw">&gt;</span>Dialog For Alert<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"hello_alert"</span><span class="t-kw">&gt;</span>Hello World! Tap to test the alert:<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"alert_button"</span><span class="t-kw">&gt;</span>Alert<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Boîte de dialogue d'alerte --&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"alert_title"</span><span class="t-kw">&gt;</span>Alert<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"alert_message"</span><span class="t-kw">&gt;</span>Click OK to continue, or Cancel to stop:<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"ok_button"</span><span class="t-kw">&gt;</span>OK<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"cancel_button"</span><span class="t-kw">&gt;</span>Cancel<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"pressed_ok"</span><span class="t-kw">&gt;</span>Pressed OK<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"pressed_cancel"</span><span class="t-kw">&gt;</span>Pressed Cancel<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;/resources</span><span class="t-kw">&gt;</span></code></pre></figure>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Version compacte (Java 8+)</p>
+    <p>Les classes anonymes peuvent devenir des lambdas : <code>myAlertBuilder.setPositiveButton(R.string.ok_button, (dialog, which) -&gt; Toast.makeText(this, R.string.pressed_ok, Toast.LENGTH_SHORT).show());</code></p>
+  </div></div>
+  <ol class="steps-list" start="7" style="counter-reset: s 6">
+    <li>Exécutez l'application. Touchez <strong>Alert</strong> : la boîte de dialogue s'affiche. Choisissez OK, puis recommencez avec Cancel.</li>
+  </ol>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/alert-main.png" alt="Dialog For Alert : Hello World! Tap to test the alert: et le bouton Alert" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le bouton Alert</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/alert-dialog.png" alt="La boîte de dialogue Alert avec Cancel et OK" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>La boîte de dialogue</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/alert-ok.png" alt="Le Toast Pressed OK" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Toast « Pressed OK »</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/alert-cancel.png" alt="Le Toast Pressed Cancel" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Toast « Pressed Cancel »</figcaption></figure>
+  </div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Pour aller plus loin</p>
+    <p>Avec un thème Material 3, <code>MaterialAlertDialogBuilder</code> (<code>com.google.android.material.dialog</code>) s'utilise exactement comme <code>AlertDialog.Builder</code> et produit une boîte de dialogue au style Material.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>La boîte de dialogue affiche le titre « Alert », le message et les deux boutons ; chaque bouton ferme la boîte et affiche son Toast.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-step="9" data-title="Un sélecteur de date" data-min="25" hidden>
+  <p class="eyebrow">Étape 9 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>25 min</span></p>
+  <h2>Un sélecteur de date</h2>
+  <p>Les sélecteurs fournissent des commandes pour chaque partie d'une date (mois, jour, année) ou d'une heure. Vous allez afficher le sélecteur de date dans un <strong>Fragment</strong> : une portion d'interface avec son propre cycle de vie, comme une mini-Activity dans l'Activity. La bonne pratique est d'utiliser un <code>DialogFragment</code>, qui affiche une fenêtre flottante et gère le cycle de vie de la boîte de dialogue. Il isole aussi le code qui dépend des paramètres régionaux.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Pourquoi un DialogFragment plutôt qu'un simple Dialog ?</p>
+    <p>Un <code>Dialog</code> créé directement disparaît lors d'une rotation, car l'Activity est recréée (<a href="tp5-cycle-de-vie.html">TP 5</a>). Un <code>DialogFragment</code> est recréé automatiquement par le <code>FragmentManager</code>.</p>
+  </div></div>
+
+  <h3>5.1 Créer l'application</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Picker For Date</code>, modèle <strong>Empty Views Activity</strong>, langage <strong>Java</strong>.</li>
+    <li>Dans <code>themes.xml</code>, remplacez le parent du thème par <code>Theme.Material3.Light</code>, puis supprimez <code>themes.xml (night)</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/themes.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="hl"><span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"Base.Theme.PickerForDate"</span> <span class="t-key">parent</span>=<span class="t-str">"Theme.Material3.Light"</span><span class="t-kw">&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Ouvrez <code>activity_main.xml</code>. Remplacez le texte du <code>TextView</code> par <code>Hello World! Choose a date:</code>.</li>
+    <li>Ajoutez un <code>Button</code> sous le <code>TextView</code>, avec le texte <code>Date</code>, comme à l'étape précédente.</li>
+    <li>Extrayez les deux chaînes vers <code>strings.xml</code>.</li>
+    <li>Ajoutez au bouton <code>android:onClick="showDatePicker"</code>.</li>
+  </ol>
+  <p>Le layout est le même qu'à l'étape précédente, avec <code>@string/hello_date</code>, <code>@string/date_button</code> et <code>android:onClick="showDatePicker"</code>.</p>
+
+  <h3>5.2 Le Fragment du sélecteur</h3>
+  <ol class="steps-list">
+    <li>Dépliez <strong>app &gt; java &gt; com.example.pickerfordate</strong> (ou votre propre package) et sélectionnez <code>MainActivity</code>.</li>
+    <li>Choisissez <strong>File &gt; New &gt; Java Class</strong> et nommez la classe <code>DatePickerFragment</code>.</li>
+    <li>Faites-la étendre <code>DialogFragment</code> et implémenter <code>DatePickerDialog.OnDateSetListener</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DatePickerFragment.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">DatePickerFragment</span> <span class="t-kw">extends</span> <span class="t-ty">DialogFragment</span>
+        <span class="t-kw">implements</span> <span class="t-ty">DatePickerDialog</span>.<span class="t-ty">OnDateSetListener</span> {</code></pre></figure>
+  <p>Android Studio ajoute les imports <code>androidx.fragment.app.DialogFragment</code> et <code>android.app.DatePickerDialog</code>.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Importer <code>android.app.DialogFragment</code>, obsolète, au lieu de <code>androidx.fragment.app.DialogFragment</code>. L'appel <code>show(getSupportFragmentManager(), …)</code> de 5.3 ne compile alors pas : <em>incompatible types</em>.</p>
+  </div></div>
+  <ol class="steps-list" start="4" style="counter-reset: s 3">
+    <li>Cliquez sur l'ampoule rouge, choisissez <strong>Implement methods</strong>, puis <strong>OK</strong> : <code>onDateSet()</code> est créée vide, avec <code>@Override</code>. Elle sera appelée quand l'utilisateur validera une date. Renommez ses paramètres <code>int i, int i1, int i2</code> en <code>int year, int month, int day</code>.</li>
+    <li>Avec <strong>Code &gt; Override Methods…</strong>, redéfinissez <code>onCreateDialog()</code>, qui renvoie un <code>Dialog</code>. Supprimez la ligne <code>return</code> générée.</li>
+    <li>Complétez <code>onCreateDialog()</code> : elle lit la date du jour avec <code>Calendar</code> (import <code>java.util.Calendar</code>) et renvoie une boîte de dialogue initialisée avec ces valeurs.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DatePickerFragment.java (onCreateDialog)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@NonNull</span>
+<span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-ty">Dialog</span> onCreateDialog(<span class="t-ann">@Nullable</span> <span class="t-ty">Bundle</span> savedInstanceState) {
+    <span class="t-com">// Utiliser la date actuelle comme date par défaut dans le sélecteur.</span>
+<span class="hl">    <span class="t-kw">final</span> <span class="t-ty">Calendar</span> c = <span class="t-ty">Calendar</span>.getInstance();</span>
+    <span class="t-kw">int</span> year = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">YEAR</span>);
+    <span class="t-kw">int</span> month = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">MONTH</span>);
+    <span class="t-kw">int</span> day = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">DAY_OF_MONTH</span>);
+
+    <span class="t-com">// Créer une nouvelle instance de DatePickerDialog et la renvoyer.</span>
+<span class="hl">    <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">DatePickerDialog</span>(requireActivity(), <span class="t-kw">this</span>, year, month, day);</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Le deuxième argument, <code>this</code>, est l'écouteur <code>OnDateSetListener</code> : le Fragment lui-même. Le sélecteur s'ouvre sur la date du jour.</p>
+
+  <h3>5.3 Afficher le sélecteur depuis MainActivity</h3>
+  <ol class="steps-list">
+    <li>Dans <code>MainActivity</code>, écrivez le gestionnaire du bouton Date. <code>getSupportFragmentManager()</code> renvoie le <code>FragmentManager</code>, qui gère le Fragment :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span>
+    <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();
+    newFragment.show(getSupportFragmentManager(), <span class="t-str">"datePicker"</span>);
+}</code></pre></figure>
+  <p>Le second argument de <code>show()</code> est une balise (<em>tag</em>) qui identifie le Fragment ; <code>findFragmentByTag()</code> permet de le retrouver plus tard.</p>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Extrayez <code>"datePicker"</code> vers la ressource <code>datepicker</code> : l'appel devient <code>newFragment.show(getSupportFragmentManager(), getString(R.string.datepicker));</code>.</li>
+    <li>Exécutez l'application et touchez <strong>Date</strong> : le sélecteur s'ouvre sur la date du jour.</li>
+  </ol>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/date-main.png" alt="Picker For Date : Hello World! Choose a date: et le bouton Date" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le bouton Date</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/date-selecteur.png" alt="Le calendrier du sélecteur de date, ouvert sur la date du jour" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 12 : le calendrier du sélecteur</figcaption></figure>
+  </div>
+
+  <h3>5.4 Utiliser la date choisie</h3>
+  <ol class="steps-list">
+    <li>Dans <code>MainActivity</code>, ajoutez <code>processDatePickerResult()</code>. Elle convertit le mois, le jour et l'année en chaînes et les assemble au format américain mois/jour/année, puis affiche le résultat dans un Toast :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-kw">void</span> processDatePickerResult(<span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
+<span class="hl">    <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span></span>
+    <span class="t-ty">String</span> day_string = <span class="t-ty">Integer</span>.toString(day);
+    <span class="t-ty">String</span> year_string = <span class="t-ty">Integer</span>.toString(year);
+    <span class="t-ty">String</span> dateMessage = (month_string +
+            <span class="t-str">"/"</span> + day_string + <span class="t-str">"/"</span> + year_string);
+
+    <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, <span class="t-str">"Date: "</span> + dateMessage,
+            <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Le sélecteur compte les mois à partir de 0 pour janvier : il faut ajouter 1 pour l'affichage.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier le <code>+ 1</code> : toutes les dates sont décalées d'un mois, le 15 octobre devient « 9/15 ».</p>
+  </div></div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Format français</p>
+    <p>Pour afficher jour/mois/année, inversez l'ordre : <code>day_string + "/" + month_string + "/" + year_string</code>. Mieux : <code>java.text.DateFormat.getDateInstance()</code> respecte automatiquement les paramètres régionaux de l'appareil.</p>
+  </div></div>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Extrayez <code>"Date: "</code> vers la ressource <code>date</code> : le Toast devient <code>getString(R.string.date) + dateMessage</code>.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/strings.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;resources</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"app_name"</span><span class="t-kw">&gt;</span>Picker For Date<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"hello_date"</span><span class="t-kw">&gt;</span>Hello World! Choose a date:<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"date_button"</span><span class="t-kw">&gt;</span>Date<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Balise du Fragment, et préfixe du Toast (guillemets : l'espace final est conservé) --&gt;</span>
+    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"datepicker"</span><span class="t-kw">&gt;</span>datePicker<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="hl">    <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"date"</span><span class="t-kw">&gt;</span><span class="t-str">"Date: "</span><span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></span>
+<span class="t-kw">&lt;/resources</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Les guillemets de « Date: »</p>
+    <p>Dans une ressource, les espaces en début et en fin de texte sont supprimés, sauf entre guillemets. <code>"Date: "</code> garde l'espace avant la date ; sans guillemets, le Toast afficherait « Date:12/15/2026 ».</p>
+  </div></div>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Dans <code>DatePickerFragment</code>, complétez <code>onDateSet()</code> : elle transmet la date à <code>MainActivity</code>.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DatePickerFragment.java (onDateSet)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> onDateSet(<span class="t-ty">DatePicker</span> datePicker, <span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
+    <span class="t-com">// Récupère l'Activity hôte et lui transmet la date choisie</span>
+<span class="hl">    <span class="t-ty">MainActivity</span> activity = (<span class="t-ty">MainActivity</span>) requireActivity();</span>
+<span class="hl">    activity.processDatePickerResult(year, month, day);</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Dans un Fragment, <code>requireActivity()</code> (ou <code>getActivity()</code>) renvoie l'Activity à laquelle il est associé. Sans cette référence, il faudrait passer par un Intent pour joindre <code>MainActivity</code>. Le transtypage <code>(MainActivity)</code> suppose que ce Fragment est toujours affiché par <code>MainActivity</code> ; un Fragment réutilisable passerait par une interface implémentée par chaque Activity hôte.</p>
+  <ol class="steps-list" start="4" style="counter-reset: s 3">
+    <li>Exécutez l'application. Choisissez une date, validez avec <strong>OK</strong> : la date s'affiche dans un Toast.</li>
+  </ol>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/date-selecteur-15.png" alt="Le 15 décembre sélectionné dans le calendrier" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Une date choisie : le 15</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp6/date-toast.png" alt="Le Toast Date: 12/15/2026" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 13 : le Toast « Date: 12/15/2026 »</figcaption></figure>
+  </div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le Toast affiche la date choisie au format mois/jour/année, avec le bon mois et un espace après « Date: ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-step="10" data-title="Travail à faire : une date de livraison" data-min="25" hidden>
+  <p class="eyebrow">Étape 10 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>25 min</span></p>
+  <h2>Travail à faire : une date de livraison</h2>
+  <p>L'énoncé demande d'ouvrir <strong>DroidCafeOptions</strong>, le projet de la leçon, en clonant la branche <code>droid-cafe-options</code> :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">Terminal (énoncé)</span><span class="code-lang">bash</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-bash">git clone --branch droid-cafe-options &lt;url-du-depot.git&gt;</code></pre></figure>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>DroidCafeOptions, c'est Droid Cafe à la fin de la tâche 3 : votre projet <code>DroidCafe</code> en est déjà là. Travaillez directement dedans, après le commit de l'étape 7.</p>
+  </div></div>
+  <ol class="steps-list">
+    <li>Dans <code>OrderActivity</code>, ajoutez un bouton <strong>Date</strong> sous les options de livraison (les boutons radio), qui affiche le sélecteur de date.</li>
+    <li>Affichez la date choisie dans un Toast.</li>
+  </ol>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Indice</p>
+    <p>Réutilisez la classe <code>DatePickerFragment</code> de l'étape précédente. Dans <code>onDateSet()</code>, transtypez l'Activity hôte en <code>OrderActivity</code>, et ajoutez une méthode <code>processDatePickerResult()</code> à <code>OrderActivity</code>.</p>
+  </div></div>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/cr-bouton-date.png" alt="Order Activity avec le bouton DATE sous les modes de livraison" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le bouton DATE de l'écran de commande</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/cr-selecteur.png" alt="Le sélecteur de date ouvert depuis Order Activity" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le sélecteur</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/cr-toast-date.png" alt="Le Toast Date: 12/20/2026 sur l&#x27;écran de commande" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 14 : le Toast avec la date</figcaption></figure>
+  </div>
+  <p class="small">Le bouton s'écrit « DATE » ici : Droid Cafe garde son ancien thème AppCompat, qui met les boutons en majuscules, comme sur la figure 14.</p>
+  <details class="reveal"><summary>Voir une solution</summary>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/activity_order.xml (après le RadioGroup)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Compte rendu : bouton qui ouvre le sélecteur de date --&gt;</span>
+<span class="t-kw">&lt;Button</span>
+<span class="hl">    <span class="t-key">android:id</span>=<span class="t-str">"@+id/date_button"</span></span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"@dimen/margin_wide"</span>
+    <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"@dimen/margin_regular"</span>
+<span class="hl">    <span class="t-key">android:onClick</span>=<span class="t-str">"showDatePicker"</span></span>
+<span class="hl">    <span class="t-key">android:text</span>=<span class="t-str">"@string/date_button"</span></span>
+    <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+    <span class="t-key">app:layout_constraintTop_toBottomOf</span>=<span class="t-str">"@id/delivery_group"</span> <span class="t-kw">/&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/strings.xml (ajouts)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Compte rendu : date de livraison --&gt;</span>
+<span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"date_button"</span><span class="t-kw">&gt;</span>Date<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"datepicker"</span><span class="t-kw">&gt;</span>datePicker<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"date"</span><span class="t-kw">&gt;</span><span class="t-str">"Date: "</span><span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></code></pre></figure>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DatePickerFragment.java (copié dans com.example.android.droidcafe)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> onDateSet(<span class="t-ty">DatePicker</span> datePicker, <span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
+    <span class="t-com">// Récupère l'Activity hôte et lui transmet la date choisie</span>
+<span class="hl">    <span class="t-ty">OrderActivity</span> activity = (<span class="t-ty">OrderActivity</span>) requireActivity();</span>
+    activity.processDatePickerResult(year, month, day);
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">OrderActivity.java (méthodes ajoutées)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">/**</span>
+<span class="t-com"> * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span>
+    <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();
+<span class="hl">    newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));</span>
+}
+
+<span class="t-com">/**</span>
+<span class="t-com"> * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> processDatePickerResult(<span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
+<span class="hl">    <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span></span>
+    <span class="t-ty">String</span> day_string = <span class="t-ty">Integer</span>.toString(day);
+    <span class="t-ty">String</span> year_string = <span class="t-ty">Integer</span>.toString(year);
+    <span class="t-ty">String</span> dateMessage = (month_string +
+            <span class="t-str">"/"</span> + day_string + <span class="t-str">"/"</span> + year_string);
+
+    <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, getString(<span class="t-ty">R</span>.string.date) + dateMessage,
+            <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">N'oubliez pas l'import <code>androidx.fragment.app.DialogFragment</code> dans <code>OrderActivity</code>. Pour copier la classe, faites glisser <code>DatePickerFragment.java</code> dans le package <code>com.example.android.droidcafe</code> : Android Studio corrige la ligne <code>package</code>.</p>
+  </details>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Copier <code>DatePickerFragment</code> sans changer le transtypage : <code>(MainActivity) requireActivity()</code> plante au clic sur OK avec <code>ClassCastException: OrderActivity cannot be cast to MainActivity</code>.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Sur l'écran de commande, le bouton Date ouvre le sélecteur, et la date choisie s'affiche dans un Toast. Les boutons radio fonctionnent toujours.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-step="11" data-title="Dépannage" data-min="à la demande" hidden>
+  <p class="eyebrow">Étape 11 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>à la demande</span></p>
+  <h2>Dépannage</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><code>Unsupported class file major version 69</code> à la synchronisation</td><td>Projet avec un Gradle trop ancien pour le JDK 25 d'Android Studio</td><td>Déjà corrigé dans <code>DroidCafe</code> (Gradle 9.6.0). Pour un autre ancien projet : même wrapper et mêmes scripts que vos projets récents.</td></tr>
+      <tr><td><code>IllegalStateException: This Activity already has an action bar…</code></td><td>Thème avec ActionBar et <code>setSupportActionBar()</code></td><td>Thème NoActionBar pour l'Activity (<code>AppTheme.NoActionBar</code>).</td></tr>
+      <tr><td><code>Cannot resolve symbol 'action_settings'</code></td><td><code>action_settings</code> renommé dans le menu, pas dans le code</td><td>Remplacez-le par <code>action_order</code> dans <code>onOptionsItemSelected()</code>.</td></tr>
+      <tr><td><code>Duplicate resources</code> sur une chaîne</td><td>Même nom défini deux fois dans <code>strings.xml</code></td><td>Gardez une seule définition par nom.</td></tr>
+      <tr><td><code>constant expression required</code></td><td><code>switch</code> sur <code>R.id…</code> (identifiants non constants depuis AGP 8)</td><td>Remplacez par des <code>if / else if</code>.</td></tr>
+      <tr><td>Les icônes restent dans le débordement</td><td><code>android:showAsAction</code> au lieu de <code>app:showAsAction</code></td><td>Utilisez l'espace de noms <code>app:</code>.</td></tr>
+      <tr><td>Favorites n'apparaît pas en portrait</td><td><code>ifRoom</code> et pas assez de place</td><td>Comportement attendu : il apparaît en paysage.</td></tr>
+      <tr><td>L'alerte n'a pas le style de l'application</td><td>Import de <code>android.app.AlertDialog</code></td><td>Importez <code>androidx.appcompat.app.AlertDialog</code>.</td></tr>
+      <tr><td><code>incompatible types</code> sur <code>newFragment.show(…)</code></td><td>Import de <code>android.app.DialogFragment</code></td><td>Importez <code>androidx.fragment.app.DialogFragment</code>.</td></tr>
+      <tr><td>La date a un mois de retard</td><td><code>month</code> commence à 0</td><td>Affichez <code>month + 1</code>.</td></tr>
+      <tr><td>« Date:12/15/2026 » sans espace</td><td>Espace final supprimé dans la ressource</td><td>Écrivez <code>"Date: "</code> entre guillemets.</td></tr>
+      <tr><td><code>ClassCastException</code> au clic sur OK</td><td>Transtypage vers la mauvaise Activity dans <code>onDateSet()</code></td><td>Transtypez vers l'Activity qui affiche le Fragment.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-step="12" data-title="Résumé et quiz" data-min="10" hidden>
+  <p class="eyebrow">Étape 12 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Résumé et quiz</h2>
+  <h3>Résumé</h3>
+  <ul>
+    <li>Le modèle <strong>Basic (Views) Activity</strong> configure la barre d'application, le menu d'options et un bouton d'action flottant.</li>
+    <li>Il crée un <code>CoordinatorLayout</code> qui contient un <code>AppBarLayout</code> ; celui-ci se comporte comme un <code>LinearLayout</code> vertical et utilise la <code>Toolbar</code> d'AndroidX comme barre d'application.</li>
+    <li><code>MainActivity</code> utilise un thème NoActionBar, et <code>onCreate()</code> appelle <code>setSupportActionBar()</code> pour faire de la <code>Toolbar</code> la barre de l'Activity.</li>
+    <li>Les éléments de menu se définissent dans <code>menu_main.xml</code> ; <code>android:orderInCategory</code> fixe leur ordre.</li>
+    <li>Une icône s'ajoute avec <strong>New &gt; Image Asset</strong> (<em>Action Bar and Tab Icons</em>, thème HOLO_DARK) ; <code>app:showAsAction</code> (<code>always</code>, <code>ifRoom</code>, <code>never</code>) décide de sa place.</li>
+    <li><code>onOptionsItemSelected()</code> identifie l'élément choisi avec des <code>if / else if</code> sur <code>item.getItemId()</code>.</li>
+    <li>Une alerte se construit avec <code>AlertDialog.Builder</code> : <code>setTitle()</code>, <code>setMessage()</code>, <code>setPositiveButton()</code>, <code>setNegativeButton()</code>, puis <code>show()</code>. Utilisez-les avec modération : elles interrompent l'utilisateur.</li>
+    <li>Un sélecteur de date s'affiche dans un <code>DialogFragment</code> qui implémente <code>DatePickerDialog.OnDateSetListener</code> ; <code>onCreateDialog()</code> renvoie le <code>DatePickerDialog</code>, et le <code>FragmentManager</code> (<code>getSupportFragmentManager()</code>) l'affiche.</li>
+  </ul>
+
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>Barre d'application</strong> : la structure <code>CoordinatorLayout</code> / <code>AppBarLayout</code> / <code>Toolbar</code>, le rôle du thème NoActionBar et de <code>setSupportActionBar()</code>.</li>
+    <li><strong>Menu d'options</strong> : le définir en XML et ordonner ses éléments avec <code>orderInCategory</code>.</li>
+    <li><strong>Icônes d'action</strong> : les créer avec Image Asset Studio et les placer avec <code>app:showAsAction</code>.</li>
+    <li><strong>Clics de menu</strong> : les traiter dans <code>onOptionsItemSelected()</code> et démarrer une Activity depuis un élément.</li>
+    <li><strong>Alerte</strong> : construire une boîte de dialogue avec <code>AlertDialog.Builder</code>.</li>
+    <li><strong>Sélecteur de date</strong> : le créer dans un <code>DialogFragment</code>, l'afficher avec le <code>FragmentManager</code>, récupérer et formater la date choisie.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="b">
+      <p class="q-t">1. Tous les éléments ont <code>app:showAsAction="never"</code>. Dans quel ordre apparaissent-ils dans le débordement ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Dans l'ordre du fichier <code>menu_main.xml</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Par <code>orderInCategory</code> croissant : Order (10), Status (20), Favorites (30), Contact (100)</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Par ordre alphabétique des titres</span></button>
+      </div>
+      <p class="expl"><code>android:orderInCategory</code> fixe l'ordre : le plus petit nombre en haut, quel que soit l'ordre des éléments dans le fichier.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">2. Quel attribut affiche Favorites dans la barre seulement s'il reste de la place ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>android:showAsAction="ifRoom"</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>app:showAsAction="always"</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>app:showAsAction="ifRoom"</code></span></button>
+      </div>
+      <p class="expl">Avec une <code>Toolbar</code> AppCompat, l'attribut est dans l'espace de noms <code>app:</code> ; <code>ifRoom</code> place l'élément dans la barre seulement s'il reste de la place.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">3. Pourquoi <code>onOptionsItemSelected()</code> utilise-t-elle des <code>if / else if</code> plutôt qu'un <code>switch</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Depuis AGP 8, les identifiants <code>R.id</code> ne sont plus des constantes</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Java n'autorise pas de <code>switch</code> sur un <code>int</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Un <code>switch</code> ne peut pas renvoyer <code>true</code></span></button>
+      </div>
+      <p class="expl">Les identifiants <code>R.id</code> ne sont plus des constantes : <code>case R.id.action_order:</code> ne compile plus.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">4. L'utilisateur choisit le 15 octobre. Que vaut <code>month</code> dans <code>onDateSet()</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>10</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>9</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>15</span></button>
+      </div>
+      <p class="expl">Le sélecteur compte les mois à partir de 0 (janvier) : octobre vaut 9, d'où le <code>month + 1</code> à l'affichage.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">5. Pourquoi afficher le sélecteur dans un <code>DialogFragment</code> plutôt que dans un simple <code>Dialog</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Un <code>Dialog</code> ne peut pas contenir de calendrier</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Un <code>DialogFragment</code> n'a pas besoin d'Activity</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Le <code>FragmentManager</code> le recrée après une rotation, alors qu'un <code>Dialog</code> disparaît</span></button>
+      </div>
+      <p class="expl">Après une rotation, le <code>FragmentManager</code> recrée le <code>DialogFragment</code> ; un simple <code>Dialog</code> disparaît avec l'Activity détruite.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Code complet de la solution</h3>
+  <p>Les fichiers des projets de référence, compilés et testés sur l'émulateur (en-tête de licence de Droid Cafe omis).</p>
+  <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
+    <button type="button" role="tab" id="tab-tp6-menu" aria-selected="true" aria-controls="tp6-menu">menu_main.xml</button>
+    <button type="button" role="tab" id="tab-tp6-main" aria-selected="false" aria-controls="tp6-main">MainActivity (Droid Cafe)</button>
+    <button type="button" role="tab" id="tab-tp6-alert" aria-selected="false" aria-controls="tp6-alert">MainActivity (Dialog For Alert)</button>
+    <button type="button" role="tab" id="tab-tp6-frag" aria-selected="false" aria-controls="tp6-frag">DatePickerFragment</button>
+    <button type="button" role="tab" id="tab-tp6-picker" aria-selected="false" aria-controls="tp6-picker">MainActivity (Picker For Date)</button>
+  </div>
+  <div class="tabpanel" id="tp6-menu" role="tabpanel" aria-labelledby="tab-tp6-menu">
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe/app/src/main/res/menu/menu_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;menu</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Toujours visible dans la barre d'application --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_order"</span>
+        <span class="t-key">android:icon</span>=<span class="t-str">"@drawable/ic_shopping_cart"</span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"10"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_order"</span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"always"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-com">&lt;!-- Toujours visible dans la barre d'application --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_status"</span>
+        <span class="t-key">android:icon</span>=<span class="t-str">"@drawable/ic_status_info"</span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"20"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_status"</span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"always"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-com">&lt;!-- Visible dans la barre seulement s'il reste de la place --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_favorites"</span>
+        <span class="t-key">android:icon</span>=<span class="t-str">"@drawable/ic_favorite"</span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"30"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_favorites"</span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"ifRoom"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-com">&lt;!-- Toujours dans le menu de débordement --&gt;</span>
+    <span class="t-kw">&lt;item</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/action_contact"</span>
+        <span class="t-key">android:orderInCategory</span>=<span class="t-str">"100"</span>
+        <span class="t-key">android:title</span>=<span class="t-str">"@string/action_contact"</span>
+        <span class="t-key">app:showAsAction</span>=<span class="t-str">"never"</span> <span class="t-kw">/&gt;</span>
+<span class="t-kw">&lt;/menu</span><span class="t-kw">&gt;</span></code></pre></figure>
+  </div>
+  <div class="tabpanel" id="tp6-main" role="tabpanel" aria-labelledby="tab-tp6-main" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe/app/src/main/java/com/example/android/droidcafe/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.android.droidcafe;
+
+<span class="t-kw">import</span> android.content.<span class="t-ty">Intent</span>;
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">Menu</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">MenuItem</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">Toast</span>;
+
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+<span class="t-kw">import</span> androidx.appcompat.widget.<span class="t-ty">Toolbar</span>;
+
+<span class="t-kw">import</span> com.google.android.material.floatingactionbutton.<span class="t-ty">FloatingActionButton</span>;
+
+<span class="t-com">/**</span>
+<span class="t-com"> * Droid Cafe, version DroidCafeInput : l'utilisateur touche l'image d'un dessert</span>
+<span class="t-com"> * pour le commander ; le bouton d'action flottant (panier) ouvre OrderActivity,</span>
+<span class="t-com"> * qui affiche la commande, le formulaire et le choix du mode de livraison.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+
+    <span class="t-com">// Clé de l'extra qui transmet la commande à OrderActivity</span>
+    <span class="t-kw">public</span> <span class="t-kw">static</span> <span class="t-kw">final</span> <span class="t-ty">String</span> <span class="t-num">EXTRA_MESSAGE</span> =
+            <span class="t-str">"com.example.android.droidcafe.extra.MESSAGE"</span>;
+
+    <span class="t-com">// Message de la commande en cours (dernier dessert choisi)</span>
+    <span class="t-kw">private</span> <span class="t-ty">String</span> mOrderMessage;
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+        setContentView(<span class="t-ty">R</span>.layout.activity_main);
+        <span class="t-ty">Toolbar</span> toolbar = findViewById(<span class="t-ty">R</span>.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        <span class="t-com">// Le bouton d'action flottant (panier) ouvre l'écran de commande</span>
+        <span class="t-ty">FloatingActionButton</span> fab = findViewById(<span class="t-ty">R</span>.id.fab);
+        fab.setOnClickListener(<span class="t-kw">new</span> <span class="t-ty">View</span>.<span class="t-ty">OnClickListener</span>() {
+            <span class="t-ann">@Override</span>
+            <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+                <span class="t-ty">Intent</span> intent = <span class="t-kw">new</span> <span class="t-ty">Intent</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>, <span class="t-ty">OrderActivity</span>.<span class="t-kw">class</span>);
+                intent.putExtra(<span class="t-num">EXTRA_MESSAGE</span>, mOrderMessage);
+                startActivity(intent);
+            }
+        });
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Gonfle le menu d'options : ajoute ses éléments à la barre d'application.</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">boolean</span> onCreateOptionsMenu(<span class="t-ty">Menu</span> menu) {
+        getMenuInflater().inflate(<span class="t-ty">R</span>.menu.menu_main, menu);
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Gère les clics sur les éléments du menu d'options.</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">boolean</span> onOptionsItemSelected(<span class="t-ty">MenuItem</span> item) {
+<span class="hl">        <span class="t-kw">int</span> id = item.getItemId();       <span class="t-com">// Identifiant de l'élément cliqué</span></span>
+<span class="hl"></span>
+<span class="hl">        <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_order) {</span>
+<span class="hl">            <span class="t-com">// Ouvre l'écran de commande en lui transmettant le message de commande</span></span>
+<span class="hl">            <span class="t-ty">Intent</span> intent = <span class="t-kw">new</span> <span class="t-ty">Intent</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>, <span class="t-ty">OrderActivity</span>.<span class="t-kw">class</span>);</span>
+<span class="hl">            intent.putExtra(<span class="t-num">EXTRA_MESSAGE</span>, mOrderMessage);</span>
+<span class="hl">            startActivity(intent);</span>
+<span class="hl">            <span class="t-kw">return</span> <span class="t-kw">true</span>;                 <span class="t-com">// true = événement traité</span></span>
+<span class="hl">        } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_status) {</span>
+<span class="hl">            displayToast(getString(<span class="t-ty">R</span>.string.action_status_message));</span>
+<span class="hl">            <span class="t-kw">return</span> <span class="t-kw">true</span>;</span>
+<span class="hl">        } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_favorites) {</span>
+<span class="hl">            displayToast(getString(<span class="t-ty">R</span>.string.action_favorites_message));</span>
+<span class="hl">            <span class="t-kw">return</span> <span class="t-kw">true</span>;</span>
+<span class="hl">        } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_contact) {</span>
+<span class="hl">            displayToast(getString(<span class="t-ty">R</span>.string.action_contact_message));</span>
+<span class="hl">            <span class="t-kw">return</span> <span class="t-kw">true</span>;</span>
+<span class="hl">        }</span>
+<span class="hl">        <span class="t-com">// Élément non géré ici : on laisse la classe mère le traiter</span></span>
+<span class="hl">        <span class="t-kw">return</span> <span class="t-kw">super</span>.onOptionsItemSelected(item);</span>
+<span class="hl">    }</span>
+<span class="hl"></span>
+    <span class="t-com">/**</span>
+<span class="t-com">     * Affiche un message court à l'écran.</span>
+<span class="t-com">     */</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> displayToast(<span class="t-ty">String</span> message) {
+        <span class="t-ty">Toast</span>.makeText(getApplicationContext(), message,
+                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Image du donut touchée : mémorise la commande et l'affiche.</span>
+<span class="t-com">     */</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> showDonutOrder(<span class="t-ty">View</span> view) {
+        mOrderMessage = getString(<span class="t-ty">R</span>.string.donut_order_message);
+        displayToast(mOrderMessage);
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Image de l'ice cream sandwich touchée.</span>
+<span class="t-com">     */</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> showIceCreamOrder(<span class="t-ty">View</span> view) {
+        mOrderMessage = getString(<span class="t-ty">R</span>.string.ice_cream_order_message);
+        displayToast(mOrderMessage);
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Image du FroYo touchée.</span>
+<span class="t-com">     */</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> showFroyoOrder(<span class="t-ty">View</span> view) {
+        mOrderMessage = getString(<span class="t-ty">R</span>.string.froyo_order_message);
+        displayToast(mOrderMessage);
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  </div>
+  <div class="tabpanel" id="tp6-alert" role="tabpanel" aria-labelledby="tab-tp6-alert" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DialogForAlert/app/src/main/java/com/example/dialogforalert/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.dialogforalert;
+
+<span class="t-kw">import</span> android.content.<span class="t-ty">DialogInterface</span>;
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">Toast</span>;
+
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AlertDialog</span>;
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+<span class="t-kw">import</span> androidx.core.graphics.<span class="t-ty">Insets</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">ViewCompat</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowCompat</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowInsetsCompat</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+        <span class="t-ty">WindowCompat</span>.enableEdgeToEdge(getWindow());
+        setContentView(<span class="t-ty">R</span>.layout.activity_main);
+        <span class="t-ty">ViewCompat</span>.setOnApplyWindowInsetsListener(findViewById(<span class="t-ty">R</span>.id.main), (v, insets) -&gt; {
+            <span class="t-ty">Insets</span> systemBars = insets.getInsets(<span class="t-ty">WindowInsetsCompat</span>.<span class="t-ty">Type</span>.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            <span class="t-kw">return</span> insets;
+        });
+    }
+
+<span class="hl">    <span class="t-com">/**</span></span>
+<span class="hl"><span class="t-com">     * Gestionnaire de clic du bouton Alert : construit puis affiche la boîte de dialogue.</span></span>
+<span class="hl"><span class="t-com">     */</span></span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> onClickShowAlert(<span class="t-ty">View</span> view) {</span>
+<span class="hl">        <span class="t-com">// Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity</span></span>
+<span class="hl">        <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span> myAlertBuilder = <span class="t-kw">new</span> <span class="t-ty">AlertDialog</span>.<span class="t-ty">Builder</span>(<span class="t-ty">MainActivity</span>.<span class="t-kw">this</span>);</span>
+<span class="hl">        <span class="t-com">// Définir le titre et le message de la boîte de dialogue.</span></span>
+<span class="hl">        myAlertBuilder.setTitle(getString(<span class="t-ty">R</span>.string.alert_title));</span>
+<span class="hl">        myAlertBuilder.setMessage(getString(<span class="t-ty">R</span>.string.alert_message));</span>
+<span class="hl">        <span class="t-com">// Ajouter les boutons de la boîte de dialogue.</span></span>
+<span class="hl">        myAlertBuilder.setPositiveButton(getString(<span class="t-ty">R</span>.string.ok_button), <span class="t-kw">new</span></span>
+<span class="hl">                <span class="t-ty">DialogInterface</span>.<span class="t-ty">OnClickListener</span>() {</span>
+<span class="hl">                    <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">DialogInterface</span> dialog, <span class="t-kw">int</span> which) {</span>
+<span class="hl">                        <span class="t-com">// L'utilisateur a cliqué sur le bouton OK.</span></span>
+<span class="hl">                        <span class="t-ty">Toast</span>.makeText(getApplicationContext(), getString(<span class="t-ty">R</span>.string.pressed_ok),</span>
+<span class="hl">                                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</span>
+<span class="hl">                    }</span>
+<span class="hl">                });</span>
+<span class="hl">        myAlertBuilder.setNegativeButton(getString(<span class="t-ty">R</span>.string.cancel_button), <span class="t-kw">new</span></span>
+<span class="hl">                <span class="t-ty">DialogInterface</span>.<span class="t-ty">OnClickListener</span>() {</span>
+<span class="hl">                    <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">DialogInterface</span> dialog, <span class="t-kw">int</span> which) {</span>
+<span class="hl">                        <span class="t-com">// L'utilisateur a annulé la boîte de dialogue.</span></span>
+<span class="hl">                        <span class="t-ty">Toast</span>.makeText(getApplicationContext(), getString(<span class="t-ty">R</span>.string.pressed_cancel),</span>
+<span class="hl">                                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</span>
+<span class="hl">                    }</span>
+<span class="hl">                });</span>
+<span class="hl">        <span class="t-com">// Créer et afficher l'AlertDialog.</span></span>
+<span class="hl">        myAlertBuilder.show();</span>
+<span class="hl">    }</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  </div>
+  <div class="tabpanel" id="tp6-frag" role="tabpanel" aria-labelledby="tab-tp6-frag" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate/app/src/main/java/com/example/pickerfordate/DatePickerFragment.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.pickerfordate;
+
+<span class="t-kw">import</span> android.app.<span class="t-ty">DatePickerDialog</span>;
+<span class="t-kw">import</span> android.app.<span class="t-ty">Dialog</span>;
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">DatePicker</span>;
+
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">NonNull</span>;
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">Nullable</span>;
+<span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;
+
+<span class="t-kw">import</span> java.util.<span class="t-ty">Calendar</span>;
+
+<span class="t-com">/**</span>
+<span class="t-com"> * Fragment qui affiche le sélecteur de date dans une boîte de dialogue.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">DatePickerFragment</span> <span class="t-kw">extends</span> <span class="t-ty">DialogFragment</span>
+        <span class="t-kw">implements</span> <span class="t-ty">DatePickerDialog</span>.<span class="t-ty">OnDateSetListener</span> {
+
+    <span class="t-ann">@NonNull</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-ty">Dialog</span> onCreateDialog(<span class="t-ann">@Nullable</span> <span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-com">// Utiliser la date actuelle comme date par défaut dans le sélecteur.</span>
+        <span class="t-kw">final</span> <span class="t-ty">Calendar</span> c = <span class="t-ty">Calendar</span>.getInstance();
+        <span class="t-kw">int</span> year = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">YEAR</span>);
+        <span class="t-kw">int</span> month = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">MONTH</span>);
+        <span class="t-kw">int</span> day = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">DAY_OF_MONTH</span>);
+
+        <span class="t-com">// Créer une nouvelle instance de DatePickerDialog et la renvoyer.</span>
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">DatePickerDialog</span>(requireActivity(), <span class="t-kw">this</span>, year, month, day);
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> onDateSet(<span class="t-ty">DatePicker</span> datePicker, <span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
+        <span class="t-com">// Récupère l'Activity hôte et lui transmet la date choisie</span>
+        <span class="t-ty">MainActivity</span> activity = (<span class="t-ty">MainActivity</span>) requireActivity();
+        activity.processDatePickerResult(year, month, day);
+    }
+}</code></pre></figure>
+  </div>
+  <div class="tabpanel" id="tp6-picker" role="tabpanel" aria-labelledby="tab-tp6-picker" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">PickerForDate/app/src/main/java/com/example/pickerfordate/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.pickerfordate;
+
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">Toast</span>;
+
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+<span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;
+<span class="t-kw">import</span> androidx.core.graphics.<span class="t-ty">Insets</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">ViewCompat</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowCompat</span>;
+<span class="t-kw">import</span> androidx.core.view.<span class="t-ty">WindowInsetsCompat</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+        <span class="t-ty">WindowCompat</span>.enableEdgeToEdge(getWindow());
+        setContentView(<span class="t-ty">R</span>.layout.activity_main);
+        <span class="t-ty">ViewCompat</span>.setOnApplyWindowInsetsListener(findViewById(<span class="t-ty">R</span>.id.main), (v, insets) -&gt; {
+            <span class="t-ty">Insets</span> systemBars = insets.getInsets(<span class="t-ty">WindowInsetsCompat</span>.<span class="t-ty">Type</span>.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            <span class="t-kw">return</span> insets;
+        });
+    }
+
+<span class="hl">    <span class="t-com">/**</span></span>
+<span class="hl"><span class="t-com">     * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.</span></span>
+<span class="hl"><span class="t-com">     */</span></span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {</span>
+<span class="hl">        <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span></span>
+<span class="hl">        <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();</span>
+<span class="hl">        newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));</span>
+<span class="hl">    }</span>
+<span class="hl"></span>
+<span class="hl">    <span class="t-com">/**</span></span>
+<span class="hl"><span class="t-com">     * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.</span></span>
+<span class="hl"><span class="t-com">     */</span></span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> processDatePickerResult(<span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {</span>
+<span class="hl">        <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span></span>
+<span class="hl">        <span class="t-ty">String</span> day_string = <span class="t-ty">Integer</span>.toString(day);</span>
+<span class="hl">        <span class="t-ty">String</span> year_string = <span class="t-ty">Integer</span>.toString(year);</span>
+<span class="hl">        <span class="t-ty">String</span> dateMessage = (month_string +</span>
+<span class="hl">                <span class="t-str">"/"</span> + day_string + <span class="t-str">"/"</span> + year_string);</span>
+<span class="hl"></span>
+<span class="hl">        <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, getString(<span class="t-ty">R</span>.string.date) + dateMessage,</span>
+<span class="hl">                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</span>
+<span class="hl">    }</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/develop/ui/views/components/appbar/setting-up?hl=fr" target="_blank" rel="noopener">Ajouter et configurer la barre d'application</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/menus?hl=fr" target="_blank" rel="noopener">Menus</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/dialogs?hl=fr" target="_blank" rel="noopener">Boîtes de dialogue</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/pickers?hl=fr" target="_blank" rel="noopener">Sélecteurs de date et d'heure</a>.</li>
+  </ul>
+</section>
+    <nav class="stepnav" aria-label="Navigation entre les étapes">
+      <a class="btn ghost" id="prev" href="#"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Retour</a>
+      <a class="btn" id="next" href="#etape-2"><span id="nextLabel">Suivant</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </nav>
+  </div>
+</div>
+</main>
+
+<footer class="gutter">
+  <div class="wrap">
+    <span>Préparé par Medoune Massaly · Master 1 Génie Logiciel · UASZ · Enseignant : M. Assane Gueye</span>
+    <span>Code vérifié sur l'émulateur Pixel 8 · Android 14 (API 34)</span>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

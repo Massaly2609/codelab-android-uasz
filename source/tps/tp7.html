@@ -1,0 +1,1287 @@
+<!--META
+{
+  "id": "tp7",
+  "num": 7,
+  "slug": "tp7-recyclerview",
+  "title": "RecyclerView",
+  "h1": "RecyclerView : afficher une liste défilante et la rendre interactive",
+  "lede": "Vous créez une application qui affiche une longue liste de mots avec une RecyclerView : les données, un adaptateur et son ViewHolder, un LayoutManager. Puis vous rendez la liste interactive : un appui marque un mot, et le bouton d'action flottant en ajoute de nouveaux.",
+  "summary": "Une liste de mots avec RecyclerView : packages model, data et adapter, adaptateur et ViewHolder, View Binding, clic sur un élément et ajout avec le FAB.",
+  "chips": ["RecyclerView", "Adapter", "ViewHolder", "LayoutManager", "View Binding", "FAB"],
+  "pills": ["Java", "Leçon 4.5"],
+  "level": "Intermédiaire",
+  "result_img": "images/tp7/apercu.png",
+  "result_alt": "L'application RecyclerView : des mots marqués Clicked! et des mots + Word ajoutés en bas de la liste",
+  "result_text": "Une liste de vingt mots qui défile ; toucher un mot le marque « Clicked! », et le bouton + ajoute « + Word 20 », « + Word 21 »… en bas de la liste.",
+  "result_note": "Projet : <code>RecyclerView</code> (modèle Basic Views Activity), puis une application de recettes pour le compte rendu",
+  "goals": [
+    "Afficher des éléments dans une liste défilante avec la classe <code>RecyclerView</code>.",
+    "Expliquer le rôle de l'adaptateur (<code>Adapter</code>), du <code>ViewHolder</code> et du <code>LayoutManager</code>.",
+    "Ajouter dynamiquement des éléments à la <code>RecyclerView</code>.",
+    "Déclencher une action quand l'utilisateur touche un élément précis.",
+    "Afficher un bouton d'action flottant (FAB) et réagir à un appui.",
+    "Accéder aux vues avec View Binding (liaison de vues)."
+  ],
+  "diagram": "recycler",
+  "diagram_title": "Données, Adapter, ViewHolder et RecyclerView"
+}
+-->
+
+<!-- ================================================================== 1 -->
+<section class="step" data-title="Avant de commencer" data-min="5">
+  <p>Presque toutes les applications que vous utilisez contiennent au moins une liste : l'historique des appels, les contacts, le fil d'un réseau social. Certaines affichent de simples lignes de texte, d'autres des fiches avec texte et images. Afficher une liste de données est l'une des tâches d'interface les plus courantes sous Android.</p>
+  <p>Android fournit <strong>RecyclerView</strong> pour cela. Elle reste efficace même avec de très longues listes, car elle <strong>réutilise</strong> (<em>recycle</em>) les vues qui ne sont plus à l'écran : quand un élément sort de l'écran, sa vue est remplie avec le contenu de l'élément qui s'apprête à apparaître. Le défilement reste fluide et le processeur travaille beaucoup moins.</p>
+  <!--DIAGRAM name="recycler"-->
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Analogie</p>
+    <p>Pensez à un tapis roulant de sushis. Le restaurant ne fabrique pas une assiette par plat servi dans la journée : les assiettes vides (les vues) reviennent en cuisine et repartent garnies d'un autre plat (les données).</p>
+  </div></div>
+
+  <h3>Ce que vous allez faire</h3>
+  <ul>
+    <li>Créer une application qui affiche une liste défilante de mots avec une <code>RecyclerView</code>, et associer un comportement au clic sur les éléments.</li>
+    <li>Utiliser le bouton d'action flottant (FAB, <em>Floating Action Button</em>) pour ajouter des mots. Réservez le FAB à l'action principale de l'écran.</li>
+  </ul>
+  <div class="phones">
+    <!--IMG src="images/tp7/liste-mots.png" alt="La liste Word 0 à Word 16 affichée par la RecyclerView" caption="La liste de mots" phone width="190"-->
+    <!--IMG src="images/tp7/apercu.png" alt="Des mots Clicked! et des mots + Word ajoutés" caption="Mots cliqués et mots ajoutés" phone width="190"-->
+  </div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Créer et exécuter une application dans Android Studio (<a href="tp1-hello-world.html">TP 1</a>).</li>
+    <li>Modifier un layout en XML et accéder aux vues depuis Java ; créer des ressources de chaînes ; ajouter un gestionnaire de clic ; afficher un Toast (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Démarrer une Activity avec un Intent et des extras (<a href="tp3-activities-intents.html">TP 3</a>), pour le compte rendu.</li>
+    <li>Créer une icône avec Image Asset Studio (<a href="tp6-menus-selecteurs.html">TP 6</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-title="Créer le projet RecyclerView" data-min="20">
+  <h3>Préparation</h3>
+  <p>Comme aux TP précédents, vérifiez que la nouvelle interface est activée : <strong>Customize &gt; All settings…</strong> depuis la fenêtre d'accueil, ou <strong>File &gt; Settings</strong> depuis un projet, puis <strong>Appearance &amp; Behavior &gt; New UI</strong>.</p>
+
+  <h3>1.1 Créer le projet et le layout</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>RecyclerView</code>, modèle <strong>Basic Views Activity</strong>, langage <strong>Java</strong>, <strong>Minimum SDK</strong> API 24. Enregistrez-le dans <code>LABS</code>.</li>
+  </ol>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Connexion Internet pour la première synchronisation</p>
+    <p>Ce modèle utilise des bibliothèques que vos projets précédents n'avaient pas (Navigation, View Binding). Gradle les télécharge à la première synchronisation : restez connecté jusqu'à la fin de la barre de progression. La bibliothèque View Binding est déjà dans le cache de votre PC.</p>
+  </div></div>
+  <ol class="steps-list" start="2">
+    <li>Ouvrez <code>themes.xml</code>, remplacez le parent du thème par <code>Theme.Material3.Light.NoActionBar</code>, puis supprimez <code>themes.xml (night)</code>. L'application aura le même aspect pour tous, même en mode sombre.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/values/themes.xml" mark="NoActionBar"-->
+<!-- NoActionBar : la barre d'application est fournie par la Toolbar du layout -->
+<style name="Base.Theme.RecyclerView" parent="Theme.Material3.Light.NoActionBar">
+  <!--/SNIP-->
+  <p>Le modèle fournit un FAB et une barre d'application dans <code>activity_main.xml</code>, et un layout séparé pour le contenu, <code>content_main.xml</code>. Il utilise aussi la bibliothèque <strong>Navigation</strong>, inutile ici. Supprimez-la :</p>
+  <ol class="steps-list" start="3">
+    <li>Supprimez le dossier <strong>res &gt; navigation</strong>.</li>
+    <li>Supprimez <code>FirstFragment.java</code>, <code>SecondFragment.java</code>, <code>fragment_first.xml</code> et <code>fragment_second.xml</code>.</li>
+    <li>Dans <code>content_main.xml</code>, remplacez la balise <code>&lt;fragment&gt;</code> (ou <code>&lt;androidx.fragment.app.FragmentContainerView&gt;</code>) par un <code>TextView</code> qui affiche « Hello World » :</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/content_main.xml" mark="<TextView|Hello World"-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+    <!-- Remplace le Fragment de la bibliothèque Navigation -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Hello World"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+  <!--/SNIP-->
+  <ol class="steps-list" start="6">
+    <li>Dans <code>build.gradle.kts (Module :app)</code>, supprimez les deux dépendances Navigation, puis cliquez sur <strong>Sync Now</strong> :</li>
+  </ol>
+  <!--SNIP lang="kts" title="app/build.gradle.kts (lignes à SUPPRIMER du bloc dependencies)"-->
+implementation(libs.navigation.fragment)
+implementation(libs.navigation.ui)
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>L'énoncé écrit ces lignes en Groovy (<code>implementation libs.navigation.fragment</code>, dans <code>build.gradle</code>). Votre Android Studio génère des scripts Kotlin (<code>build.gradle.kts</code>) : les mêmes lignes s'écrivent avec des parenthèses.</p>
+  </div></div>
+  <ol class="steps-list" start="7">
+    <li>Une fois la synchronisation terminée, nettoyez <code>MainActivity.java</code>. Supprimez les <code>import androidx.navigation.*</code>, la variable <code>appBarConfiguration</code>, les appels à <code>NavController</code> / <code>NavigationUI</code> dans <code>onCreate()</code>, la méthode <code>onSupportNavigateUp()</code>, et toute ligne restée en rouge à cause de Navigation. Il reste :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (après nettoyage)" mark="ActivityMainBinding.inflate|setSupportActionBar|binding.fab"-->
+package com.example.recyclerview;
+
+import android.os.Bundle;
+
+import com.google.android.material.snackbar.Snackbar;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.view.View;
+
+import com.example.recyclerview.databinding.ActivityMainBinding;
+
+import android.view.Menu;
+import android.view.MenuItem;
+
+public class MainActivity extends AppCompatActivity {
+
+    private ActivityMainBinding binding;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        setSupportActionBar(binding.toolbar);
+
+        binding.fab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
+                        .setAnchorView(R.id.fab)
+                        .setAction("Action", null).show();
+            }
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        // Inflate the menu; this adds items to the action bar if it is present.
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        // Handle action bar item clicks here. The action bar will
+        // automatically handle clicks on the Home/Up button, so long
+        // as you specify a parent activity in AndroidManifest.xml.
+        int id = item.getItemId();
+
+        //noinspection SimplifiableIfStatement
+        if (id == R.id.action_settings) {
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+}
+  <!--/SNIP-->
+  <p class="small">Si votre modèle contient en plus des lignes <code>EdgeToEdge</code> / <code>WindowCompat</code>, gardez-les. Les chaînes des Fragments supprimés (<code>first_fragment_label</code>, <code>lorem_ipsum</code>…) peuvent rester dans <code>strings.xml</code> ou être supprimées.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Supprimer les fichiers de navigation sans nettoyer <code>MainActivity</code> ou <code>content_main.xml</code>. Le build échoue avec <code>Cannot resolve symbol 'NavController'</code> ou <code>resource navigation/nav_graph not found</code>. Utilisez <strong>Build &gt; Rebuild Project</strong> et corrigez chaque erreur signalée.</p>
+  </div></div>
+  <ol class="steps-list" start="8">
+    <li>Exécutez l'application : le titre <strong>RecyclerView</strong> et le texte « Hello World » s'affichent.</li>
+  </ol>
+  <!--IMG src="images/tp7/hello-world.png" alt="L'application RecyclerView : barre de titre RecyclerView et Hello World au centre" caption="Le projet nettoyé (ici avec l'icône + du FAB de l'étape 4)" phone width="230"-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet compile sans aucune référence à Navigation ; l'écran affiche « Hello World » sous la barre « RecyclerView ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-title="Créer les données" data-min="15">
+  <p>Avant d'afficher une liste, il faut des données. Dans une vraie application, elles viendraient du stockage interne (fichier, SQLite, préférences), d'une autre application (Contacts, Photos) ou d'Internet. Ici, vous les créez dans le code ; le stockage des données est traité aux TP 8 à 11.</p>
+  <p>Le code est rangé en plusieurs <strong>packages</strong>, regroupés par fonctionnalité : un code organisé est plus facile à comprendre, à maintenir et à étendre.</p>
+  <h3>Qu'est-ce qu'un package ?</h3>
+  <ol class="steps-list">
+    <li>Dans la fenêtre <strong>Project</strong> (vue Android), dépliez <strong>app &gt; java</strong>. Vous voyez trois packages : <code>com.example.recyclerview</code> pour votre code, et deux pour les tests, <code>(androidTest)</code> et <code>(test)</code>.</li>
+    <li>Le nom d'un package est composé de plusieurs mots séparés par des points.</li>
+  </ol>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Votre nom de package</p>
+    <p>Le guide suit l'énoncé : <code>com.example.recyclerview</code>. Si vous avez gardé votre préfixe des TP précédents (<code>sn.uasz.massaly.recyclerview</code>), remplacez-le partout, y compris dans les lignes <code>package</code> et <code>import</code>.</p>
+  </div></div>
+
+  <h3>1.2.1 Le package model</h3>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur <strong>app &gt; java &gt; com.example.recyclerview</strong>, puis <strong>New &gt; Package</strong>.</li>
+    <li>Le préfixe proposé reprend le package cliqué. Les noms de packages ne créent pas de vraie hiérarchie, mais un préfixe commun montre la relation.</li>
+    <li>Ajoutez <code>model</code> à la fin : <code>com.example.recyclerview.model</code>. On appelle souvent <em>model</em> les classes qui représentent les données.</li>
+    <li>Appuyez sur <kbd>Entrée</kbd> : le package apparaît sous le package racine.</li>
+  </ol>
+
+  <h3>1.2.2 La classe Word</h3>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur le package <code>model</code>, puis <strong>New &gt; Java Class</strong>.</li>
+    <li>Choisissez <strong>Class</strong> et saisissez le nom <code>Word</code>.</li>
+    <li>Une instance de <code>Word</code> représente un mot : un constructeur l'initialise, un accesseur le renvoie pour l'affichage, et un mutateur, utile à la tâche 3, le modifie.</li>
+  </ol>
+  <!--SNIP lang="java" title="model/Word.java"-->
+package com.example.recyclerview.model;
+
+// Classe de données : représente un mot de la liste
+public class Word {
+    private String mWord;   // Le texte du mot
+
+    // Constructeur : initialise le mot
+    public Word(String word) {
+        this.mWord = word;
+    }
+
+    // Mutateur : modifie le mot (utilisé lors d'un clic)
+    public void setWord(String word) {
+        this.mWord = word;
+    }
+
+    // Accesseur : renvoie le mot pour l'affichage
+    public String getWord() {
+        return mWord;
+    }
+}
+  <!--/SNIP-->
+  <p class="small">Une classe de données simple, aussi appelée POJO (<em>Plain Old Java Object</em>) : attribut privé, accesseur et mutateur, comme en Java classique.</p>
+
+  <h3>1.2.3 La source de données</h3>
+  <p>Le reste de l'application ne doit pas se soucier de la provenance ni du format d'origine des données. On isole donc leur préparation dans une classe <code>DataSource</code>, dans un package <code>data</code> séparé.</p>
+  <ol class="steps-list">
+    <li>Créez le package <code>com.example.recyclerview.data</code> (clic droit sur le package racine, <strong>New &gt; Package</strong>).</li>
+    <li>Dans ce package, créez la classe <code>DataSource</code>, avec un constructeur vide <code>public DataSource() {}</code>.</li>
+    <li>Ajoutez une méthode <code>loadWords()</code> de type de retour <code>LinkedList&lt;Word&gt;</code> qui crée 20 mots, de « Word 0 » à « Word 19 » :</li>
+  </ol>
+  <!--SNIP lang="java" title="data/DataSource.java" mark="addLast"-->
+package com.example.recyclerview.data;
+
+import com.example.recyclerview.model.Word;
+
+import java.util.LinkedList;
+
+// Source de données : isole la provenance des données du reste de l'application
+public class DataSource {
+
+    public DataSource() {}
+
+    // Renvoie la liste initiale de mots ("Word 0" à "Word 19")
+    public LinkedList<Word> loadWords() {
+        // Remplir la liste avec les données initiales
+        LinkedList<Word> wordList = new LinkedList<>();
+        for (int i = 0; i < 20; i++) {
+            wordList.addLast(new Word("Word " + i));
+        }
+        return wordList;
+    }
+}
+  <!--/SNIP-->
+  <p>Si demain les mots viennent d'une base de données ou d'un serveur, seule cette classe changera : <code>MainActivity</code> et l'adaptateur appelleront toujours <code>loadWords()</code>. C'est la <strong>séparation des responsabilités</strong>.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les packages <code>model</code> et <code>data</code> existent, avec <code>Word</code> et <code>DataSource</code> ; le projet compile.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-title="Changer l'icône du FAB" data-min="5">
+  <p>Le FAB servira à ajouter un mot. Le modèle en fournit déjà un ; changez son icône, comme au TP 6 :</p>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur <strong>res &gt; drawable</strong>, puis <strong>New &gt; Image Asset</strong>.</li>
+    <li>Dans <strong>Icon Type</strong>, choisissez <strong>Action Bar and Tab Icons</strong>.</li>
+    <li>Dans <strong>Name</strong>, remplacez <code>ic_action_name</code> par <code>ic_add_for_fab</code>.</li>
+    <li>Cliquez sur l'image à côté de <strong>Clip Art</strong> et choisissez le signe plus (« add »).</li>
+    <li>Dans <strong>Theme</strong>, choisissez <strong>HOLO_DARK</strong>, puis <strong>Next</strong> et <strong>Finish</strong>.</li>
+    <li>Dans <code>activity_main.xml</code>, remplacez l'icône du bouton flottant :</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/activity_main.xml (FloatingActionButton)" mark="ic_add_for_fab"-->
+<com.google.android.material.floatingactionbutton.FloatingActionButton
+    android:id="@+id/fab"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|end"
+    android:layout_marginEnd="@dimen/fab_margin"
+    android:layout_marginBottom="16dp"
+    app:srcCompat="@drawable/ic_add_for_fab" />
+  <!--/SNIP-->
+  <p class="small">Avec Material 3, le FAB teinte son icône à la couleur du thème : le + blanc d'HOLO_DARK s'affiche en violet foncé sur fond lilas.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le FAB affiche un + (capture de l'étape 2). Il affiche encore la Snackbar du modèle : son action change à l'étape 10.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-title="Ajouter la RecyclerView au layout" data-min="10">
+  <p>Une RecyclerView repose sur plusieurs pièces qui se partagent le travail (voir le schéma de l'étape 1) :</p>
+  <ul>
+    <li><strong>les données</strong> : fournies par <code>DataSource</code> (des objets <code>Word</code>) ;</li>
+    <li><strong>la RecyclerView</strong> : la liste défilante qui contient les éléments ;</li>
+    <li><strong>le layout d'un élément</strong> : tous les éléments ont la même apparence ;</li>
+    <li><strong>le gestionnaire de mise en page</strong> (<code>RecyclerView.LayoutManager</code>) : il organise les vues, verticalement, horizontalement ou en grille. Ici, un <code>LinearLayoutManager</code> vertical ;</li>
+    <li><strong>l'adaptateur</strong> (<code>RecyclerView.Adapter</code>) : il connecte les données à la RecyclerView en les plaçant dans des <code>RecyclerView.ViewHolder</code> ;</li>
+    <li><strong>le ViewHolder</strong> : il garde les références des vues nécessaires pour afficher un élément.</li>
+  </ul>
+  <p>Vous allez, dans l'ordre : ajouter la RecyclerView à <code>content_main.xml</code> ; créer le layout d'un élément, <code>wordlist_item.xml</code> ; créer l'adaptateur <code>WordListAdapter</code> et son <code>WordViewHolder</code> ; remplir les vues avec les données ; relier la RecyclerView à l'adaptateur dans <code>onCreate()</code>.</p>
+
+  <h3>2.1 Modifier content_main.xml</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <code>content_main.xml</code> et supprimez le <code>TextView</code> « Hello World ».</li>
+    <li>Dans la <strong>Palette</strong>, sélectionnez <strong>Containers</strong> et cherchez <strong>RecyclerView</strong>.</li>
+    <li>Faites glisser une RecyclerView dans le layout.</li>
+    <li>Si la fenêtre <strong>Add Project Dependency</strong> s'affiche, lisez-la puis cliquez sur <strong>OK</strong>. Sinon, rien à faire : la bibliothèque Material fournit déjà RecyclerView.</li>
+    <li>Réglez <code>layout_width</code> et <code>layout_height</code> sur <code>match_constraint</code> (<code>0dp</code>) et contraignez la RecyclerView aux quatre bords du parent.</li>
+    <li>Donnez-lui l'identifiant <code>recyclerview</code>.</li>
+    <li>En mode <strong>Code</strong>, ajoutez le gestionnaire de mise en page : <code>app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"</code>.</li>
+    <li>Ajoutez une barre de défilement verticale : <code>android:scrollbars="vertical"</code>.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/content_main.xml" mark="RecyclerView$|@+id/recyclerview|0dp|layoutManager|scrollbars"-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+    <!-- Liste défilante qui occupe tout l'espace du contenu -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerview"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scrollbars="vertical"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+  <!--/SNIP-->
+  <p class="small">Déclarer le LayoutManager en XML évite de l'écrire en Java avec <code>recyclerView.setLayoutManager(new LinearLayoutManager(this))</code>. Les deux approches sont équivalentes.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier le LayoutManager, en XML comme en Java. La RecyclerView reste vide, sans erreur de compilation ; seul Logcat affiche <code>No layout manager attached; skipping layout</code>.</p>
+  </div></div>
+  <ol class="steps-list" start="9">
+    <li>Exécutez l'application. L'écran est vide : c'est normal, il n'y a pas encore d'adaptateur.</li>
+  </ol>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>L'application démarre avec une zone de contenu vide sous la barre d'application.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-title="Le layout d'un élément et son style" data-min="10">
+  <h3>2.2 Le layout d'un élément</h3>
+  <p>L'adaptateur a besoin du layout d'un élément, le même pour tous. Il est défini dans un fichier à part, car l'adaptateur l'utilise indépendamment de la RecyclerView.</p>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur <strong>app &gt; res &gt; layout</strong>, puis <strong>New &gt; Layout Resource File</strong>.</li>
+    <li>Nommez le fichier <code>wordlist_item</code> et choisissez <code>LinearLayout</code> comme <strong>Root element</strong>.</li>
+    <li>Donnez au <code>LinearLayout</code> : <code>layout_width="match_parent"</code>, <code>layout_height="wrap_content"</code>, <code>orientation="vertical"</code>, <code>padding="6dp"</code>.</li>
+  </ol>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Laisser <code>android:layout_height="match_parent"</code>, la valeur par défaut, sur la racine du layout d'élément. Chaque élément occupe alors tout l'écran : on ne voit qu'un mot à la fois.</p>
+  </div></div>
+  <ol class="steps-list" start="4">
+    <li>Ajoutez un <code>TextView</code> d'identifiant <code>word_title</code> : <code>layout_width="match_parent"</code>, <code>layout_height="wrap_content"</code>, <code>textSize="24sp"</code>, <code>textStyle="bold"</code>.</li>
+  </ol>
+
+  <h3>2.3 Extraire un style</h3>
+  <p>Un <strong>style</strong> regroupe des attributs d'affichage partagés par plusieurs éléments. Le plus simple est de l'extraire d'un élément existant :</p>
+  <ol class="steps-list">
+    <li>Dans <code>wordlist_item.xml</code>, faites un clic droit sur le <code>TextView</code>, puis <strong>Refactor &gt; Style…</strong>.</li>
+    <li>Nommez le style <code>word_title</code>, laissez les autres options cochées, cochez <strong>Launch 'Use Style Where Possible'</strong>, puis <strong>OK</strong>.</li>
+    <li>Quand Android Studio le demande, appliquez le style à tout le projet (<strong>Whole Project</strong>).</li>
+    <li>Ouvrez <strong>res &gt; values &gt; styles.xml</strong>, créé s'il n'existait pas, et examinez le style.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/values/styles.xml"-->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="word_title">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>
+  <!--/SNIP-->
+  <p>Le <code>TextView</code> utilise maintenant le style au lieu des attributs individuels :</p>
+  <!--SNIP lang="xml" title="res/layout/wordlist_item.xml" mark="style="-->
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="6dp">
+
+    <!-- Les attributs d'affichage sont regroupés dans le style word_title -->
+    <TextView
+        android:id="@+id/word_title"
+        style="@style/word_title" />
+
+</LinearLayout>
+  <!--/SNIP-->
+  <p class="small">Modifier le style modifie d'un coup tous les éléments qui l'utilisent.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><code>wordlist_item.xml</code> contient un <code>TextView</code> <code>word_title</code> qui utilise <code>@style/word_title</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-title="L'adaptateur et son ViewHolder" data-min="20">
+  <p>Un <strong>adaptateur</strong> relie des données aux vues d'une liste. Pour cela, il passe par un <strong>ViewHolder</strong>, qui décrit la vue d'un élément et sa position dans la RecyclerView.</p>
+
+  <h3>2.4 Créer l'adaptateur</h3>
+  <ol class="steps-list">
+    <li>Créez le package <code>com.example.recyclerview.adapter</code>.</li>
+    <li>Dans ce package, créez la classe <code>WordListAdapter</code>.</li>
+    <li>Donnez-lui cette signature et importez <code>androidx.recyclerview.widget.RecyclerView</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="adapter/WordListAdapter.java"-->
+public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordViewHolder> {}
+  <!--/SNIP-->
+  <p><code>WordListAdapter</code> étend l'adaptateur générique de RecyclerView, paramétré par un ViewHolder propre à votre application, défini à l'intérieur de l'adaptateur. <code>WordViewHolder</code> est en rouge : il n'existe pas encore.</p>
+  <ol class="steps-list" start="4">
+    <li>Cliquez sur le nom de la classe, puis sur l'ampoule rouge (ou <kbd>Alt</kbd>+<kbd>Entrée</kbd>) et choisissez <strong>Implement methods</strong>.</li>
+    <li>Sélectionnez les trois méthodes, <code>onCreateViewHolder()</code>, <code>onBindViewHolder()</code> et <code>getItemCount()</code>, puis <strong>OK</strong>. Android Studio crée des méthodes vides.</li>
+  </ol>
+
+  <h3>2.5 Le ViewHolder</h3>
+  <ol class="steps-list">
+    <li>À l'intérieur de <code>WordListAdapter</code>, ajoutez la classe interne <code>public class WordViewHolder extends RecyclerView.ViewHolder { }</code>. Une erreur signale l'absence de constructeur.</li>
+    <li>Ajoutez-lui deux variables, le <code>TextView</code> et l'adaptateur, puis un constructeur qui récupère le <code>TextView</code> <code>word_title</code> et mémorise l'adaptateur :</li>
+  </ol>
+  <!--SNIP lang="java" title="WordListAdapter.java (classe interne)" mark="findViewById"-->
+// ViewHolder : conserve les références des vues d'un élément
+public class WordViewHolder extends RecyclerView.ViewHolder {
+    public final TextView wordItemView;     // Vue qui affiche le mot
+    final WordListAdapter mAdapter;         // Référence vers l'adaptateur
+
+    public WordViewHolder(View itemView, WordListAdapter adapter) {
+        super(itemView);                    // itemView = racine du layout de l'élément
+        wordItemView = itemView.findViewById(R.id.word_title);  // Recherche faite UNE seule fois par ViewHolder
+        this.mAdapter = adapter;
+    }
+}
+  <!--/SNIP-->
+  <p>C'est tout l'intérêt du ViewHolder : <code>findViewById()</code> n'est appelé qu'une fois, à la création de la vue, et non à chaque affichage d'un élément.</p>
+  <ol class="steps-list" start="3">
+    <li>Exécutez l'application : pas d'erreur, l'écran est toujours vide.</li>
+    <li>Dans Logcat, repérez <code>E/RecyclerView: No adapter attached; skipping layout</code>. L'adaptateur sera attaché à l'étape suivante.</li>
+  </ol>
+
+  <h3>2.6 Stocker les données dans l'adaptateur</h3>
+  <ol class="steps-list">
+    <li>Dans <code>WordListAdapter</code>, déclarez la liste : <code>private final LinkedList&lt;Word&gt; mWordList;</code>.</li>
+    <li>Ajoutez le constructeur, qui reçoit la liste de mots et l'affecte à <code>mWordList</code>.</li>
+    <li>Complétez <code>getItemCount()</code> : elle renvoie la taille du jeu de données, <code>mWordList.size()</code>.</li>
+    <li>Complétez <code>onCreateViewHolder()</code>. Le gestionnaire de mise en page l'appelle quand il n'a pas de ViewHolder à réutiliser. Elle gonfle le layout de l'élément avec un <code>LayoutInflater</code> obtenu depuis le contexte du parent, en passant <code>R.layout.wordlist_item</code>, le parent, et <code>false</code> pour <code>attachToRoot</code> : la RecyclerView ajoutera elle-même la vue au bon moment.</li>
+  </ol>
+  <!--SNIP lang="java" title="WordListAdapter.java (onCreateViewHolder)" mark="inflate|false"-->
+@NonNull
+@Override
+public WordListAdapter.WordViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    // Gonfle le layout d'un élément à partir du XML
+    View adapterLayout = LayoutInflater.from(parent.getContext())
+            .inflate(R.layout.wordlist_item, parent, false);
+    // Enveloppe la vue dans un ViewHolder
+    return new WordViewHolder(adapterLayout, this);
+}
+  <!--/SNIP-->
+  <p><code>parent</code> est le groupe de vues auquel la vue sera rattachée, ici la RecyclerView. <code>viewType</code> sert quand une liste mélange plusieurs layouts d'éléments ; seules les vues d'un même type se recyclent entre elles. Ici, un seul type : vous pouvez l'ignorer.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Passer <code>true</code> comme troisième argument de <code>inflate()</code>. L'application plante avec <code>IllegalStateException: The specified child already has a parent</code> : la vue est ajoutée deux fois.</p>
+  </div></div>
+  <ol class="steps-list" start="5">
+    <li>Complétez <code>onBindViewHolder()</code>. Elle reçoit un ViewHolder et la position de l'élément ; elle récupère le <code>Word</code> à cette position et met son texte dans le <code>TextView</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="WordListAdapter.java (onBindViewHolder)" mark="mWordList.get|setText"-->
+@Override
+public void onBindViewHolder(@NonNull WordListAdapter.WordViewHolder holder, int position) {
+    Word mCurrent = mWordList.get(position);    // Donnée à afficher à cette position
+    holder.wordItemView.setText(mCurrent.getWord());   // Remplit la vue recyclée
+}
+  <!--/SNIP-->
+  <p class="small"><code>onCreateViewHolder()</code> est appelée peu souvent : pour les vues visibles, plus quelques-unes. <code>onBindViewHolder()</code> est appelée chaque fois qu'un élément apparaît : elle doit rester rapide.</p>
+  <p>L'adaptateur complet à ce stade :</p>
+  <!--SNIP lang="java" title="adapter/WordListAdapter.java"-->
+package com.example.recyclerview.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.recyclerview.R;
+import com.example.recyclerview.model.Word;
+
+import java.util.LinkedList;
+
+public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordViewHolder> {
+
+    private final LinkedList<Word> mWordList;   // Données affichées par la liste
+
+    public WordListAdapter(LinkedList<Word> mWordList) {
+        this.mWordList = mWordList;
+    }
+
+    /**
+     * Crée de nouvelles vues
+     * (appelée par le gestionnaire de mise en page "LayoutManager")
+     */
+    @NonNull
+    @Override
+    public WordListAdapter.WordViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        // Créer une nouvelle vue
+        View adapterLayout = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.wordlist_item, parent, false);
+        return new WordViewHolder(adapterLayout, this);
+    }
+
+    /**
+     * Remplace le contenu d'une vue
+     * (appelée par le gestionnaire de mise en page "LayoutManager")
+     */
+    @Override
+    public void onBindViewHolder(@NonNull WordListAdapter.WordViewHolder holder, int position) {
+        Word mCurrent = mWordList.get(position);    // Donnée à afficher à cette position
+        holder.wordItemView.setText(mCurrent.getWord());
+    }
+
+    /**
+     * Renvoie la taille du jeu de données
+     * (appelée par le gestionnaire de mise en page "LayoutManager")
+     */
+    @Override
+    public int getItemCount() {
+        return mWordList.size();
+    }
+
+    // ViewHolder : conserve les références des vues d'un élément
+    public class WordViewHolder extends RecyclerView.ViewHolder {
+        public final TextView wordItemView;     // Vue qui affiche le mot
+        final WordListAdapter mAdapter;         // Référence vers l'adaptateur
+
+        public WordViewHolder(View itemView, WordListAdapter adapter) {
+            super(itemView);
+            wordItemView = itemView.findViewById(R.id.word_title);
+            this.mAdapter = adapter;
+        }
+    }
+}
+  <!--/SNIP-->
+  <ol class="steps-list" start="6">
+    <li>Exécutez l'application pour vérifier qu'il n'y a pas d'erreur.</li>
+  </ol>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet compile ; l'écran est encore vide, et Logcat signale toujours <em>No adapter attached</em>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-title="Relier la RecyclerView dans MainActivity" data-min="10">
+  <p>Il reste à assembler les pièces dans <code>MainActivity</code>.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity</code>.</li>
+    <li>Ajoutez deux variables membres, la liste de mots et l'adaptateur :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java"-->
+private LinkedList<Word> mWordList;    // Données de la liste (partagées avec le FAB)
+private WordListAdapter mAdapter;      // Adaptateur de la RecyclerView
+  <!--/SNIP-->
+  <p>Pour atteindre la RecyclerView, vous n'utilisez pas <code>findViewById()</code>, mais la <strong>liaison de vues</strong> (<em>View Binding</em>), déjà utilisée par le modèle. Une fois activée, elle génère une classe de liaison par layout XML, avec une référence directe vers chaque vue qui a un identifiant : moins de code répétitif, pas de transtypage, et pas de <code>null</code> si l'identifiant n'existe pas. Vérifiez qu'elle est activée dans <code>build.gradle.kts (Module :app)</code> :</p>
+  <!--SNIP lang="kts" title="app/build.gradle.kts" mark="viewBinding"-->
+android {
+    // ...
+    buildFeatures {
+        viewBinding = true    // Génère ActivityMainBinding, ContentMainBinding, etc.
+    }
+}
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>En Groovy, l'énoncé écrit <code>viewBinding true</code> ; en Kotlin DSL, c'est <code>viewBinding = true</code>. Pour <code>activity_main.xml</code>, la classe générée s'appelle <code>ActivityMainBinding</code> : nom du fichier en PascalCase suivi de <code>Binding</code>.</p>
+  </div></div>
+  <ol class="steps-list" start="3">
+    <li>La RecyclerView est dans <code>content_main.xml</code>, inclus par une balise <code>&lt;include&gt;</code>. View Binding ne voit les vues d'un layout inclus que si la balise <code>&lt;include&gt;</code> a un identifiant. Dans <code>activity_main.xml</code>, ajoutez-lui l'identifiant <code>content_main</code> :</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/activity_main.xml" mark="@+id/content_main"-->
+<include
+    android:id="@+id/content_main"
+    layout="@layout/content_main" />
+  <!--/SNIP-->
+  <p class="small">Grâce à cet identifiant, <code>binding.contentMain</code> donne accès aux vues de <code>content_main.xml</code> : <code>binding.contentMain.recyclerview</code> est la vue d'identifiant <code>recyclerview</code>.</p>
+  <ol class="steps-list" start="4">
+    <li>Dans <code>onCreate()</code>, après <code>setContentView(binding.getRoot())</code>, créez une instance de <code>DataSource</code> nommée <code>mDataSource</code>.</li>
+    <li>Appelez <code>loadWords()</code> et stockez la liste renvoyée dans <code>mWordList</code>.</li>
+    <li>Créez l'adaptateur avec cette liste et reliez-le à la RecyclerView.</li>
+    <li>La taille de la RecyclerView est fixée par le layout, pas par son contenu : passez <code>setHasFixedSize()</code> à <code>true</code>. Ce réglage améliore seulement les performances.</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)" mark="DataSource mDataSource|loadWords|new WordListAdapter|setAdapter|setHasFixedSize"-->
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+
+    binding = ActivityMainBinding.inflate(getLayoutInflater());
+    setContentView(binding.getRoot());
+
+    DataSource mDataSource = new DataSource();
+    // Charger la liste des mots
+    mWordList = mDataSource.loadWords();
+    // Créer l'adaptateur en lui passant la liste des mots
+    mAdapter = new WordListAdapter(mWordList);
+    // Relier la RecyclerView à son adaptateur.
+    // binding.contentMain.recyclerview remplace findViewById(R.id.recyclerview)
+    binding.contentMain.recyclerview.setAdapter(mAdapter);
+    // Le contenu ne change pas la taille de la RecyclerView
+    binding.contentMain.recyclerview.setHasFixedSize(true);
+
+    setSupportActionBar(binding.toolbar);
+    // ... FAB inchangé pour l'instant
+}
+  <!--/SNIP-->
+  <ol class="steps-list" start="8">
+    <li>Exécutez l'application : la liste de mots s'affiche et défile.</li>
+  </ol>
+  <!--IMG src="images/tp7/liste-mots.png" alt="Word 0 à Word 16 affichés en gras dans la RecyclerView" caption="Figure 9 : « Word 0 » à « Word 19 » affichés par la RecyclerView" phone width="230"-->
+  <p>Félicitations : votre application affiche une liste de données avec une RecyclerView et un adaptateur personnalisé. Prenez le temps de relire le code et de voir comment les pièces s'emboîtent.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les vingt mots s'affichent, la liste défile jusqu'à « Word 19 », et le message <em>No adapter attached</em> a disparu de Logcat.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-title="Réagir aux clics sur les éléments" data-min="10">
+  <p>Une liste devient utile quand on peut agir dessus. Vous attachez un gestionnaire de clic à chaque élément : un appui change le texte du mot.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>WordListAdapter</code>.</li>
+    <li>Faites implémenter <code>View.OnClickListener</code> à <code>WordViewHolder</code> : <code>public class WordViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener</code>.</li>
+    <li>Cliquez sur l'en-tête de la classe, puis sur l'ampoule rouge, et choisissez <strong>Implement methods</strong> pour générer <code>onClick()</code>.</li>
+    <li>Ajoutez ce code dans <code>onClick()</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="WordListAdapter.java (WordViewHolder.onClick)" mark="getLayoutPosition|setWord|notifyDataSetChanged"-->
+@Override
+public void onClick(View view) {
+    // Récupérer la position de l'élément cliqué
+    int mPosition = getLayoutPosition();
+    // L'utiliser pour accéder à l'élément concerné dans mWordList
+    Word element = mWordList.get(mPosition);
+    // Modifier le mot dans mWordList
+    element.setWord("Clicked! " + element.getWord());
+    mWordList.set(mPosition, element);
+    // Notifier l'adaptateur que les données ont changé,
+    // pour qu'il mette à jour la RecyclerView
+    mAdapter.notifyDataSetChanged();
+}
+  <!--/SNIP-->
+  <p class="small"><code>WordViewHolder</code> est une classe interne (non statique) de <code>WordListAdapter</code> : elle accède directement à <code>mWordList</code>. <code>setWord()</code> modifie l'objet en place, donc <code>mWordList.set(...)</code> est redondant, mais sans danger.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bonnes pratiques</p>
+    <ul>
+      <li><code>notifyDataSetChanged()</code> redessine toute la liste. Un seul élément change : <code>mAdapter.notifyItemChanged(mPosition);</code> est plus efficace et garde les animations.</li>
+      <li>Préférez <code>getBindingAdapterPosition()</code> à <code>getLayoutPosition()</code> : elle renvoie la position dans les données de l'adaptateur. Ajoutez <code>if (mPosition == RecyclerView.NO_POSITION) return;</code> pour ignorer un clic sur un élément en cours de suppression.</li>
+    </ul>
+  </div></div>
+  <ol class="steps-list" start="5">
+    <li>Reliez l'écouteur à la vue : dans le constructeur de <code>WordViewHolder</code>, sous <code>this.mAdapter = adapter;</code>, ajoutez :</li>
+  </ol>
+  <!--SNIP lang="java" title="WordListAdapter.java (constructeur de WordViewHolder)" mark="setOnClickListener"-->
+public WordViewHolder(View itemView, WordListAdapter adapter) {
+    super(itemView);
+    wordItemView = itemView.findViewById(R.id.word_title);
+    this.mAdapter = adapter;
+    itemView.setOnClickListener(this);  // Toute la ligne de l'élément devient cliquable
+}
+  <!--/SNIP-->
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier cette ligne : <code>onClick()</code> existe, mais n'est jamais appelée, et aucun clic n'a d'effet.</p>
+  </div></div>
+  <ol class="steps-list" start="6">
+    <li>Exécutez l'application. Touchez quelques mots : leur texte change.</li>
+  </ol>
+  <!--IMG src="images/tp7/mots-cliques.png" alt="Clicked! Word 1 et Clicked! Word 4 dans la liste" caption="« Word 1 » et « Word 4 » touchés" phone width="230"-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Chaque appui ajoute « Clicked! » devant le mot ; un second appui en ajoute un autre.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-title="Ajouter des mots avec le FAB" data-min="10">
+  <p>Une RecyclerView n'a pas besoin d'être statique. Dans Gmail, par exemple, le FAB sert à rédiger un e-mail. Ici, il ajoute un mot à la fin de la liste, prévient l'adaptateur, puis fait défiler la liste jusqu'au nouvel élément.</p>
+  <ol class="steps-list">
+    <li>Dans <code>onCreate()</code> de <code>MainActivity</code>, le FAB a déjà un <code>OnClickListener</code> qui affiche une Snackbar. Remplacez le contenu de sa méthode <code>onClick()</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onClick du FAB)" mark="addLast|notifyItemInserted|smoothScrollToPosition"-->
+@Override
+public void onClick(View view) {
+    int wordListSize = mWordList.size();
+    // Ajouter un nouveau mot à la fin de la liste
+    mWordList.addLast(new Word("+ Word " + wordListSize));
+    // Notifier l'adaptateur qu'un élément a été inséré à cette position
+    binding.contentMain.recyclerview.getAdapter().notifyItemInserted(wordListSize);
+    // Faire défiler jusqu'au nouvel élément, en bas de la liste
+    binding.contentMain.recyclerview.smoothScrollToPosition(wordListSize);
+}
+  <!--/SNIP-->
+  <p>L'ordre compte : modifier les données, <em>puis</em> notifier l'adaptateur. <code>notifyItemInserted()</code> déclenche une animation d'insertion et ne redessine que le nécessaire. <code>mAdapter.notifyItemInserted(...)</code> marche aussi bien.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Modifier la liste sans notifier l'adaptateur : les données changent, pas l'écran. Pire, au défilement suivant, l'application peut planter avec <code>IndexOutOfBoundsException: Inconsistency detected</code>.</p>
+  </div></div>
+  <ol class="steps-list" start="2">
+    <li>Exécutez l'application.</li>
+    <li>Faites défiler la liste et touchez quelques mots.</li>
+    <li>Touchez le FAB plusieurs fois : chaque nouveau mot apparaît en bas et la liste y défile toute seule.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp7/mots-ajoutes.png" alt="+ Word 20, + Word 21 et + Word 22 en bas de la liste" caption="Trois appuis sur le FAB" phone width="200"-->
+    <!--IMG src="images/tp7/apercu.png" alt="Des mots Clicked! et des mots + Word dans la liste" caption="Figure 10 : mots cliqués et mots ajoutés" phone width="200"-->
+  </div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Personnalisation</p>
+    <p>Le <a href="https://material-foundation.github.io/material-theme-builder/" target="_blank" rel="noopener">Material Theme Builder</a> génère les couleurs d'un thème Material 3 à partir d'une couleur de base.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Chaque appui sur le FAB ajoute « + Word 20 », « + Word 21 »… en bas, avec une animation, et la liste défile jusqu'au nouveau mot.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-title="Travail à faire : une liste de recettes" data-min="40">
+  <p>Créez une application qui affiche une <strong>liste de recettes</strong> dans une RecyclerView. Chaque élément indique le nom de la recette et une courte description. Un appui sur une recette démarre une Activity qui affiche son texte complet.</p>
+  <ul>
+    <li>Utilisez des <code>TextView</code> et des styles distincts pour le nom et la description.</li>
+    <li>Un texte de remplissage (<em>placeholder</em>) suffit pour les recettes complètes.</li>
+    <li>(Facultatif) Ajoutez une image du plat à chaque recette.</li>
+    <li>Le bouton Up (←) de l'écran de recette ramène à la liste (voir le <a href="tp3-activities-intents.html">TP 3</a>).</li>
+  </ul>
+  <p>Votre application peut avoir un tout autre aspect, tant qu'elle offre ces fonctionnalités. Voici un exemple simple, testé sur l'émulateur :</p>
+  <div class="phones">
+    <!--IMG src="images/tp7/recettes-liste.png" alt="Recettes du Sénégal : Thiéboudienne, Yassa au poulet, Mafé, Pastels, Thiakry, Bissap" caption="La liste : nom et description" phone width="200"-->
+    <!--IMG src="images/tp7/recettes-detail.png" alt="Le détail de Yassa au poulet avec la flèche Up" caption="Le détail, avec le bouton Up" phone width="200"-->
+  </div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Indices</p>
+    <ul>
+      <li>Créez une classe <code>Recipe</code> (nom, description, texte complet) dans un package <code>model</code>.</li>
+      <li>Dans <code>onClick()</code> du ViewHolder, démarrez l'Activity de détail avec un Intent explicite et des extras, comme au TP 3. Utilisez <code>itemView.getContext()</code> comme <code>Context</code>.</li>
+      <li>Déclarez <code>android:parentActivityName=".MainActivity"</code> pour l'Activity de détail dans le manifeste.</li>
+    </ul>
+  </div></div>
+  <details class="reveal"><summary>Voir l'exemple : le layout d'un élément et ses styles</summary>
+  <!--SNIP lang="xml" title="res/layout/recipe_item.xml" mark="recipe_name|recipe_description"-->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un élément de la liste : deux TextView, le nom et la description -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/recipe_name"
+        style="@style/recipe_name" />
+
+    <TextView
+        android:id="@+id/recipe_description"
+        style="@style/recipe_description" />
+
+</LinearLayout>
+  <!--/SNIP-->
+  <!--SNIP lang="xml" title="res/values/styles.xml"-->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nom de la recette : grand et en gras -->
+    <style name="recipe_name">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- Description : plus petite, en gris -->
+    <style name="recipe_description">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+</resources>
+  <!--/SNIP-->
+  </details>
+  <details class="reveal"><summary>Voir l'exemple : le modèle et l'adaptateur</summary>
+  <!--SNIP lang="java" title="model/Recipe.java"-->
+package com.example.recipes.model;
+
+// Classe de données : une recette (nom, description courte, texte complet)
+public class Recipe {
+    private final String mName;
+    private final String mDescription;
+    private final String mFullText;
+
+    public Recipe(String name, String description, String fullText) {
+        this.mName = name;
+        this.mDescription = description;
+        this.mFullText = fullText;
+    }
+
+    public String getName() {
+        return mName;
+    }
+
+    public String getDescription() {
+        return mDescription;
+    }
+
+    public String getFullText() {
+        return mFullText;
+    }
+}
+  <!--/SNIP-->
+  <!--SNIP lang="java" title="adapter/RecipeListAdapter.java" mark="implements View.OnClickListener|getContext|putExtra|startActivity"-->
+package com.example.recipes.adapter;
+
+import android.content.Context;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.recipes.R;
+import com.example.recipes.RecipeActivity;
+import com.example.recipes.model.Recipe;
+
+import java.util.LinkedList;
+
+public class RecipeListAdapter extends RecyclerView.Adapter<RecipeListAdapter.RecipeViewHolder> {
+
+    private final LinkedList<Recipe> mRecipeList;
+
+    public RecipeListAdapter(LinkedList<Recipe> recipeList) {
+        this.mRecipeList = recipeList;
+    }
+
+    @NonNull
+    @Override
+    public RecipeViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View itemLayout = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.recipe_item, parent, false);
+        return new RecipeViewHolder(itemLayout);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
+        Recipe current = mRecipeList.get(position);
+        holder.nameView.setText(current.getName());
+        holder.descriptionView.setText(current.getDescription());
+    }
+
+    @Override
+    public int getItemCount() {
+        return mRecipeList.size();
+    }
+
+    // ViewHolder : les deux TextView d'un élément, et le clic qui ouvre le détail
+    public class RecipeViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+        final TextView nameView;
+        final TextView descriptionView;
+
+        public RecipeViewHolder(View itemView) {
+            super(itemView);
+            nameView = itemView.findViewById(R.id.recipe_name);
+            descriptionView = itemView.findViewById(R.id.recipe_description);
+            itemView.setOnClickListener(this);
+        }
+
+        @Override
+        public void onClick(View view) {
+            int position = getBindingAdapterPosition();
+            if (position == RecyclerView.NO_POSITION) return;
+            Recipe recipe = mRecipeList.get(position);
+            // Intent explicite vers le détail, avec la recette en extras (comme au TP 3)
+            Context context = itemView.getContext();
+            Intent intent = new Intent(context, RecipeActivity.class);
+            intent.putExtra(RecipeActivity.EXTRA_NAME, recipe.getName());
+            intent.putExtra(RecipeActivity.EXTRA_TEXT, recipe.getFullText());
+            context.startActivity(intent);
+        }
+    }
+}
+  <!--/SNIP-->
+  <p class="small">Les recettes sont créées dans une classe <code>DataSource</code> (package <code>data</code>), comme les mots du TP : <code>recipes.add(new Recipe("Mafé", "Ragoût de viande à la sauce d'arachide.", "Ingrédients…"));</code></p>
+  </details>
+  <details class="reveal"><summary>Voir l'exemple : les deux Activities et le manifeste</summary>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate, après le code du modèle)"-->
+// Données -> adaptateur -> RecyclerView, comme dans le TP
+RecyclerView recyclerView = findViewById(R.id.recyclerview);
+recyclerView.setAdapter(new RecipeListAdapter(new DataSource().loadRecipes()));
+recyclerView.setHasFixedSize(true);
+  <!--/SNIP-->
+  <!--SNIP lang="java" title="RecipeActivity.java (onCreate, après le code du modèle)" mark="getStringExtra"-->
+Intent intent = getIntent();
+setTitle(intent.getStringExtra(EXTRA_NAME));     // Le nom de la recette dans la barre
+TextView textView = findViewById(R.id.recipe_text);
+textView.setText(intent.getStringExtra(EXTRA_TEXT));
+  <!--/SNIP-->
+  <!--SNIP lang="xml" title="AndroidManifest.xml (extrait)" mark="parentActivityName"-->
+<!-- Détail d'une recette : enfant de MainActivity pour le bouton Up -->
+<activity
+    android:name=".RecipeActivity"
+    android:exported="false"
+    android:parentActivityName=".MainActivity" />
+  <!--/SNIP-->
+  <p class="small">L'exemple garde le thème <code>Theme.Material3.Light</code> (avec barre d'application) : grâce à <code>parentActivityName</code>, la flèche Up apparaît toute seule dans l'écran de détail. <code>RecipeActivity</code> déclare les constantes <code>EXTRA_NAME</code> et <code>EXTRA_TEXT</code>, et son layout est un <code>ScrollView</code> qui contient le <code>TextView</code> <code>recipe_text</code>.</p>
+  </details>
+
+  <h3>Avant de rendre l'application</h3>
+  <ul>
+    <li>Elle implémente une RecyclerView qui affiche une liste défilante de noms de recettes et de courtes descriptions.</li>
+    <li>Le code étend ou implémente <code>RecyclerView</code>, <code>RecyclerView.Adapter</code>, <code>RecyclerView.ViewHolder</code> et <code>View.OnClickListener</code>.</li>
+    <li>Un clic sur un élément démarre une Activity qui affiche la recette complète.</li>
+    <li><code>AndroidManifest.xml</code> définit une relation parent : le bouton Up de l'écran de recette ramène à la liste.</li>
+    <li>Le ViewHolder contient un layout avec deux <code>TextView</code>, par exemple un <code>LinearLayout</code> avec deux <code>TextView</code>.</li>
+  </ul>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>La liste affiche nom et description, un appui ouvre le détail, et la flèche Up ramène à la liste.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-title="Dépannage" data-min="à la demande">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>La première synchronisation échoue (<code>Could not resolve …</code>)</td><td>Bibliothèques du modèle pas encore téléchargées, pas de connexion</td><td>Connectez-vous à Internet, puis <strong>File &gt; Sync Project with Gradle Files</strong>.</td></tr>
+      <tr><td><code>Cannot resolve symbol 'NavController'</code>, <code>navigation/nav_graph not found</code></td><td>Navigation supprimée à moitié</td><td>Nettoyez <code>MainActivity</code> et <code>content_main.xml</code>, puis <strong>Build &gt; Rebuild Project</strong>.</td></tr>
+      <tr><td><code>Cannot resolve symbol 'contentMain'</code></td><td><code>&lt;include&gt;</code> sans <code>android:id</code></td><td>Ajoutez <code>android:id="@+id/content_main"</code> à la balise <code>&lt;include&gt;</code>.</td></tr>
+      <tr><td>Liste vide, Logcat : <code>No layout manager attached</code></td><td>LayoutManager oublié</td><td><code>app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"</code></td></tr>
+      <tr><td>Liste vide, Logcat : <code>No adapter attached</code></td><td>Adaptateur jamais relié</td><td><code>binding.contentMain.recyclerview.setAdapter(mAdapter)</code> dans <code>onCreate()</code>.</td></tr>
+      <tr><td>Un seul mot par écran</td><td><code>layout_height="match_parent"</code> sur la racine de <code>wordlist_item.xml</code></td><td><code>wrap_content</code>.</td></tr>
+      <tr><td><code>The specified child already has a parent</code></td><td><code>inflate(…, parent, true)</code></td><td>Troisième argument à <code>false</code>.</td></tr>
+      <tr><td>Rien ne se passe au clic</td><td><code>itemView.setOnClickListener(this)</code> oublié</td><td>Ajoutez-le dans le constructeur du ViewHolder.</td></tr>
+      <tr><td>Le FAB ne montre pas le nouveau mot, ou <code>Inconsistency detected</code></td><td>Liste modifiée sans notifier l'adaptateur</td><td><code>notifyItemInserted(position)</code> juste après <code>addLast()</code>.</td></tr>
+      <tr><td>Pas de flèche Up dans l'écran de recette</td><td><code>parentActivityName</code> absent du manifeste</td><td>Ajoutez <code>android:parentActivityName=".MainActivity"</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================== 13 -->
+<section class="step" data-title="Résumé et quiz" data-min="10">
+  <h3>Résumé</h3>
+  <ul>
+    <li><code>RecyclerView</code> affiche efficacement de longues listes : elle recycle les vues qui sortent de l'écran.</li>
+    <li>Ses pièces : les données, un layout d'élément, un <code>LayoutManager</code> qui dispose les vues, un <code>Adapter</code> qui relie les données aux vues, et un <code>ViewHolder</code> qui garde les références des vues d'un élément.</li>
+    <li>L'adaptateur implémente <code>onCreateViewHolder()</code> (créer une vue), <code>onBindViewHolder()</code> (la remplir) et <code>getItemCount()</code> (le nombre d'éléments).</li>
+    <li>View Binding génère une classe par layout ; une balise <code>&lt;include&gt;</code> munie d'un identifiant donne accès aux vues du layout inclus.</li>
+    <li>Un ViewHolder qui implémente <code>View.OnClickListener</code> rend chaque élément cliquable.</li>
+    <li>Après chaque modification des données, il faut notifier l'adaptateur : <code>notifyItemInserted()</code>, <code>notifyItemChanged()</code> ou <code>notifyDataSetChanged()</code>.</li>
+  </ul>
+
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>Recyclage des vues</strong> : pourquoi RecyclerView est efficace sur les longues listes.</li>
+    <li><strong>Architecture de la liste</strong> : données → Adapter → ViewHolder → LayoutManager → RecyclerView.</li>
+    <li><strong>Organisation du code</strong> : packages <code>model</code>, <code>data</code> et <code>adapter</code>, source de données isolée.</li>
+    <li><strong>Layout d'élément</strong> : créer le layout d'un élément et en extraire un style réutilisable.</li>
+    <li><strong>View Binding</strong> : accéder aux vues, y compris à travers une balise <code>&lt;include&gt;</code> munie d'un identifiant.</li>
+    <li><strong>Interaction</strong> : éléments cliquables et ajout d'éléments avec un FAB.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <p class="small">Les trois premières questions sont celles de l'énoncé.</p>
+  <div class="quiz">
+    <div class="q" data-ok="d">
+      <p class="q-t">1. Laquelle de ces affirmations sur la RecyclerView est fausse ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Une RecyclerView est un moyen plus économe en ressources d'afficher des listes défilantes.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Il faut fournir un layout pour un seul élément de la liste.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Tous les éléments de la liste se ressemblent.</span></button>
+        <button type="button" data-k="d"><span class="k">D</span><span>On n'a pas besoin d'un gestionnaire de mise en page (layout manager) avec une RecyclerView.</span></button>
+      </div>
+      <p class="expl">La RecyclerView a besoin d'un <code>LayoutManager</code> pour disposer ses éléments : sans lui, la liste reste vide.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">2. Quel composant fournit à un adaptateur la vue d'un élément et sa position dans une RecyclerView ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>RecyclerView</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>RecyclerView.Adapter</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>RecyclerView.ViewHolder</code></span></button>
+        <button type="button" data-k="d"><span class="k">D</span><span><code>AppCompatActivity</code></span></button>
+      </div>
+      <p class="expl">Le <code>ViewHolder</code> décrit la vue d'un élément et sa position ; l'adaptateur le remplit dans <code>onBindViewHolder()</code>.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">3. Quelle interface faut-il implémenter pour écouter les clics dans une RecyclerView et y répondre ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>View.OnClickListener</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>RecyclerView.Adapter</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>RecyclerView.ViewHolder</code></span></button>
+        <button type="button" data-k="d"><span class="k">D</span><span><code>View.OnKeyListener</code></span></button>
+      </div>
+      <p class="expl">Le ViewHolder implémente <code>View.OnClickListener</code>, et <code>itemView.setOnClickListener(this)</code> relie l'écouteur à la vue de l'élément.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">4. Que passer comme troisième argument de <code>inflate()</code> dans <code>onCreateViewHolder()</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>true</code> : la vue doit être attachée tout de suite</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>false</code> : la RecyclerView attache elle-même la vue</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>null</code></span></button>
+      </div>
+      <p class="expl">Avec <code>true</code>, la vue serait ajoutée au parent tout de suite, puis une seconde fois par la RecyclerView : <code>IllegalStateException</code>.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">5. Le FAB vient d'ajouter un mot avec <code>mWordList.addLast(…)</code>. Que faut-il appeler ensuite ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Rien : la RecyclerView observe la liste</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>setAdapter()</code> avec un nouvel adaptateur</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>notifyItemInserted(position)</code> sur l'adaptateur</span></button>
+      </div>
+      <p class="expl">La RecyclerView n'observe pas la liste : <code>notifyItemInserted()</code> lui signale l'insertion et anime l'apparition du mot.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Code complet de la solution</h3>
+  <p>Les fichiers du projet de référence <code>RecyclerView</code>, compilé et testé sur l'émulateur (<code>Word.java</code> et <code>DataSource.java</code> sont à l'étape 3).</p>
+  <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
+    <button type="button" role="tab" id="tab-tp7-adapter" aria-selected="true" aria-controls="tp7-adapter">WordListAdapter.java</button>
+    <button type="button" role="tab" id="tab-tp7-main" aria-selected="false" aria-controls="tp7-main">MainActivity.java</button>
+    <button type="button" role="tab" id="tab-tp7-layout" aria-selected="false" aria-controls="tp7-layout">activity_main.xml</button>
+  </div>
+  <div class="tabpanel" id="tp7-adapter" role="tabpanel" aria-labelledby="tab-tp7-adapter">
+  <!--SNIP lang="java" title="app/src/main/java/com/example/recyclerview/adapter/WordListAdapter.java" mark="implements View.OnClickListener|setOnClickListener|getLayoutPosition|notifyDataSetChanged" note="Les lignes surlignées sont celles de la tâche 3 (clics)."-->
+package com.example.recyclerview.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.recyclerview.R;
+import com.example.recyclerview.model.Word;
+
+import java.util.LinkedList;
+
+public class WordListAdapter extends RecyclerView.Adapter<WordListAdapter.WordViewHolder> {
+
+    private final LinkedList<Word> mWordList;   // Données affichées par la liste
+
+    public WordListAdapter(LinkedList<Word> mWordList) {
+        this.mWordList = mWordList;
+    }
+
+    /**
+     * Crée de nouvelles vues
+     * (appelée par le gestionnaire de mise en page "LayoutManager")
+     */
+    @NonNull
+    @Override
+    public WordListAdapter.WordViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        // Créer une nouvelle vue
+        View adapterLayout = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.wordlist_item, parent, false);
+        return new WordViewHolder(adapterLayout, this);
+    }
+
+    /**
+     * Remplace le contenu d'une vue
+     * (appelée par le gestionnaire de mise en page "LayoutManager")
+     */
+    @Override
+    public void onBindViewHolder(@NonNull WordListAdapter.WordViewHolder holder, int position) {
+        Word mCurrent = mWordList.get(position);    // Donnée à afficher à cette position
+        holder.wordItemView.setText(mCurrent.getWord());
+    }
+
+    /**
+     * Renvoie la taille du jeu de données
+     * (appelée par le gestionnaire de mise en page "LayoutManager")
+     */
+    @Override
+    public int getItemCount() {
+        return mWordList.size();
+    }
+
+    // ViewHolder : conserve les références des vues d'un élément
+    public class WordViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+        public final TextView wordItemView;     // Vue qui affiche le mot
+        final WordListAdapter mAdapter;         // Référence vers l'adaptateur
+
+        public WordViewHolder(View itemView, WordListAdapter adapter) {
+            super(itemView);
+            wordItemView = itemView.findViewById(R.id.word_title);
+            this.mAdapter = adapter;
+            itemView.setOnClickListener(this);  // Toute la ligne de l'élément devient cliquable
+        }
+
+        @Override
+        public void onClick(View view) {
+            // Récupérer la position de l'élément cliqué
+            int mPosition = getLayoutPosition();
+            // L'utiliser pour accéder à l'élément concerné dans mWordList
+            Word element = mWordList.get(mPosition);
+            // Modifier le mot dans mWordList
+            element.setWord("Clicked! " + element.getWord());
+            mWordList.set(mPosition, element);
+            // Notifier l'adaptateur que les données ont changé,
+            // pour qu'il mette à jour la RecyclerView
+            mAdapter.notifyDataSetChanged();
+        }
+    }
+}
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp7-main" role="tabpanel" aria-labelledby="tab-tp7-main" hidden>
+  <!--SNIP lang="java" title="app/src/main/java/com/example/recyclerview/MainActivity.java" hl="10-11,13,15,20-21,30-39,46-52" note="Les lignes surlignées sont celles ajoutées au code du modèle (tâches 2 et 3)."-->
+package com.example.recyclerview;
+
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.recyclerview.adapter.WordListAdapter;
+import com.example.recyclerview.data.DataSource;
+import com.example.recyclerview.databinding.ActivityMainBinding;
+import com.example.recyclerview.model.Word;
+
+import java.util.LinkedList;
+
+public class MainActivity extends AppCompatActivity {
+
+    private ActivityMainBinding binding;
+    private LinkedList<Word> mWordList;    // Données de la liste (partagées avec le FAB)
+    private WordListAdapter mAdapter;      // Adaptateur de la RecyclerView
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        DataSource mDataSource = new DataSource();
+        // Charger la liste des mots
+        mWordList = mDataSource.loadWords();
+        // Créer l'adaptateur en lui passant la liste des mots
+        mAdapter = new WordListAdapter(mWordList);
+        // Relier la RecyclerView à son adaptateur.
+        // binding.contentMain.recyclerview remplace findViewById(R.id.recyclerview)
+        binding.contentMain.recyclerview.setAdapter(mAdapter);
+        // Le contenu ne change pas la taille de la RecyclerView
+        binding.contentMain.recyclerview.setHasFixedSize(true);
+
+        setSupportActionBar(binding.toolbar);
+
+        binding.fab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                int wordListSize = mWordList.size();
+                // Ajouter un nouveau mot à la fin de la liste
+                mWordList.addLast(new Word("+ Word " + wordListSize));
+                // Notifier l'adaptateur qu'un élément a été inséré à cette position
+                binding.contentMain.recyclerview.getAdapter().notifyItemInserted(wordListSize);
+                // Faire défiler jusqu'au nouvel élément, en bas de la liste
+                binding.contentMain.recyclerview.smoothScrollToPosition(wordListSize);
+            }
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        // Inflate the menu; this adds items to the action bar if it is present.
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        // Handle action bar item clicks here. The action bar will
+        // automatically handle clicks on the Home/Up button, so long
+        // as you specify a parent activity in AndroidManifest.xml.
+        int id = item.getItemId();
+
+        //noinspection SimplifiableIfStatement
+        if (id == R.id.action_settings) {
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+}
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp7-layout" role="tabpanel" aria-labelledby="tab-tp7-layout" hidden>
+  <!--SNIP lang="xml" title="app/src/main/res/layout/activity_main.xml" mark="@+id/content_main|ic_add_for_fab"-->
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context=".MainActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <include
+        android:id="@+id/content_main"
+        layout="@layout/content_main" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/fab_margin"
+        android:layout_marginBottom="16dp"
+        app:srcCompat="@drawable/ic_add_for_fab" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
+  <!--/SNIP-->
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/develop/ui/views/layout/recyclerview?hl=fr" target="_blank" rel="noopener">Créer des listes dynamiques avec RecyclerView</a>.</li>
+    <li><a href="https://developer.android.com/topic/libraries/view-binding?hl=fr" target="_blank" rel="noopener">View Binding (liaison de vues)</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/floating-action-button?hl=fr" target="_blank" rel="noopener">Bouton d'action flottant (FAB)</a>.</li>
+  </ul>
+</section>

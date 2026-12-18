@@ -1,0 +1,1329 @@
+<!--META
+{
+  "id": "tp6",
+  "num": 6,
+  "slug": "tp6-menus-selecteurs",
+  "title": "Menus et sélecteurs",
+  "h1": "Menus, boîtes de dialogue et sélecteurs de date",
+  "lede": "Vous donnez à Droid Cafe un vrai menu d'options : des éléments ordonnés, des icônes dans la barre d'application et un gestionnaire de clic qui ouvre l'écran de commande. Puis vous créez deux petites applications : l'une affiche une alerte OK / Cancel, l'autre un sélecteur de date dans un DialogFragment.",
+  "summary": "Droid Cafe complété : menu d'options, icônes d'action, gestionnaire de clic. Puis une alerte avec AlertDialog.Builder et un sélecteur de date dans un DialogFragment.",
+  "chips": ["Menu d'options", "app:showAsAction", "onOptionsItemSelected()", "AlertDialog", "DatePicker"],
+  "pills": ["Java", "Leçon 4.3"],
+  "level": "Débutant",
+  "result_img": "images/tp6/icones-portrait.png",
+  "result_alt": "Droid Cafe : le panier et l'icône d'information dans la barre d'application, au-dessus de la liste des desserts",
+  "result_text": "Le panier et l'icône d'information sont toujours dans la barre d'application ; Favorites et Contact passent dans le menu de débordement. Chaque choix affiche un Toast, et le panier ouvre la commande.",
+  "result_note": "Projets : <code>DroidCafe</code> (dossier <code>android-fundamentals-master</code>), <code>Dialog For Alert</code> et <code>Picker For Date</code>",
+  "goals": [
+    "Ajouter des éléments au menu d'options.",
+    "Ajouter des icônes aux éléments du menu.",
+    "Choisir quels éléments s'affichent dans la barre d'application.",
+    "Ajouter des gestionnaires de clic aux éléments du menu.",
+    "Afficher une boîte de dialogue d'alerte.",
+    "Ajouter un sélecteur de date dans un <code>DialogFragment</code>."
+  ],
+  "diagram": "menus",
+  "diagram_title": "Le menu d'options et le sélecteur de date"
+}
+-->
+
+<!-- ================================================================== 1 -->
+<section class="step" data-title="Avant de commencer" data-min="5">
+  <p>La <strong>barre d'application</strong> (<em>app bar</em>), aussi appelée barre d'action (<em>action bar</em>), est l'espace réservé en haut de chaque écran d'Activity. Le modèle <strong>Basic Views Activity</strong> d'Android Studio l'inclut d'office. Son <strong>menu d'options</strong> propose en général des options de navigation, vers une autre Activity par exemple, et des choix qui concernent l'application elle-même, comme les réglages ou le profil.</p>
+  <ol>
+    <li><strong>Barre d'application</strong> : le titre de l'application, le menu d'options et le bouton de débordement.</li>
+    <li><strong>Icônes d'action</strong> : les premiers éléments du menu peuvent apparaître sous forme d'icônes dans la barre.</li>
+    <li><strong>Bouton de débordement</strong> : les trois points verticaux ouvrent un menu avec les autres éléments.</li>
+    <li><strong>Menu de débordement</strong> : la liste qui s'ouvre, avec les éléments qui ne sont pas en icône.</li>
+  </ol>
+  <p>Une <strong>boîte de dialogue</strong> (<em>dialog</em>) est une fenêtre qui apparaît par-dessus l'écran et interrompt l'Activity, par exemple une alerte qui oblige à choisir OK ou Cancel. Android fournit aussi des boîtes de dialogue prêtes à l'emploi, les <strong>sélecteurs</strong> (<em>pickers</em>), qui garantissent une date ou une heure valide et adaptée aux paramètres régionaux.</p>
+  <!--DIAGRAM name="menus"-->
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Conseil</p>
+    <p>Pour une expérience familière, présentez les actions et les options de vos Activities avec les API de menu : les utilisateurs savent déjà s'en servir.</p>
+  </div></div>
+
+  <h3>Ce que vous allez faire</h3>
+  <ul>
+    <li>Poursuivre le développement du projet <strong>Droid Cafe</strong>.</li>
+    <li>Ajouter des éléments au menu d'options, puis des icônes pour que certains apparaissent dans la barre d'application.</li>
+    <li>Relier les clics sur les éléments du menu à des gestionnaires d'événements.</li>
+    <li>Utiliser une boîte de dialogue d'alerte pour demander un choix à l'utilisateur.</li>
+    <li>Utiliser un sélecteur de date pour la saisie d'une date.</li>
+  </ul>
+
+  <h3>Les applications</h3>
+  <div class="phones">
+    <!--IMG src="images/tp6/depart-main.png" alt="Droid Cafe : Droid Desserts, trois desserts et le Toast You ordered a donut." caption="Droid Cafe : la liste des desserts" phone width="170"-->
+    <!--IMG src="images/tp6/depart-order.png" alt="Order Activity : commande, formulaire et mode de livraison" caption="OrderActivity : la commande" phone width="170"-->
+    <!--IMG src="images/tp6/alert-dialog.png" alt="Dialog For Alert : la boîte de dialogue avec Cancel et OK" caption="Dialog For Alert" phone width="170"-->
+    <!--IMG src="images/tp6/date-selecteur.png" alt="Picker For Date : le calendrier du sélecteur de date" caption="Picker For Date" phone width="170"-->
+  </div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Créer et exécuter une application dans Android Studio (<a href="tp1-hello-world.html">TP 1</a>).</li>
+    <li>Modifier un layout dans l'éditeur ou en XML, et accéder aux vues depuis Java (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Ajouter un gestionnaire de clic à un bouton (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Démarrer une Activity avec un Intent (<a href="tp3-activities-intents.html">TP 3</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-title="Ouvrir le projet Droid Cafe" data-min="10">
+  <p>L'énoncé fait partir le TP du projet <strong>DroidCafeInput</strong>, à cloner depuis la branche <code>droid-cafe-input</code> du dépôt du cours :</p>
+  <!--SNIP lang="bash" title="Terminal (énoncé)"-->
+# Clone uniquement la branche droid-cafe-input du dépôt du cours
+git clone --branch droid-cafe-input <url-du-depot.git>
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé : le projet est déjà prêt</p>
+    <p>Le clonage n'ayant pas fonctionné, le dépôt du cours a été téléchargé en entier dans <code>LABS\android-fundamentals-master</code>. Son projet <code>DroidCafe</code> ne compilait pas avec Android Studio 2026 : son Gradle 8.12 ne démarre pas avec le JDK 25 fourni par Android Studio (<code>Unsupported class file major version 69</code>). Le projet a été remis en état :</p>
+    <ul>
+      <li><strong>Build</strong> : la même chaîne que vos autres TP (Gradle 9.6.0, AGP 9.5.3, scripts <code>build.gradle.kts</code> et catalogue <code>libs.versions.toml</code>, compileSdk 37, minSdk 24, JDK 25 d'Android Studio).</li>
+      <li><strong>Code</strong> : l'état DroidCafeInput de la figure 2 de l'énoncé. Le bouton panier ouvre <code>OrderActivity</code> avec la commande ; l'écran de commande a son formulaire et le choix du mode de livraison ; le menu ne contient que <em>Settings</em>.</li>
+      <li><strong>Ressources</strong> : l'icône <code>ic_shopping_cart</code> du bouton flottant, et le retrait des chaînes et icônes d'une ancienne solution qui auraient créé des doublons à l'étape suivante.</li>
+      <li><strong>Ménage</strong> : les 49 autres projets du téléchargement ont été supprimés. L'archive <code>android-fundamentals-master.zip</code> est conservée.</li>
+    </ul>
+    <p>Ces changements forment un commit, <code>18e373f</code>, dans le dépôt Git du dossier <code>DroidCafe</code>. Il n'a pas été poussé vers GitHub : faites <code>git push</code> vous-même si vous le souhaitez.</p>
+  </div></div>
+  <ol class="steps-list">
+    <li>Dans Android Studio, choisissez <strong>File &gt; Open</strong> et sélectionnez le dossier <code>LABS\android-fundamentals-master\DroidCafe</code>.</li>
+    <li>Si Android Studio demande s'il doit faire confiance au projet, choisissez <strong>Trust Project</strong>.</li>
+    <li>Attendez la fin de la synchronisation Gradle (barre de progression en bas). Si un assistant propose une mise à niveau d'AGP, ignorez-le : le projet est déjà à jour.</li>
+    <li>Exécutez l'application. Touchez le donut, puis le bouton panier.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp6/depart-main.png" alt="Droid Cafe : Toast You ordered a donut. après un appui sur le donut" caption="Un dessert touché : Toast de commande" phone width="200"-->
+    <!--IMG src="images/tp6/depart-order.png" alt="Order Activity : You ordered a donut., formulaire rempli, Same day messenger service choisi" caption="Le panier ouvre OrderActivity" phone width="200"-->
+  </div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet se synchronise sans erreur. Le panier ouvre <em>Order Activity</em> avec le message « You ordered a donut. », et chaque bouton radio affiche le mode de livraison dans un Toast.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-title="Examiner le code de la barre d'application" data-min="10">
+  <p>Ouvrez les layouts de <strong>res &gt; layout</strong> : <code>activity_main.xml</code>, le layout principal de <code>MainActivity</code> ; <code>content_main.xml</code>, le contenu de l'écran, inclus dans le premier ; <code>activity_order.xml</code>, le layout de <code>OrderActivity</code>.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>content_main.xml</code> en mode <strong>Code</strong>. L'attribut <code>app:layout_behavior</code> du <code>ConstraintLayout</code> vaut <code>@string/appbar_scrolling_view_behavior</code> : il règle le défilement du contenu par rapport à la barre d'application. Cette chaîne vient d'un fichier généré, <code>values.xml</code>, à ne pas modifier.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/content_main.xml (racine)" mark="layout_behavior"-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior"
+    tools:context=".MainActivity"
+    tools:showIn="@layout/activity_main">
+  <!--/SNIP-->
+  <ol class="steps-list" start="2">
+    <li>Ouvrez <code>activity_main.xml</code> en mode <strong>Code</strong>. Le layout utilise un <code>CoordinatorLayout</code> qui contient un <code>AppBarLayout</code>, tous deux écrits avec leur nom complet : <code>androidx.coordinatorlayout.widget.CoordinatorLayout</code> et <code>com.google.android.material.appbar.AppBarLayout</code> (bibliothèque Material Components). L'<code>AppBarLayout</code> se comporte comme un <code>LinearLayout</code> vertical ; il contient la <code>Toolbar</code> d'AndroidX, d'identifiant <code>toolbar</code>, qui remplace l'ActionBar native.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/activity_main.xml" mark="CoordinatorLayout xmlns|appbar.AppBarLayout|widget.Toolbar|@+id/toolbar|<include"-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context="com.example.android.droidcafe.MainActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:theme="@style/AppTheme.AppBarOverlay">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?attr/colorPrimary"
+            app:popupTheme="@style/AppTheme.PopupOverlay" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <include layout="@layout/content_main" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/fab_margin"
+        app:srcCompat="@drawable/ic_shopping_cart" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
+  <!--/SNIP-->
+  <p>La <code>Toolbar</code> d'AndroidX fonctionne sur le plus grand nombre d'appareils, se personnalise au fil du développement et apporte les nouveautés de la bibliothèque à tout appareil compatible. L'ActionBar native, elle, se comporte différemment selon la version d'Android. La balise <code>&lt;include layout=…&gt;</code> insère tout <code>content_main.xml</code> : le contenu, qui sera peut-être traduit, reste séparé de la structure de la page.</p>
+  <ol class="steps-list" start="3">
+    <li>Exécutez l'application. La barre affiche le nom de l'application, <strong>Droid Cafe</strong>, et à droite le bouton de débordement. Touchez-le : le menu ne contient qu'une option, <strong>Settings</strong>.</li>
+  </ol>
+  <!--IMG src="images/tp6/menu-settings.png" alt="Le menu de débordement de Droid Cafe ne propose que Settings" caption="Figure 5 : le menu de débordement ne propose que « Settings »" phone width="230"-->
+  <ol class="steps-list" start="4">
+    <li>Ouvrez <code>AndroidManifest.xml</code>. <code>MainActivity</code> utilise un thème <strong>NoActionBar</strong>. Dans ce projet ancien, il est défini dans <strong>res &gt; values &gt; styles.xml</strong> (<code>themes.xml</code> dans les projets récents) : <code>windowActionBar</code> vaut <code>false</code>, pas de barre fournie par la fenêtre, et <code>windowNoTitle</code> vaut <code>true</code>, pas de titre. C'est voulu : la barre vient de l'<code>AppBarLayout</code> et de sa <code>Toolbar</code>.</li>
+  </ol>
+  <!--SNIP lang="xml" title="AndroidManifest.xml (extrait)" mark="AppTheme.NoActionBar"-->
+<activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:theme="@style/AppTheme.NoActionBar">
+  <!--/SNIP-->
+  <!--SNIP lang="xml" title="res/values/styles.xml (extrait)" mark="windowActionBar|windowNoTitle"-->
+<style name="AppTheme.NoActionBar">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+</style>
+  <!--/SNIP-->
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Utiliser un thème avec ActionBar et appeler <code>setSupportActionBar(toolbar)</code>. L'application plante au démarrage avec <code>IllegalStateException: This Activity already has an action bar supplied by the window decor</code>. Avec une <code>Toolbar</code>, le thème doit être de type NoActionBar.</p>
+  </div></div>
+  <ol class="steps-list" start="5">
+    <li>Ouvrez <code>MainActivity</code>. La classe étend <code>AppCompatActivity</code>. Sa méthode <code>onCreate()</code> définit <code>activity_main.xml</code> comme contenu, récupère la <code>Toolbar</code>, puis appelle <code>setSupportActionBar()</code> : la <code>Toolbar</code> devient la barre d'application de l'Activity.</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onCreate)" mark="setContentView|findViewById(R.id.toolbar)|setSupportActionBar"-->
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    setContentView(R.layout.activity_main);
+    Toolbar toolbar = findViewById(R.id.toolbar);
+    setSupportActionBar(toolbar);
+
+    // Le bouton d'action flottant (panier) ouvre l'écran de commande
+    FloatingActionButton fab = findViewById(R.id.fab);
+    fab.setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+            Intent intent = new Intent(MainActivity.this, OrderActivity.class);
+            intent.putExtra(EXTRA_MESSAGE, mOrderMessage);
+            startActivity(intent);
+        }
+    });
+}
+  <!--/SNIP-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Vous savez où sont définis la barre d'application (<code>activity_main.xml</code>), son thème NoActionBar (<code>styles.xml</code>) et l'appel qui l'active (<code>setSupportActionBar()</code>). Le menu ne propose que <em>Settings</em>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-title="Ajouter des éléments au menu d'options" data-min="15">
+  <p>Vous allez ajouter quatre éléments au menu d'options :</p>
+  <ul>
+    <li><strong>Order</strong> : aller à <code>OrderActivity</code> pour voir la commande ;</li>
+    <li><strong>Status</strong> : consulter le statut d'une commande ;</li>
+    <li><strong>Favorites</strong> : afficher les desserts favoris ;</li>
+    <li><strong>Contact</strong> : contacter le café. L'élément <em>Settings</em>, inutile ici, devient Contact.</li>
+  </ul>
+  <p>Android propose un format XML standard pour les menus. Au lieu de construire le menu dans le code, vous le décrivez dans une <strong>ressource de menu</strong>, que l'Activity <strong>gonfle</strong> (<em>inflate</em>), c'est-à-dire charge sous forme d'objet <code>Menu</code>.</p>
+  <ol class="steps-list">
+    <li>Dans le volet <strong>Project &gt; Android</strong>, dépliez <strong>res &gt; menu</strong> et ouvrez <code>menu_main.xml</code>. Le seul élément est <code>action_settings</code> :</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/menu/menu_main.xml (au départ)"-->
+<item
+    android:id="@+id/action_settings"
+    android:orderInCategory="100"
+    android:title="@string/action_settings"
+    app:showAsAction="never" />
+  <!--/SNIP-->
+  <ol class="steps-list" start="2">
+    <li>Transformez-le en élément <code>action_contact</code>. Ne touchez pas à <code>android:orderInCategory</code> :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Attribut</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td><code>android:id</code></td><td><code>"@+id/action_contact"</code></td></tr>
+      <tr><td><code>android:title</code></td><td><code>"Contact"</code></td></tr>
+      <tr><td><code>app:showAsAction</code></td><td><code>"never"</code></td></tr>
+    </tbody>
+  </table></div>
+  <ol class="steps-list" start="3">
+    <li>Extrayez la chaîne codée en dur « Contact » vers la ressource <code>action_contact</code> : curseur sur le texte, <kbd>Alt</kbd>+<kbd>Entrée</kbd>, <strong>Extract string resource</strong>.</li>
+    <li>Ajoutez un élément <code>&lt;item&gt;</code> dans le bloc <code>&lt;menu&gt;</code> : <code>android:id="@+id/action_order"</code>, <code>android:orderInCategory="10"</code>, <code>android:title="Order"</code>, <code>app:showAsAction="never"</code>.</li>
+    <li>Extrayez « Order » vers la ressource <code>action_order</code>.</li>
+    <li>Ajoutez de la même manière <strong>Status</strong> (<code>action_status</code>, ordre <code>20</code>) et <strong>Favorites</strong> (<code>action_favorites</code>, ordre <code>30</code>), avec <code>app:showAsAction="never"</code>.</li>
+    <li>Extrayez « Status » vers <code>action_status</code> et « Favorites » vers <code>action_favorites</code>.</li>
+  </ol>
+  <p><code>android:orderInCategory</code> fixe l'ordre d'apparition : plus le nombre est petit, plus l'élément est haut. Contact vaut 100 pour rester en bas ; Order vaut 10, ce qui laisse de la place pour d'autres éléments entre les deux.</p>
+  <!--SNIP lang="xml" title="res/menu/menu_main.xml" mark="action_order|action_status|action_favorites|action_contact"-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".MainActivity">
+    <item
+        android:id="@+id/action_order"
+        android:orderInCategory="10"
+        android:title="@string/action_order"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_status"
+        android:orderInCategory="20"
+        android:title="@string/action_status"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_favorites"
+        android:orderInCategory="30"
+        android:title="@string/action_favorites"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_contact"
+        android:orderInCategory="100"
+        android:title="@string/action_contact"
+        app:showAsAction="never" />
+</menu>
+  <!--/SNIP-->
+  <ol class="steps-list" start="8">
+    <li>Ouvrez <code>strings.xml</code> et ajoutez les messages qui seront affichés pour chaque élément :</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/values/strings.xml (ajouts)" mark="_message"-->
+<string name="action_contact">Contact</string>
+<string name="action_order">Order</string>
+<string name="action_status">Status</string>
+<string name="action_favorites">Favorites</string>
+
+<!-- Messages affichés lors du choix d'un élément de menu -->
+<string name="action_order_message">You selected Order.</string>
+<string name="action_status_message">You selected Status.</string>
+<string name="action_favorites_message">You selected Favorites.</string>
+<string name="action_contact_message">You selected Contact.</string>
+  <!--/SNIP-->
+  <p class="small">Les quatre premières lignes ont été créées par les extractions des étapes 3, 5 et 7 : vérifiez simplement qu'elles sont là.</p>
+  <ol class="steps-list" start="9">
+    <li>Dans <code>MainActivity</code>, méthode <code>onOptionsItemSelected()</code>, remplacez <code>action_settings</code> par <code>action_order</code> dans le <code>if</code>. L'identifiant <code>action_settings</code> n'existe plus : sans ce changement, la compilation échoue.</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java (onOptionsItemSelected)" mark="action_order"-->
+@Override
+public boolean onOptionsItemSelected(MenuItem item) {
+    int id = item.getItemId();
+
+    if (id == R.id.action_order) {
+        return true;
+    }
+    return super.onOptionsItemSelected(item);
+}
+  <!--/SNIP-->
+  <ol class="steps-list" start="10">
+    <li>Exécutez l'application et touchez le bouton de débordement.</li>
+  </ol>
+  <!--IMG src="images/tp6/menu-texte.png" alt="Le menu de débordement affiche Order, Status, Favorites et Contact" caption="Figure 6 : Order, Status, Favorites et Contact, dans l'ordre de orderInCategory" phone width="230"-->
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément du menu</th><th><code>orderInCategory</code></th></tr></thead>
+    <tbody>
+      <tr><td>Order</td><td>10</td></tr>
+      <tr><td>Status</td><td>20</td></tr>
+      <tr><td>Favorites</td><td>30</td></tr>
+      <tr><td>Contact</td><td>100</td></tr>
+    </tbody>
+  </table></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le menu de débordement affiche les quatre éléments dans cet ordre. Les choisir ne fait encore rien : les gestionnaires arrivent à l'étape 7.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-title="Créer les icônes du menu" data-min="10">
+  <p>Les actions les plus fréquentes gagnent à être des <strong>icônes</strong> de la barre d'application : l'utilisateur les touche directement, sans ouvrir le débordement. On suppose ici qu'Order et Status sont les plus utilisés, Favorites de temps en temps et Contact rarement :</p>
+  <ul>
+    <li>Order et Status apparaissent <strong>toujours</strong> dans la barre ;</li>
+    <li>Favorites apparaît dans la barre <strong>s'il y a de la place</strong>, sinon dans le débordement ;</li>
+    <li>Contact n'apparaît <strong>jamais</strong> dans la barre.</li>
+  </ul>
+  <p>Une icône doit d'abord exister dans le dossier <code>drawable</code>. Order utilise la même icône que le bouton flottant, <code>ic_shopping_cart.png</code>, déjà présente dans le projet. Contact n'en a pas besoin. Créez les deux autres avec Image Asset Studio :</p>
+  <ol class="steps-list">
+    <li>Dans le volet <strong>Project &gt; Android</strong>, dépliez <strong>res</strong> et faites un clic droit sur le dossier <strong>drawable</strong>.</li>
+    <li>Choisissez <strong>New &gt; Image Asset</strong>. La fenêtre <strong>Configure Image Asset</strong> s'ouvre.</li>
+    <li>Dans la liste <strong>Icon Type</strong>, choisissez <strong>Action Bar and Tab Icons</strong>.</li>
+    <li>Remplacez le nom <code>ic_action_name</code> par <code>ic_status_info</code>.</li>
+    <li>Cliquez sur l'image à côté de <strong>Clip Art</strong>, cherchez « info » et choisissez l'icône d'information.</li>
+    <li>Dans la liste <strong>Theme</strong>, choisissez <strong>HOLO_DARK</strong> : l'icône devient blanche, adaptée au fond sombre de la barre. Cliquez sur <strong>Next</strong>, puis <strong>Finish</strong>.</li>
+    <li>Recommencez pour l'icône Favorites : nom <code>ic_favorite</code>, clip art « favorite » (un cœur), thème HOLO_DARK.</li>
+  </ol>
+  <p>Android Studio crée une image PNG par densité d'écran, dans les dossiers <code>drawable-mdpi</code>, <code>drawable-hdpi</code>, <code>drawable-xhdpi</code> et <code>drawable-xxhdpi</code>. Dans la vue Android du volet Project, elles apparaissent regroupées sous <code>drawable &gt; ic_status_info</code>.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Conseil</p>
+    <p>Vous pouvez aussi utiliser <strong>New &gt; Vector Asset</strong> : une icône vectorielle (un seul fichier XML) reste nette à toutes les densités. Pensez alors à la rendre blanche (<code>android:tint="#FFFFFF"</code> ou couleur <code>FFFFFF</code> dans l'assistant).</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><code>ic_status_info</code> et <code>ic_favorite</code> apparaissent sous <strong>res &gt; drawable</strong>, à côté de <code>ic_shopping_cart</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-title="Afficher les icônes dans la barre d'application" data-min="10">
+  <p>L'attribut <code>app:showAsAction</code> de <code>menu_main.xml</code> décide si un élément apparaît comme icône dans la barre :</p>
+  <ul>
+    <li><code>"always"</code> : toujours dans la barre ; s'il n'y a pas assez de place, des icônes peuvent se chevaucher ;</li>
+    <li><code>"ifRoom"</code> : dans la barre s'il y a de la place ;</li>
+    <li><code>"never"</code> : jamais dans la barre ; le texte de l'élément va dans le menu de débordement.</li>
+  </ul>
+  <ol class="steps-list">
+    <li>Rouvrez <code>menu_main.xml</code> et modifiez Order, Status et Favorites :</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Élément</th><th><code>android:icon</code></th><th><code>app:showAsAction</code></th></tr></thead>
+    <tbody>
+      <tr><td>Order</td><td><code>"@drawable/ic_shopping_cart"</code></td><td><code>"never"</code> → <code>"always"</code></td></tr>
+      <tr><td>Status</td><td><code>"@drawable/ic_status_info"</code></td><td><code>"never"</code> → <code>"always"</code></td></tr>
+      <tr><td>Favorites</td><td><code>"@drawable/ic_favorite"</code></td><td><code>"never"</code> → <code>"ifRoom"</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Le fichier complet :</p>
+  <!--SNIP lang="xml" title="res/menu/menu_main.xml" mark="android:icon|always|ifRoom"-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".MainActivity">
+
+    <!-- Toujours visible dans la barre d'application -->
+    <item
+        android:id="@+id/action_order"
+        android:icon="@drawable/ic_shopping_cart"
+        android:orderInCategory="10"
+        android:title="@string/action_order"
+        app:showAsAction="always" />
+
+    <!-- Toujours visible dans la barre d'application -->
+    <item
+        android:id="@+id/action_status"
+        android:icon="@drawable/ic_status_info"
+        android:orderInCategory="20"
+        android:title="@string/action_status"
+        app:showAsAction="always" />
+
+    <!-- Visible dans la barre seulement s'il reste de la place -->
+    <item
+        android:id="@+id/action_favorites"
+        android:icon="@drawable/ic_favorite"
+        android:orderInCategory="30"
+        android:title="@string/action_favorites"
+        app:showAsAction="ifRoom" />
+
+    <!-- Toujours dans le menu de débordement -->
+    <item
+        android:id="@+id/action_contact"
+        android:orderInCategory="100"
+        android:title="@string/action_contact"
+        app:showAsAction="never" />
+</menu>
+  <!--/SNIP-->
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Écrire <code>android:showAsAction</code> au lieu de <code>app:showAsAction</code>. Avec une <code>Toolbar</code> AppCompat, seul l'espace de noms <code>app:</code> compte : avec <code>android:</code>, les icônes n'apparaissent jamais dans la barre, sans aucun message d'erreur.</p>
+  </div></div>
+  <ol class="steps-list" start="2">
+    <li>Exécutez l'application. Le panier (Order) et l'icône d'information (Status) apparaissent dans la barre ; Favorites et Contact restent dans le débordement.</li>
+    <li>Faites pivoter l'émulateur en paysage (boutons <strong>Rotate Left</strong> / <strong>Rotate Right</strong>, ou <kbd>Ctrl</kbd>+<kbd>←</kbd>). Le cœur de Favorites apparaît à son tour dans la barre.</li>
+  </ol>
+  <div class="phones land">
+    <!--IMG src="images/tp6/icones-portrait.png" alt="Portrait : le panier et l'icône info dans la barre de Droid Cafe" caption="Portrait : panier et info" phone width="190"-->
+    <!--IMG src="images/tp6/icones-paysage.png" alt="Paysage : le panier, l'icône info et le cœur dans la barre de Droid Cafe" caption="Paysage : panier, info et cœur" phone width="430"-->
+  </div>
+  <p>Combien d'icônes tiennent dans la barre ? Cela dépend de l'orientation et de la largeur de l'écran : moins en portrait qu'en paysage. Les boutons d'action ne peuvent pas occuper plus de la moitié de la largeur de la barre.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Deux icônes en portrait, trois en paysage. Le débordement contient Favorites et Contact en portrait, Contact seul en paysage.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-title="Réagir au choix d'un élément de menu" data-min="15">
+  <h3>3.1 Une méthode qui affiche le choix</h3>
+  <p>Chaque élément de menu affichera un Toast. Dans une vraie application, chacun déclencherait sa propre action, comme le démarrage d'une Activity en 3.3. <code>MainActivity</code> contient déjà <code>displayToast()</code> ; ajoutez-la si elle manque :</p>
+  <!--SNIP lang="java" title="MainActivity.java"-->
+// Affiche un message court à l'écran
+public void displayToast(String message) {
+    Toast.makeText(getApplicationContext(), message,
+            Toast.LENGTH_SHORT).show();
+}
+  <!--/SNIP-->
+
+  <h3>3.2 Le gestionnaire onOptionsItemSelected()</h3>
+  <p><code>onOptionsItemSelected()</code> reçoit l'élément choisi. Remplacez son <code>if</code> par un aiguillage sur l'identifiant de l'élément :</p>
+  <!--SNIP lang="java" title="MainActivity.java (onOptionsItemSelected)" mark="displayToast|else if"-->
+@Override
+public boolean onOptionsItemSelected(MenuItem item) {
+    int id = item.getItemId();       // Identifiant de l'élément cliqué
+
+    if (id == R.id.action_order) {
+        displayToast(getString(R.string.action_order_message));
+        return true;                 // true = événement traité
+    } else if (id == R.id.action_status) {
+        displayToast(getString(R.string.action_status_message));
+        return true;
+    } else if (id == R.id.action_favorites) {
+        displayToast(getString(R.string.action_favorites_message));
+        return true;
+    } else if (id == R.id.action_contact) {
+        displayToast(getString(R.string.action_contact_message));
+        return true;
+    }
+    // Élément non géré ici : on laisse la classe mère le traiter
+    return super.onOptionsItemSelected(item);
+}
+  <!--/SNIP-->
+  <p>La méthode renvoie <code>true</code> quand l'élément est traité, ce qui arrête la propagation de l'événement. Sinon, elle délègue à <code>super.onOptionsItemSelected(item)</code>, qui gère par exemple le bouton Up.</p>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Pourquoi pas un switch ?</p>
+    <p>Depuis AGP 8, les identifiants <code>R.id.…</code> ne sont plus des constantes : un <code>switch (id)</code> avec <code>case R.id.action_order:</code> ne compile plus (<em>constant expression required</em>). On écrit donc des <code>if / else if</code>.</p>
+  </div></div>
+  <ol class="steps-list">
+    <li>Exécutez l'application. Choisissez chaque élément et vérifiez que chacun affiche son propre Toast.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp6/debordement-contact.png" alt="Le menu de débordement ouvert, avec Favorites et Contact" caption="(1) Contact dans le débordement" phone width="200"-->
+    <!--IMG src="images/tp6/toast-contact.png" alt="Le Toast You selected Contact. en bas de l'écran" caption="(2) Le Toast « You selected Contact. »" phone width="200"-->
+  </div>
+
+  <h3>3.3 Démarrer une Activity depuis un élément de menu</h3>
+  <p>Dans une vraie application, Order ouvrirait la commande. Remplacez le traitement de <code>action_order</code> par le même code que le bouton flottant :</p>
+  <!--SNIP lang="java" title="MainActivity.java (onOptionsItemSelected)" mark="new Intent|putExtra|startActivity"-->
+if (id == R.id.action_order) {
+    // Ouvre l'écran de commande en lui transmettant le message de commande
+    Intent intent = new Intent(MainActivity.this, OrderActivity.class);
+    intent.putExtra(EXTRA_MESSAGE, mOrderMessage);
+    startActivity(intent);
+    return true;
+} // ... code des autres cas (else if) inchangé
+  <!--/SNIP-->
+  <p>On retrouve l'Intent explicite et ses extras du <a href="tp3-activities-intents.html">TP 3</a>. <code>MainActivity.this</code> désigne l'Activity : <code>this</code> seul marcherait ici, mais <code>MainActivity.this</code> reste correct même dans une classe anonyme.</p>
+  <ol class="steps-list" start="2">
+    <li>Exécutez l'application. Touchez un dessert, puis le panier <strong>de la barre d'application</strong> : <code>OrderActivity</code> s'ouvre directement avec la commande.</li>
+  </ol>
+  <!--IMG src="images/tp6/order-depuis-menu.png" alt="Order Activity ouverte depuis le menu : You ordered a FroYo." caption="Le panier de la barre ouvre la commande (ici après un appui sur le FroYo)" phone width="230"-->
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Status, Favorites et Contact affichent « You selected … » ; le panier de la barre ouvre <em>Order Activity</em>. Faites un commit Git maintenant : c'est l'état « DroidCafeOptions » du compte rendu (étape 10).</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-title="Une boîte de dialogue d'alerte" data-min="20">
+  <p>Une alerte peut obliger l'utilisateur à lire un message et à cliquer sur Continue, ou lui faire accepter une action avec un bouton positif (OK) ou la refuser avec un bouton négatif (Cancel). On l'affiche avec <code>AlertDialog</code>, une sous-classe de <code>Dialog</code>. Ici, un bouton la déclenche ; dans une vraie application, ce serait plutôt une condition ou une action de l'utilisateur.</p>
+
+  <h3>Préparation</h3>
+  <p>Comme aux TP précédents, vérifiez que la nouvelle interface est activée : <strong>Customize &gt; All settings…</strong> depuis la fenêtre d'accueil, ou <strong>File &gt; Settings</strong> depuis un projet, puis <strong>Appearance &amp; Behavior &gt; New UI</strong> : cochez <strong>Enable new UI</strong> et <strong>Show main menu in a separate toolbar</strong>.</p>
+
+  <h3>4.1 Créer l'application</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Dialog For Alert</code>, modèle <strong>Empty Views Activity</strong>, langage <strong>Java</strong>, <strong>Minimum SDK</strong> API 24. Enregistrez-le dans <code>LABS</code> avec vos autres TP.</li>
+    <li>Ouvrez <strong>res &gt; values &gt; themes &gt; themes.xml</strong>, remplacez le parent du thème par <code>Theme.Material3.Light</code>, puis supprimez <code>themes.xml (night)</code>. L'application aura le même aspect pour tous, même si le mode sombre est activé.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/values/themes.xml" mark="Theme.Material3.Light"-->
+<style name="Base.Theme.DialogForAlert" parent="Theme.Material3.Light">
+  <!--/SNIP-->
+  <ol class="steps-list" start="3">
+    <li>Ouvrez <code>activity_main.xml</code> dans l'éditeur de layout.</li>
+    <li>Changez le texte du <code>TextView</code> en <code>Hello World! Tap to test the alert:</code>.</li>
+    <li>Ajoutez un <code>Button</code> sous le <code>TextView</code>. (Facultatif : contraignez-le au bas du <code>TextView</code> et aux côtés du layout, avec des marges de 8dp.)</li>
+    <li>Réglez le texte du bouton sur <code>Alert</code>.</li>
+    <li>En mode <strong>Code</strong>, extrayez les deux chaînes vers <code>strings.xml</code>.</li>
+    <li>Ajoutez au bouton <code>android:onClick="onClickShowAlert"</code>. Le nom reste souligné en rouge tant que la méthode n'existe pas.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/layout/activity_main.xml" mark="hello_alert|alert_button|onClickShowAlert"-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/hello_alert"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Bouton qui déclenche la boîte de dialogue d'alerte -->
+    <Button
+        android:id="@+id/button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:onClick="onClickShowAlert"
+        android:text="@string/alert_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différences avec l'énoncé</p>
+    <ul>
+      <li><strong>Noms des chaînes</strong> : l'énoncé ne les impose pas. Le guide utilise <code>hello_alert</code> et <code>alert_button</code> ; gardez ceux que propose Android Studio si vous préférez.</li>
+      <li><strong>« Alert » et non « ALERT »</strong> : les figures de l'énoncé viennent d'un ancien thème qui écrivait les boutons en majuscules. Avec Material 3, le texte s'affiche tel qu'il est écrit.</li>
+      <li><strong>Gardez <code>android:id="@+id/main"</code></strong> sur la racine : le code généré dans <code>onCreate()</code> l'utilise (<code>findViewById(R.id.main)</code>).</li>
+    </ul>
+  </div></div>
+
+  <h3>4.2 Ajouter la boîte de dialogue</h3>
+  <p>Le patron <strong>Builder</strong> (monteur) simplifie la création d'un objet qui a beaucoup d'attributs, obligatoires ou facultatifs : sans lui, il faudrait un constructeur par combinaison d'attributs. <code>AlertDialog.Builder</code>, une classe membre statique d'<code>AlertDialog</code>, fournit <code>setTitle()</code>, <code>setMessage()</code>, <code>setPositiveButton()</code> et <code>setNegativeButton()</code>. La boîte de dialogue est créée dans le gestionnaire du bouton, donc seulement au clic : cela suffit pour un test. On pourrait aussi la créer dans <code>onCreate()</code> pour qu'elle soit toujours prête.</p>
+  <ol class="steps-list">
+    <li>Dans <code>MainActivity</code>, ajoutez le début de <code>onClickShowAlert()</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java"-->
+public void onClickShowAlert(View view) {
+    // Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity
+    AlertDialog.Builder myAlertBuilder = new AlertDialog.Builder(MainActivity.this);
+    // Définir le titre et le message de la boîte de dialogue.
+}
+  <!--/SNIP-->
+  <p>Si <code>AlertDialog.Builder</code> n'est pas reconnu, cliquez sur l'ampoule rouge et importez la version AndroidX, <code>androidx.appcompat.app.AlertDialog</code>.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Importer <code>android.app.AlertDialog</code>, la version du framework. Le code compile, mais la boîte de dialogue ne suit pas le thème de l'application et son aspect varie selon la version d'Android.</p>
+  </div></div>
+  <ol class="steps-list" start="2">
+    <li>Après le commentaire, définissez le titre et le message : <code>myAlertBuilder.setTitle("Alert");</code> et <code>myAlertBuilder.setMessage("Click OK to continue, or Cancel to stop:");</code>.</li>
+    <li>Extrayez ces chaînes vers les ressources <code>alert_title</code> et <code>alert_message</code>.</li>
+    <li>Ajoutez les boutons OK et Cancel avec <code>setPositiveButton()</code> et <code>setNegativeButton()</code>. Chacun reçoit un écouteur, une classe anonyme qui implémente <code>DialogInterface.OnClickListener</code> ; la boîte se ferme d'elle-même après le clic.</li>
+    <li>Extrayez « OK » et « Cancel » vers <code>ok_button</code> et <code>cancel_button</code>, et les messages des Toasts vers <code>pressed_ok</code> et <code>pressed_cancel</code>.</li>
+    <li>À la fin de la méthode, appelez <code>show()</code>, qui crée puis affiche l'alerte.</li>
+  </ol>
+  <p>La méthode complète, une fois les chaînes extraites :</p>
+  <!--SNIP lang="java" title="MainActivity.java (onClickShowAlert)" mark="setTitle|setMessage|setPositiveButton|setNegativeButton|show()"-->
+public void onClickShowAlert(View view) {
+    // Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity
+    AlertDialog.Builder myAlertBuilder = new AlertDialog.Builder(MainActivity.this);
+    // Définir le titre et le message de la boîte de dialogue.
+    myAlertBuilder.setTitle(getString(R.string.alert_title));
+    myAlertBuilder.setMessage(getString(R.string.alert_message));
+    // Ajouter les boutons de la boîte de dialogue.
+    myAlertBuilder.setPositiveButton(getString(R.string.ok_button), new
+            DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    // L'utilisateur a cliqué sur le bouton OK.
+                    Toast.makeText(getApplicationContext(), getString(R.string.pressed_ok),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+    myAlertBuilder.setNegativeButton(getString(R.string.cancel_button), new
+            DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    // L'utilisateur a annulé la boîte de dialogue.
+                    Toast.makeText(getApplicationContext(), getString(R.string.pressed_cancel),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+    // Créer et afficher l'AlertDialog.
+    myAlertBuilder.show();
+}
+  <!--/SNIP-->
+  <!--SNIP lang="xml" title="res/values/strings.xml"-->
+<resources>
+    <string name="app_name">Dialog For Alert</string>
+    <string name="hello_alert">Hello World! Tap to test the alert:</string>
+    <string name="alert_button">Alert</string>
+    <!-- Boîte de dialogue d'alerte -->
+    <string name="alert_title">Alert</string>
+    <string name="alert_message">Click OK to continue, or Cancel to stop:</string>
+    <string name="ok_button">OK</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="pressed_ok">Pressed OK</string>
+    <string name="pressed_cancel">Pressed Cancel</string>
+</resources>
+  <!--/SNIP-->
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Version compacte (Java 8+)</p>
+    <p>Les classes anonymes peuvent devenir des lambdas : <code>myAlertBuilder.setPositiveButton(R.string.ok_button, (dialog, which) -&gt; Toast.makeText(this, R.string.pressed_ok, Toast.LENGTH_SHORT).show());</code></p>
+  </div></div>
+  <ol class="steps-list" start="7">
+    <li>Exécutez l'application. Touchez <strong>Alert</strong> : la boîte de dialogue s'affiche. Choisissez OK, puis recommencez avec Cancel.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp6/alert-main.png" alt="Dialog For Alert : Hello World! Tap to test the alert: et le bouton Alert" caption="Le bouton Alert" phone width="170"-->
+    <!--IMG src="images/tp6/alert-dialog.png" alt="La boîte de dialogue Alert avec Cancel et OK" caption="La boîte de dialogue" phone width="170"-->
+    <!--IMG src="images/tp6/alert-ok.png" alt="Le Toast Pressed OK" caption="Toast « Pressed OK »" phone width="170"-->
+    <!--IMG src="images/tp6/alert-cancel.png" alt="Le Toast Pressed Cancel" caption="Toast « Pressed Cancel »" phone width="170"-->
+  </div>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Pour aller plus loin</p>
+    <p>Avec un thème Material 3, <code>MaterialAlertDialogBuilder</code> (<code>com.google.android.material.dialog</code>) s'utilise exactement comme <code>AlertDialog.Builder</code> et produit une boîte de dialogue au style Material.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>La boîte de dialogue affiche le titre « Alert », le message et les deux boutons ; chaque bouton ferme la boîte et affiche son Toast.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-title="Un sélecteur de date" data-min="25">
+  <p>Les sélecteurs fournissent des commandes pour chaque partie d'une date (mois, jour, année) ou d'une heure. Vous allez afficher le sélecteur de date dans un <strong>Fragment</strong> : une portion d'interface avec son propre cycle de vie, comme une mini-Activity dans l'Activity. La bonne pratique est d'utiliser un <code>DialogFragment</code>, qui affiche une fenêtre flottante et gère le cycle de vie de la boîte de dialogue. Il isole aussi le code qui dépend des paramètres régionaux.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Pourquoi un DialogFragment plutôt qu'un simple Dialog ?</p>
+    <p>Un <code>Dialog</code> créé directement disparaît lors d'une rotation, car l'Activity est recréée (<a href="tp5-cycle-de-vie.html">TP 5</a>). Un <code>DialogFragment</code> est recréé automatiquement par le <code>FragmentManager</code>.</p>
+  </div></div>
+
+  <h3>5.1 Créer l'application</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>Picker For Date</code>, modèle <strong>Empty Views Activity</strong>, langage <strong>Java</strong>.</li>
+    <li>Dans <code>themes.xml</code>, remplacez le parent du thème par <code>Theme.Material3.Light</code>, puis supprimez <code>themes.xml (night)</code> :</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/values/themes.xml" mark="Theme.Material3.Light"-->
+<style name="Base.Theme.PickerForDate" parent="Theme.Material3.Light">
+  <!--/SNIP-->
+  <ol class="steps-list" start="3">
+    <li>Ouvrez <code>activity_main.xml</code>. Remplacez le texte du <code>TextView</code> par <code>Hello World! Choose a date:</code>.</li>
+    <li>Ajoutez un <code>Button</code> sous le <code>TextView</code>, avec le texte <code>Date</code>, comme à l'étape précédente.</li>
+    <li>Extrayez les deux chaînes vers <code>strings.xml</code>.</li>
+    <li>Ajoutez au bouton <code>android:onClick="showDatePicker"</code>.</li>
+  </ol>
+  <p>Le layout est le même qu'à l'étape précédente, avec <code>@string/hello_date</code>, <code>@string/date_button</code> et <code>android:onClick="showDatePicker"</code>.</p>
+
+  <h3>5.2 Le Fragment du sélecteur</h3>
+  <ol class="steps-list">
+    <li>Dépliez <strong>app &gt; java &gt; com.example.pickerfordate</strong> (ou votre propre package) et sélectionnez <code>MainActivity</code>.</li>
+    <li>Choisissez <strong>File &gt; New &gt; Java Class</strong> et nommez la classe <code>DatePickerFragment</code>.</li>
+    <li>Faites-la étendre <code>DialogFragment</code> et implémenter <code>DatePickerDialog.OnDateSetListener</code> :</li>
+  </ol>
+  <!--SNIP lang="java" title="DatePickerFragment.java"-->
+public class DatePickerFragment extends DialogFragment
+        implements DatePickerDialog.OnDateSetListener {
+  <!--/SNIP-->
+  <p>Android Studio ajoute les imports <code>androidx.fragment.app.DialogFragment</code> et <code>android.app.DatePickerDialog</code>.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Importer <code>android.app.DialogFragment</code>, obsolète, au lieu de <code>androidx.fragment.app.DialogFragment</code>. L'appel <code>show(getSupportFragmentManager(), …)</code> de 5.3 ne compile alors pas : <em>incompatible types</em>.</p>
+  </div></div>
+  <ol class="steps-list" start="4">
+    <li>Cliquez sur l'ampoule rouge, choisissez <strong>Implement methods</strong>, puis <strong>OK</strong> : <code>onDateSet()</code> est créée vide, avec <code>@Override</code>. Elle sera appelée quand l'utilisateur validera une date. Renommez ses paramètres <code>int i, int i1, int i2</code> en <code>int year, int month, int day</code>.</li>
+    <li>Avec <strong>Code &gt; Override Methods…</strong>, redéfinissez <code>onCreateDialog()</code>, qui renvoie un <code>Dialog</code>. Supprimez la ligne <code>return</code> générée.</li>
+    <li>Complétez <code>onCreateDialog()</code> : elle lit la date du jour avec <code>Calendar</code> (import <code>java.util.Calendar</code>) et renvoie une boîte de dialogue initialisée avec ces valeurs.</li>
+  </ol>
+  <!--SNIP lang="java" title="DatePickerFragment.java (onCreateDialog)" mark="Calendar.getInstance|new DatePickerDialog"-->
+@NonNull
+@Override
+public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+    // Utiliser la date actuelle comme date par défaut dans le sélecteur.
+    final Calendar c = Calendar.getInstance();
+    int year = c.get(Calendar.YEAR);
+    int month = c.get(Calendar.MONTH);
+    int day = c.get(Calendar.DAY_OF_MONTH);
+
+    // Créer une nouvelle instance de DatePickerDialog et la renvoyer.
+    return new DatePickerDialog(requireActivity(), this, year, month, day);
+}
+  <!--/SNIP-->
+  <p>Le deuxième argument, <code>this</code>, est l'écouteur <code>OnDateSetListener</code> : le Fragment lui-même. Le sélecteur s'ouvre sur la date du jour.</p>
+
+  <h3>5.3 Afficher le sélecteur depuis MainActivity</h3>
+  <ol class="steps-list">
+    <li>Dans <code>MainActivity</code>, écrivez le gestionnaire du bouton Date. <code>getSupportFragmentManager()</code> renvoie le <code>FragmentManager</code>, qui gère le Fragment :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java"-->
+public void showDatePicker(View view) {
+    // Crée le Fragment du sélecteur et l'affiche via le FragmentManager
+    DialogFragment newFragment = new DatePickerFragment();
+    newFragment.show(getSupportFragmentManager(), "datePicker");
+}
+  <!--/SNIP-->
+  <p>Le second argument de <code>show()</code> est une balise (<em>tag</em>) qui identifie le Fragment ; <code>findFragmentByTag()</code> permet de le retrouver plus tard.</p>
+  <ol class="steps-list" start="2">
+    <li>Extrayez <code>"datePicker"</code> vers la ressource <code>datepicker</code> : l'appel devient <code>newFragment.show(getSupportFragmentManager(), getString(R.string.datepicker));</code>.</li>
+    <li>Exécutez l'application et touchez <strong>Date</strong> : le sélecteur s'ouvre sur la date du jour.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp6/date-main.png" alt="Picker For Date : Hello World! Choose a date: et le bouton Date" caption="Le bouton Date" phone width="200"-->
+    <!--IMG src="images/tp6/date-selecteur.png" alt="Le calendrier du sélecteur de date, ouvert sur la date du jour" caption="Figure 12 : le calendrier du sélecteur" phone width="200"-->
+  </div>
+
+  <h3>5.4 Utiliser la date choisie</h3>
+  <ol class="steps-list">
+    <li>Dans <code>MainActivity</code>, ajoutez <code>processDatePickerResult()</code>. Elle convertit le mois, le jour et l'année en chaînes et les assemble au format américain mois/jour/année, puis affiche le résultat dans un Toast :</li>
+  </ol>
+  <!--SNIP lang="java" title="MainActivity.java" mark="month + 1"-->
+public void processDatePickerResult(int year, int month, int day) {
+    String month_string = Integer.toString(month + 1);   // +1 : janvier vaut 0
+    String day_string = Integer.toString(day);
+    String year_string = Integer.toString(year);
+    String dateMessage = (month_string +
+            "/" + day_string + "/" + year_string);
+
+    Toast.makeText(this, "Date: " + dateMessage,
+            Toast.LENGTH_SHORT).show();
+}
+  <!--/SNIP-->
+  <p>Le sélecteur compte les mois à partir de 0 pour janvier : il faut ajouter 1 pour l'affichage.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier le <code>+ 1</code> : toutes les dates sont décalées d'un mois, le 15 octobre devient « 9/15 ».</p>
+  </div></div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Format français</p>
+    <p>Pour afficher jour/mois/année, inversez l'ordre : <code>day_string + "/" + month_string + "/" + year_string</code>. Mieux : <code>java.text.DateFormat.getDateInstance()</code> respecte automatiquement les paramètres régionaux de l'appareil.</p>
+  </div></div>
+  <ol class="steps-list" start="2">
+    <li>Extrayez <code>"Date: "</code> vers la ressource <code>date</code> : le Toast devient <code>getString(R.string.date) + dateMessage</code>.</li>
+  </ol>
+  <!--SNIP lang="xml" title="res/values/strings.xml" mark="Date: "-->
+<resources>
+    <string name="app_name">Picker For Date</string>
+    <string name="hello_date">Hello World! Choose a date:</string>
+    <string name="date_button">Date</string>
+    <!-- Balise du Fragment, et préfixe du Toast (guillemets : l'espace final est conservé) -->
+    <string name="datepicker">datePicker</string>
+    <string name="date">"Date: "</string>
+</resources>
+  <!--/SNIP-->
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Les guillemets de « Date: »</p>
+    <p>Dans une ressource, les espaces en début et en fin de texte sont supprimés, sauf entre guillemets. <code>"Date: "</code> garde l'espace avant la date ; sans guillemets, le Toast afficherait « Date:12/15/2026 ».</p>
+  </div></div>
+  <ol class="steps-list" start="3">
+    <li>Dans <code>DatePickerFragment</code>, complétez <code>onDateSet()</code> : elle transmet la date à <code>MainActivity</code>.</li>
+  </ol>
+  <!--SNIP lang="java" title="DatePickerFragment.java (onDateSet)" mark="requireActivity|processDatePickerResult"-->
+@Override
+public void onDateSet(DatePicker datePicker, int year, int month, int day) {
+    // Récupère l'Activity hôte et lui transmet la date choisie
+    MainActivity activity = (MainActivity) requireActivity();
+    activity.processDatePickerResult(year, month, day);
+}
+  <!--/SNIP-->
+  <p>Dans un Fragment, <code>requireActivity()</code> (ou <code>getActivity()</code>) renvoie l'Activity à laquelle il est associé. Sans cette référence, il faudrait passer par un Intent pour joindre <code>MainActivity</code>. Le transtypage <code>(MainActivity)</code> suppose que ce Fragment est toujours affiché par <code>MainActivity</code> ; un Fragment réutilisable passerait par une interface implémentée par chaque Activity hôte.</p>
+  <ol class="steps-list" start="4">
+    <li>Exécutez l'application. Choisissez une date, validez avec <strong>OK</strong> : la date s'affiche dans un Toast.</li>
+  </ol>
+  <div class="phones">
+    <!--IMG src="images/tp6/date-selecteur-15.png" alt="Le 15 décembre sélectionné dans le calendrier" caption="Une date choisie : le 15" phone width="200"-->
+    <!--IMG src="images/tp6/date-toast.png" alt="Le Toast Date: 12/15/2026" caption="Figure 13 : le Toast « Date: 12/15/2026 »" phone width="200"-->
+  </div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le Toast affiche la date choisie au format mois/jour/année, avec le bon mois et un espace après « Date: ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-title="Travail à faire : une date de livraison" data-min="25">
+  <p>L'énoncé demande d'ouvrir <strong>DroidCafeOptions</strong>, le projet de la leçon, en clonant la branche <code>droid-cafe-options</code> :</p>
+  <!--SNIP lang="bash" title="Terminal (énoncé)"-->
+git clone --branch droid-cafe-options <url-du-depot.git>
+  <!--/SNIP-->
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>DroidCafeOptions, c'est Droid Cafe à la fin de la tâche 3 : votre projet <code>DroidCafe</code> en est déjà là. Travaillez directement dedans, après le commit de l'étape 7.</p>
+  </div></div>
+  <ol class="steps-list">
+    <li>Dans <code>OrderActivity</code>, ajoutez un bouton <strong>Date</strong> sous les options de livraison (les boutons radio), qui affiche le sélecteur de date.</li>
+    <li>Affichez la date choisie dans un Toast.</li>
+  </ol>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Indice</p>
+    <p>Réutilisez la classe <code>DatePickerFragment</code> de l'étape précédente. Dans <code>onDateSet()</code>, transtypez l'Activity hôte en <code>OrderActivity</code>, et ajoutez une méthode <code>processDatePickerResult()</code> à <code>OrderActivity</code>.</p>
+  </div></div>
+  <div class="phones">
+    <!--IMG src="images/tp6/cr-bouton-date.png" alt="Order Activity avec le bouton DATE sous les modes de livraison" caption="Le bouton DATE de l'écran de commande" phone width="170"-->
+    <!--IMG src="images/tp6/cr-selecteur.png" alt="Le sélecteur de date ouvert depuis Order Activity" caption="Le sélecteur" phone width="170"-->
+    <!--IMG src="images/tp6/cr-toast-date.png" alt="Le Toast Date: 12/20/2026 sur l'écran de commande" caption="Figure 14 : le Toast avec la date" phone width="170"-->
+  </div>
+  <p class="small">Le bouton s'écrit « DATE » ici : Droid Cafe garde son ancien thème AppCompat, qui met les boutons en majuscules, comme sur la figure 14.</p>
+  <details class="reveal"><summary>Voir une solution</summary>
+  <!--SNIP lang="xml" title="res/layout/activity_order.xml (après le RadioGroup)" mark="date_button|showDatePicker"-->
+<!-- Compte rendu : bouton qui ouvre le sélecteur de date -->
+<Button
+    android:id="@+id/date_button"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/margin_wide"
+    android:layout_marginTop="@dimen/margin_regular"
+    android:onClick="showDatePicker"
+    android:text="@string/date_button"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/delivery_group" />
+  <!--/SNIP-->
+  <!--SNIP lang="xml" title="res/values/strings.xml (ajouts)"-->
+<!-- Compte rendu : date de livraison -->
+<string name="date_button">Date</string>
+<string name="datepicker">datePicker</string>
+<string name="date">"Date: "</string>
+  <!--/SNIP-->
+  <!--SNIP lang="java" title="DatePickerFragment.java (copié dans com.example.android.droidcafe)" mark="OrderActivity"-->
+@Override
+public void onDateSet(DatePicker datePicker, int year, int month, int day) {
+    // Récupère l'Activity hôte et lui transmet la date choisie
+    OrderActivity activity = (OrderActivity) requireActivity();
+    activity.processDatePickerResult(year, month, day);
+}
+  <!--/SNIP-->
+  <!--SNIP lang="java" title="OrderActivity.java (méthodes ajoutées)" mark="getSupportFragmentManager|month + 1"-->
+/**
+ * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.
+ */
+public void showDatePicker(View view) {
+    // Crée le Fragment du sélecteur et l'affiche via le FragmentManager
+    DialogFragment newFragment = new DatePickerFragment();
+    newFragment.show(getSupportFragmentManager(), getString(R.string.datepicker));
+}
+
+/**
+ * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.
+ */
+public void processDatePickerResult(int year, int month, int day) {
+    String month_string = Integer.toString(month + 1);   // +1 : janvier vaut 0
+    String day_string = Integer.toString(day);
+    String year_string = Integer.toString(year);
+    String dateMessage = (month_string +
+            "/" + day_string + "/" + year_string);
+
+    Toast.makeText(this, getString(R.string.date) + dateMessage,
+            Toast.LENGTH_SHORT).show();
+}
+  <!--/SNIP-->
+  <p class="small">N'oubliez pas l'import <code>androidx.fragment.app.DialogFragment</code> dans <code>OrderActivity</code>. Pour copier la classe, faites glisser <code>DatePickerFragment.java</code> dans le package <code>com.example.android.droidcafe</code> : Android Studio corrige la ligne <code>package</code>.</p>
+  </details>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Copier <code>DatePickerFragment</code> sans changer le transtypage : <code>(MainActivity) requireActivity()</code> plante au clic sur OK avec <code>ClassCastException: OrderActivity cannot be cast to MainActivity</code>.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Sur l'écran de commande, le bouton Date ouvre le sélecteur, et la date choisie s'affiche dans un Toast. Les boutons radio fonctionnent toujours.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-title="Dépannage" data-min="à la demande">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><code>Unsupported class file major version 69</code> à la synchronisation</td><td>Projet avec un Gradle trop ancien pour le JDK 25 d'Android Studio</td><td>Déjà corrigé dans <code>DroidCafe</code> (Gradle 9.6.0). Pour un autre ancien projet : même wrapper et mêmes scripts que vos projets récents.</td></tr>
+      <tr><td><code>IllegalStateException: This Activity already has an action bar…</code></td><td>Thème avec ActionBar et <code>setSupportActionBar()</code></td><td>Thème NoActionBar pour l'Activity (<code>AppTheme.NoActionBar</code>).</td></tr>
+      <tr><td><code>Cannot resolve symbol 'action_settings'</code></td><td><code>action_settings</code> renommé dans le menu, pas dans le code</td><td>Remplacez-le par <code>action_order</code> dans <code>onOptionsItemSelected()</code>.</td></tr>
+      <tr><td><code>Duplicate resources</code> sur une chaîne</td><td>Même nom défini deux fois dans <code>strings.xml</code></td><td>Gardez une seule définition par nom.</td></tr>
+      <tr><td><code>constant expression required</code></td><td><code>switch</code> sur <code>R.id…</code> (identifiants non constants depuis AGP 8)</td><td>Remplacez par des <code>if / else if</code>.</td></tr>
+      <tr><td>Les icônes restent dans le débordement</td><td><code>android:showAsAction</code> au lieu de <code>app:showAsAction</code></td><td>Utilisez l'espace de noms <code>app:</code>.</td></tr>
+      <tr><td>Favorites n'apparaît pas en portrait</td><td><code>ifRoom</code> et pas assez de place</td><td>Comportement attendu : il apparaît en paysage.</td></tr>
+      <tr><td>L'alerte n'a pas le style de l'application</td><td>Import de <code>android.app.AlertDialog</code></td><td>Importez <code>androidx.appcompat.app.AlertDialog</code>.</td></tr>
+      <tr><td><code>incompatible types</code> sur <code>newFragment.show(…)</code></td><td>Import de <code>android.app.DialogFragment</code></td><td>Importez <code>androidx.fragment.app.DialogFragment</code>.</td></tr>
+      <tr><td>La date a un mois de retard</td><td><code>month</code> commence à 0</td><td>Affichez <code>month + 1</code>.</td></tr>
+      <tr><td>« Date:12/15/2026 » sans espace</td><td>Espace final supprimé dans la ressource</td><td>Écrivez <code>"Date: "</code> entre guillemets.</td></tr>
+      <tr><td><code>ClassCastException</code> au clic sur OK</td><td>Transtypage vers la mauvaise Activity dans <code>onDateSet()</code></td><td>Transtypez vers l'Activity qui affiche le Fragment.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-title="Résumé et quiz" data-min="10">
+  <h3>Résumé</h3>
+  <ul>
+    <li>Le modèle <strong>Basic (Views) Activity</strong> configure la barre d'application, le menu d'options et un bouton d'action flottant.</li>
+    <li>Il crée un <code>CoordinatorLayout</code> qui contient un <code>AppBarLayout</code> ; celui-ci se comporte comme un <code>LinearLayout</code> vertical et utilise la <code>Toolbar</code> d'AndroidX comme barre d'application.</li>
+    <li><code>MainActivity</code> utilise un thème NoActionBar, et <code>onCreate()</code> appelle <code>setSupportActionBar()</code> pour faire de la <code>Toolbar</code> la barre de l'Activity.</li>
+    <li>Les éléments de menu se définissent dans <code>menu_main.xml</code> ; <code>android:orderInCategory</code> fixe leur ordre.</li>
+    <li>Une icône s'ajoute avec <strong>New &gt; Image Asset</strong> (<em>Action Bar and Tab Icons</em>, thème HOLO_DARK) ; <code>app:showAsAction</code> (<code>always</code>, <code>ifRoom</code>, <code>never</code>) décide de sa place.</li>
+    <li><code>onOptionsItemSelected()</code> identifie l'élément choisi avec des <code>if / else if</code> sur <code>item.getItemId()</code>.</li>
+    <li>Une alerte se construit avec <code>AlertDialog.Builder</code> : <code>setTitle()</code>, <code>setMessage()</code>, <code>setPositiveButton()</code>, <code>setNegativeButton()</code>, puis <code>show()</code>. Utilisez-les avec modération : elles interrompent l'utilisateur.</li>
+    <li>Un sélecteur de date s'affiche dans un <code>DialogFragment</code> qui implémente <code>DatePickerDialog.OnDateSetListener</code> ; <code>onCreateDialog()</code> renvoie le <code>DatePickerDialog</code>, et le <code>FragmentManager</code> (<code>getSupportFragmentManager()</code>) l'affiche.</li>
+  </ul>
+
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>Barre d'application</strong> : la structure <code>CoordinatorLayout</code> / <code>AppBarLayout</code> / <code>Toolbar</code>, le rôle du thème NoActionBar et de <code>setSupportActionBar()</code>.</li>
+    <li><strong>Menu d'options</strong> : le définir en XML et ordonner ses éléments avec <code>orderInCategory</code>.</li>
+    <li><strong>Icônes d'action</strong> : les créer avec Image Asset Studio et les placer avec <code>app:showAsAction</code>.</li>
+    <li><strong>Clics de menu</strong> : les traiter dans <code>onOptionsItemSelected()</code> et démarrer une Activity depuis un élément.</li>
+    <li><strong>Alerte</strong> : construire une boîte de dialogue avec <code>AlertDialog.Builder</code>.</li>
+    <li><strong>Sélecteur de date</strong> : le créer dans un <code>DialogFragment</code>, l'afficher avec le <code>FragmentManager</code>, récupérer et formater la date choisie.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <div class="quiz">
+    <div class="q" data-ok="b">
+      <p class="q-t">1. Tous les éléments ont <code>app:showAsAction="never"</code>. Dans quel ordre apparaissent-ils dans le débordement ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Dans l'ordre du fichier <code>menu_main.xml</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Par <code>orderInCategory</code> croissant : Order (10), Status (20), Favorites (30), Contact (100)</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Par ordre alphabétique des titres</span></button>
+      </div>
+      <p class="expl"><code>android:orderInCategory</code> fixe l'ordre : le plus petit nombre en haut, quel que soit l'ordre des éléments dans le fichier.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">2. Quel attribut affiche Favorites dans la barre seulement s'il reste de la place ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>android:showAsAction="ifRoom"</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>app:showAsAction="always"</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>app:showAsAction="ifRoom"</code></span></button>
+      </div>
+      <p class="expl">Avec une <code>Toolbar</code> AppCompat, l'attribut est dans l'espace de noms <code>app:</code> ; <code>ifRoom</code> place l'élément dans la barre seulement s'il reste de la place.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">3. Pourquoi <code>onOptionsItemSelected()</code> utilise-t-elle des <code>if / else if</code> plutôt qu'un <code>switch</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Depuis AGP 8, les identifiants <code>R.id</code> ne sont plus des constantes</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Java n'autorise pas de <code>switch</code> sur un <code>int</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Un <code>switch</code> ne peut pas renvoyer <code>true</code></span></button>
+      </div>
+      <p class="expl">Les identifiants <code>R.id</code> ne sont plus des constantes : <code>case R.id.action_order:</code> ne compile plus.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">4. L'utilisateur choisit le 15 octobre. Que vaut <code>month</code> dans <code>onDateSet()</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>10</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>9</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>15</span></button>
+      </div>
+      <p class="expl">Le sélecteur compte les mois à partir de 0 (janvier) : octobre vaut 9, d'où le <code>month + 1</code> à l'affichage.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">5. Pourquoi afficher le sélecteur dans un <code>DialogFragment</code> plutôt que dans un simple <code>Dialog</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Un <code>Dialog</code> ne peut pas contenir de calendrier</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Un <code>DialogFragment</code> n'a pas besoin d'Activity</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Le <code>FragmentManager</code> le recrée après une rotation, alors qu'un <code>Dialog</code> disparaît</span></button>
+      </div>
+      <p class="expl">Après une rotation, le <code>FragmentManager</code> recrée le <code>DialogFragment</code> ; un simple <code>Dialog</code> disparaît avec l'Activity détruite.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Code complet de la solution</h3>
+  <p>Les fichiers des projets de référence, compilés et testés sur l'émulateur (en-tête de licence de Droid Cafe omis).</p>
+  <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
+    <button type="button" role="tab" id="tab-tp6-menu" aria-selected="true" aria-controls="tp6-menu">menu_main.xml</button>
+    <button type="button" role="tab" id="tab-tp6-main" aria-selected="false" aria-controls="tp6-main">MainActivity (Droid Cafe)</button>
+    <button type="button" role="tab" id="tab-tp6-alert" aria-selected="false" aria-controls="tp6-alert">MainActivity (Dialog For Alert)</button>
+    <button type="button" role="tab" id="tab-tp6-frag" aria-selected="false" aria-controls="tp6-frag">DatePickerFragment</button>
+    <button type="button" role="tab" id="tab-tp6-picker" aria-selected="false" aria-controls="tp6-picker">MainActivity (Picker For Date)</button>
+  </div>
+  <div class="tabpanel" id="tp6-menu" role="tabpanel" aria-labelledby="tab-tp6-menu">
+  <!--SNIP lang="xml" title="DroidCafe/app/src/main/res/menu/menu_main.xml"-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".MainActivity">
+
+    <!-- Toujours visible dans la barre d'application -->
+    <item
+        android:id="@+id/action_order"
+        android:icon="@drawable/ic_shopping_cart"
+        android:orderInCategory="10"
+        android:title="@string/action_order"
+        app:showAsAction="always" />
+
+    <!-- Toujours visible dans la barre d'application -->
+    <item
+        android:id="@+id/action_status"
+        android:icon="@drawable/ic_status_info"
+        android:orderInCategory="20"
+        android:title="@string/action_status"
+        app:showAsAction="always" />
+
+    <!-- Visible dans la barre seulement s'il reste de la place -->
+    <item
+        android:id="@+id/action_favorites"
+        android:icon="@drawable/ic_favorite"
+        android:orderInCategory="30"
+        android:title="@string/action_favorites"
+        app:showAsAction="ifRoom" />
+
+    <!-- Toujours dans le menu de débordement -->
+    <item
+        android:id="@+id/action_contact"
+        android:orderInCategory="100"
+        android:title="@string/action_contact"
+        app:showAsAction="never" />
+</menu>
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp6-main" role="tabpanel" aria-labelledby="tab-tp6-main" hidden>
+  <!--SNIP lang="java" title="DroidCafe/app/src/main/java/com/example/android/droidcafe/MainActivity.java" hl="62-83"-->
+package com.example.android.droidcafe;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+/**
+ * Droid Cafe, version DroidCafeInput : l'utilisateur touche l'image d'un dessert
+ * pour le commander ; le bouton d'action flottant (panier) ouvre OrderActivity,
+ * qui affiche la commande, le formulaire et le choix du mode de livraison.
+ */
+public class MainActivity extends AppCompatActivity {
+
+    // Clé de l'extra qui transmet la commande à OrderActivity
+    public static final String EXTRA_MESSAGE =
+            "com.example.android.droidcafe.extra.MESSAGE";
+
+    // Message de la commande en cours (dernier dessert choisi)
+    private String mOrderMessage;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        // Le bouton d'action flottant (panier) ouvre l'écran de commande
+        FloatingActionButton fab = findViewById(R.id.fab);
+        fab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(MainActivity.this, OrderActivity.class);
+                intent.putExtra(EXTRA_MESSAGE, mOrderMessage);
+                startActivity(intent);
+            }
+        });
+    }
+
+    /**
+     * Gonfle le menu d'options : ajoute ses éléments à la barre d'application.
+     */
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    /**
+     * Gère les clics sur les éléments du menu d'options.
+     */
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();       // Identifiant de l'élément cliqué
+
+        if (id == R.id.action_order) {
+            // Ouvre l'écran de commande en lui transmettant le message de commande
+            Intent intent = new Intent(MainActivity.this, OrderActivity.class);
+            intent.putExtra(EXTRA_MESSAGE, mOrderMessage);
+            startActivity(intent);
+            return true;                 // true = événement traité
+        } else if (id == R.id.action_status) {
+            displayToast(getString(R.string.action_status_message));
+            return true;
+        } else if (id == R.id.action_favorites) {
+            displayToast(getString(R.string.action_favorites_message));
+            return true;
+        } else if (id == R.id.action_contact) {
+            displayToast(getString(R.string.action_contact_message));
+            return true;
+        }
+        // Élément non géré ici : on laisse la classe mère le traiter
+        return super.onOptionsItemSelected(item);
+    }
+
+    /**
+     * Affiche un message court à l'écran.
+     */
+    public void displayToast(String message) {
+        Toast.makeText(getApplicationContext(), message,
+                Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Image du donut touchée : mémorise la commande et l'affiche.
+     */
+    public void showDonutOrder(View view) {
+        mOrderMessage = getString(R.string.donut_order_message);
+        displayToast(mOrderMessage);
+    }
+
+    /**
+     * Image de l'ice cream sandwich touchée.
+     */
+    public void showIceCreamOrder(View view) {
+        mOrderMessage = getString(R.string.ice_cream_order_message);
+        displayToast(mOrderMessage);
+    }
+
+    /**
+     * Image du FroYo touchée.
+     */
+    public void showFroyoOrder(View view) {
+        mOrderMessage = getString(R.string.froyo_order_message);
+        displayToast(mOrderMessage);
+    }
+}
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp6-alert" role="tabpanel" aria-labelledby="tab-tp6-alert" hidden>
+  <!--SNIP lang="java" title="DialogForAlert/app/src/main/java/com/example/dialogforalert/MainActivity.java" hl="29-57"-->
+package com.example.dialogforalert;
+
+import android.content.DialogInterface;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+    }
+
+    /**
+     * Gestionnaire de clic du bouton Alert : construit puis affiche la boîte de dialogue.
+     */
+    public void onClickShowAlert(View view) {
+        // Crée le "monteur" de la boîte de dialogue, rattaché à cette Activity
+        AlertDialog.Builder myAlertBuilder = new AlertDialog.Builder(MainActivity.this);
+        // Définir le titre et le message de la boîte de dialogue.
+        myAlertBuilder.setTitle(getString(R.string.alert_title));
+        myAlertBuilder.setMessage(getString(R.string.alert_message));
+        // Ajouter les boutons de la boîte de dialogue.
+        myAlertBuilder.setPositiveButton(getString(R.string.ok_button), new
+                DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        // L'utilisateur a cliqué sur le bouton OK.
+                        Toast.makeText(getApplicationContext(), getString(R.string.pressed_ok),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+        myAlertBuilder.setNegativeButton(getString(R.string.cancel_button), new
+                DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        // L'utilisateur a annulé la boîte de dialogue.
+                        Toast.makeText(getApplicationContext(), getString(R.string.pressed_cancel),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+        // Créer et afficher l'AlertDialog.
+        myAlertBuilder.show();
+    }
+}
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp6-frag" role="tabpanel" aria-labelledby="tab-tp6-frag" hidden>
+  <!--SNIP lang="java" title="PickerForDate/app/src/main/java/com/example/pickerfordate/DatePickerFragment.java"-->
+package com.example.pickerfordate;
+
+import android.app.DatePickerDialog;
+import android.app.Dialog;
+import android.os.Bundle;
+import android.widget.DatePicker;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import java.util.Calendar;
+
+/**
+ * Fragment qui affiche le sélecteur de date dans une boîte de dialogue.
+ */
+public class DatePickerFragment extends DialogFragment
+        implements DatePickerDialog.OnDateSetListener {
+
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
+        // Utiliser la date actuelle comme date par défaut dans le sélecteur.
+        final Calendar c = Calendar.getInstance();
+        int year = c.get(Calendar.YEAR);
+        int month = c.get(Calendar.MONTH);
+        int day = c.get(Calendar.DAY_OF_MONTH);
+
+        // Créer une nouvelle instance de DatePickerDialog et la renvoyer.
+        return new DatePickerDialog(requireActivity(), this, year, month, day);
+    }
+
+    @Override
+    public void onDateSet(DatePicker datePicker, int year, int month, int day) {
+        // Récupère l'Activity hôte et lui transmet la date choisie
+        MainActivity activity = (MainActivity) requireActivity();
+        activity.processDatePickerResult(year, month, day);
+    }
+}
+  <!--/SNIP-->
+  </div>
+  <div class="tabpanel" id="tp6-picker" role="tabpanel" aria-labelledby="tab-tp6-picker" hidden>
+  <!--SNIP lang="java" title="PickerForDate/app/src/main/java/com/example/pickerfordate/MainActivity.java" hl="28-49"-->
+package com.example.pickerfordate;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.DialogFragment;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+    }
+
+    /**
+     * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.
+     */
+    public void showDatePicker(View view) {
+        // Crée le Fragment du sélecteur et l'affiche via le FragmentManager
+        DialogFragment newFragment = new DatePickerFragment();
+        newFragment.show(getSupportFragmentManager(), getString(R.string.datepicker));
+    }
+
+    /**
+     * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.
+     */
+    public void processDatePickerResult(int year, int month, int day) {
+        String month_string = Integer.toString(month + 1);   // +1 : janvier vaut 0
+        String day_string = Integer.toString(day);
+        String year_string = Integer.toString(year);
+        String dateMessage = (month_string +
+                "/" + day_string + "/" + year_string);
+
+        Toast.makeText(this, getString(R.string.date) + dateMessage,
+                Toast.LENGTH_SHORT).show();
+    }
+}
+  <!--/SNIP-->
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/develop/ui/views/components/appbar/setting-up?hl=fr" target="_blank" rel="noopener">Ajouter et configurer la barre d'application</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/menus?hl=fr" target="_blank" rel="noopener">Menus</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/dialogs?hl=fr" target="_blank" rel="noopener">Boîtes de dialogue</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/pickers?hl=fr" target="_blank" rel="noopener">Sélecteurs de date et d'heure</a>.</li>
+  </ul>
+</section>

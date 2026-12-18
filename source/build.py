@@ -381,8 +381,82 @@ def d_lifecycle():
     return r.svg("Les six états d'une Activity (Created, Started, Resumed, Paused, Stopped, Destroyed) et les méthodes de rappel appelées à chaque transition.")
 
 
+def d_menus():
+    r = Rough(900, 340, "menus", seed=7)
+    # Ligne 1 : le menu d'options
+    r.text(22, 24, "1. Menu d'options (Droid Cafe)", 18, "sv-hand sv-violet", anchor="start")
+    r.rect(20, 40, 230, 112, "blue")
+    r.text(135, 80, "menu_main.xml", 25)
+    r.text(135, 108, "<item> · orderInCategory", 13, "sv-mono")
+    r.text(135, 130, "app:showAsAction", 13, "sv-mono")
+    r.arrow(254, 96, 318, 96)
+    r.text(286, 82, "inflate()", 18, "sv-hand sv-blue")
+    r.rect(324, 40, 270, 112, "violet")
+    r.text(459, 78, "Barre d'application", 23)
+    r.text(459, 106, "icônes : always, ifRoom", 14, "sv-ui")
+    r.text(459, 128, "débordement : never", 14, "sv-ui")
+    r.arrow(598, 96, 652, 96)
+    r.text(625, 82, "clic", 18, "sv-hand sv-green")
+    r.rect(658, 40, 232, 112, "green")
+    r.text(774, 78, "Gestionnaire", 23)
+    r.text(774, 106, "onOptionsItemSelected()", 12.5, "sv-mono")
+    r.text(774, 128, "if / else if → Toast, Intent", 12.5, "sv-mono")
+    # Ligne 2 : le sélecteur de date
+    r.text(22, 200, "2. Sélecteur de date (Picker For Date)", 18, "sv-hand sv-orange", anchor="start")
+    r.rect(20, 216, 230, 112, "yellow")
+    r.text(135, 256, "Bouton Date", 24)
+    r.text(135, 284, "showDatePicker()", 13, "sv-mono")
+    r.text(135, 306, "FragmentManager", 13, "sv-mono")
+    r.arrow(254, 272, 318, 272)
+    r.text(286, 258, "show()", 18, "sv-hand sv-blue")
+    r.rect(324, 216, 270, 112, "orange")
+    r.text(459, 256, "DatePickerFragment", 22)
+    r.text(459, 284, "extends DialogFragment", 13, "sv-mono")
+    r.text(459, 306, "onCreateDialog() → DatePickerDialog", 11.5, "sv-mono")
+    r.arrow(598, 272, 652, 272)
+    r.text(625, 258, "OK", 18, "sv-hand sv-green")
+    r.rect(658, 216, 232, 112, "green")
+    r.text(774, 256, "onDateSet()", 23)
+    r.text(774, 284, "processDatePickerResult()", 12, "sv-mono")
+    r.text(774, 306, "Toast « Date: 12/15/2026 »", 13, "sv-ui")
+    return r.svg("Le menu défini dans menu_main.xml est gonflé dans la barre d'application ; un clic appelle onOptionsItemSelected(). "
+                 "Le bouton Date affiche un DatePickerFragment ; la date choisie revient à l'Activity par processDatePickerResult().")
+
+
+def d_recycler():
+    r = Rough(900, 340, "recycler", seed=17)
+    r.text(450, 30, "Le LayoutManager demande des vues ; l'Adapter les crée puis les remplit", 19, "sv-hand sv-blue")
+    r.rect(20, 104, 190, 124, "yellow")
+    r.text(115, 144, "Données", 26)
+    r.text(115, 172, "LinkedList<Word>", 13, "sv-mono")
+    r.text(115, 196, "DataSource.loadWords()", 11.5, "sv-mono")
+    r.arrow(214, 166, 262, 166)
+    r.rect(268, 64, 220, 200, "blue")
+    r.text(378, 104, "Adapter", 28)
+    r.text(378, 132, "WordListAdapter", 14, "sv-mono")
+    r.text(378, 172, "onCreateViewHolder()", 12.5, "sv-mono")
+    r.text(378, 198, "onBindViewHolder()", 12.5, "sv-mono")
+    r.text(378, 224, "getItemCount()", 12.5, "sv-mono")
+    r.arrow(492, 166, 540, 166)
+    r.rect(546, 104, 164, 124, "green")
+    r.text(628, 144, "ViewHolder", 25)
+    r.text(628, 172, "WordViewHolder", 12.5, "sv-mono")
+    r.text(628, 196, "wordItemView", 12.5, "sv-mono")
+    r.arrow(714, 166, 756, 166)
+    r.rect(762, 54, 120, 224, "violet")
+    r.text(822, 84, "Recycler", 19)
+    r.text(822, 104, "View", 19)
+    for k, word in enumerate(("Word 0", "Word 1", "Word 2", "Word 3")):
+        r.text(822, 140 + 26 * k, word, 15, "sv-ui", weight=600)
+    r.text(822, 264, "LayoutManager", 11, "sv-mono")
+    r.arrow(816, 284, 650, 234, cls="rk-green", bend=-34)
+    r.text(560, 318, "Vue sortie de l'écran : recyclée, puis remplie par onBindViewHolder()", 18, "sv-hand sv-green")
+    return r.svg("Les données passent par l'adaptateur, qui crée les ViewHolder (onCreateViewHolder) et les remplit (onBindViewHolder) ; "
+                 "la RecyclerView les affiche avec son LayoutManager et recycle les vues qui sortent de l'écran.")
+
+
 DIAGRAMS = {"build": d_build, "hellotoast": d_hellotoast, "twoactivities": d_twoactivities, "implicit": d_implicit,
-            "lifecycle": d_lifecycle}
+            "lifecycle": d_lifecycle, "menus": d_menus, "recycler": d_recycler}
 
 
 # ============================================================ Marqueurs

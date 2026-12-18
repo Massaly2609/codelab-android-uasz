@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TP 7 · RecyclerView — Codelabs Android UASZ</title>
+<meta name="description" content="Vous créez une application qui affiche une longue liste de mots avec une RecyclerView : les données, un adaptateur et son ViewHolder, un LayoutManager. Puis vous rendez la liste interactive : un appui marque un mot, et le bouton d&#x27;action flottant en ajoute de nouveaux.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2214%22%20fill%3D%22%233DDC84%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Crect%20x%3D%2221%22%20y%3D%2212%22%20width%3D%2222%22%20height%3D%2240%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22/%3E%3Cline%20x1%3D%2229%22%20y1%3D%2245%22%20x2%3D%2235%22%20y2%3D%2245%22%20stroke%3D%22%231E1E1E%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem('codelab-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body data-page="tp" data-tp="tp7" data-href="tp7-recyclerview.html" data-label="TP 7">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></symbol>
+  <symbol id="i-diff" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a4 4 0 0 0 4 4h5.5"/><path d="M18 15.5V10a4 4 0 0 0-4-4H8.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></symbol>
+  </defs>
+</svg>
+<header class="topbar gutter">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="Accueil des codelabs">
+      <span class="logo"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span>
+      <span class="brand-t">Codelabs <b>Android</b></span>
+    </a>
+    <span class="crumb"><a href="#">TP 7 · RecyclerView</a></span><div class="top-progress" aria-hidden="true"><span id="bar"></span></div><span class="top-step"><span data-progress>13 étapes</span><small data-remaining></small></span>
+    <button class="icon-btn" id="theme" type="button" aria-label="Basculer entre thème clair et sombre"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section id="intro" class="intro">
+  <div class="wrap gutter">
+    <div class="hero">
+      <div>
+        <p class="hand">TP 7 · Développement mobile Android · UASZ</p>
+        <h1>RecyclerView : afficher une liste défilante et la rendre interactive</h1>
+        <p class="lede">Vous créez une application qui affiche une longue liste de mots avec une RecyclerView : les données, un adaptateur et son ViewHolder, un LayoutManager. Puis vous rendez la liste interactive : un appui marque un mot, et le bouton d'action flottant en ajoute de nouveaux.</p>
+        <div class="pills">
+          <span class="pill yellow"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>13 étapes · environ 2 h 45</span>
+          <span class="pill">Java</span><span class="pill">Leçon 4.5</span>
+          <span class="pill">Intermédiaire</span>
+        </div>
+        <div class="cta">
+          <a class="btn" href="#etape-1">Commencer le TP <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+          <a class="btn ghost" href="#programme">Voir les étapes</a>
+          <a class="btn ghost" id="resume" href="#etape-1" hidden><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><span>Reprendre</span></a>
+        </div>
+      </div>
+      <aside class="card result"><div><h2>Le résultat</h2><p>Une liste de vingt mots qui défile ; toucher un mot le marque « Clicked! », et le bouton + ajoute « + Word 20 », « + Word 21 »… en bas de la liste.</p><p class="small">Projet : <code>RecyclerView</code> (modèle Basic Views Activity), puis une application de recettes pour le compte rendu</p></div><div class="phone"><img src="images/tp7/apercu.png" alt="L&#x27;application RecyclerView : des mots marqués Clicked! et des mots + Word ajoutés en bas de la liste" width="540" height="1200"></div></aside>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap gutter">
+      <h2 class="center">À la fin de ce TP, vous saurez…</h2>
+      <div class="goals"><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Afficher des éléments dans une liste défilante avec la classe <code>RecyclerView</code>.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Expliquer le rôle de l'adaptateur (<code>Adapter</code>), du <code>ViewHolder</code> et du <code>LayoutManager</code>.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Ajouter dynamiquement des éléments à la <code>RecyclerView</code>.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Déclencher une action quand l'utilisateur touche un élément précis.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Afficher un bouton d'action flottant (FAB) et réagir à un appui.</span></div><div class="goal"><span class="chk"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><span>Accéder aux vues avec View Binding (liaison de vues).</span></div></div>
+    </div>
+  </div>
+  <div class="wrap gutter prog" id="programme">
+    <h2 class="sec-title">Le programme</h2>
+    <div class="mods"><a class="mod" href="#etape-1" data-n="1"><span class="num">1</span><span class="mod-t">Avant de commencer</span><span class="mod-d">5 min</span></a><a class="mod" href="#etape-2" data-n="2"><span class="num">2</span><span class="mod-t">Créer le projet RecyclerView</span><span class="mod-d">20 min</span></a><a class="mod" href="#etape-3" data-n="3"><span class="num">3</span><span class="mod-t">Créer les données</span><span class="mod-d">15 min</span></a><a class="mod" href="#etape-4" data-n="4"><span class="num">4</span><span class="mod-t">Changer l'icône du FAB</span><span class="mod-d">5 min</span></a><a class="mod" href="#etape-5" data-n="5"><span class="num">5</span><span class="mod-t">Ajouter la RecyclerView au layout</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-6" data-n="6"><span class="num">6</span><span class="mod-t">Le layout d'un élément et son style</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-7" data-n="7"><span class="num">7</span><span class="mod-t">L'adaptateur et son ViewHolder</span><span class="mod-d">20 min</span></a><a class="mod" href="#etape-8" data-n="8"><span class="num">8</span><span class="mod-t">Relier la RecyclerView dans MainActivity</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-9" data-n="9"><span class="num">9</span><span class="mod-t">Réagir aux clics sur les éléments</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-10" data-n="10"><span class="num">10</span><span class="mod-t">Ajouter des mots avec le FAB</span><span class="mod-d">10 min</span></a><a class="mod" href="#etape-11" data-n="11"><span class="num">11</span><span class="mod-t">Travail à faire : une liste de recettes</span><span class="mod-d">40 min</span></a><a class="mod" href="#etape-12" data-n="12"><span class="num">12</span><span class="mod-t">Dépannage</span><span class="mod-d">à la demande</span></a><a class="mod" href="#etape-13" data-n="13"><span class="num">13</span><span class="mod-t">Résumé et quiz</span><span class="mod-d">10 min</span></a></div>
+  </div>
+  <div class="wrap gutter archi"><h2 class="sec-title">Données, Adapter, ViewHolder et RecyclerView</h2><figure class="diagram"><svg viewBox="0 0 900 340" role="img" aria-label="Les données passent par l&#x27;adaptateur, qui crée les ViewHolder (onCreateViewHolder) et les remplit (onBindViewHolder) ; la RecyclerView les affiche avec son LayoutManager et recycle les vues qui sortent de l&#x27;écran." xmlns="http://www.w3.org/2000/svg"><text class="sv-hand sv-blue" x="450" y="30" font-size="19" text-anchor="middle">Le LayoutManager demande des vues ; l'Adapter les crée puis les remplit</text><rect class="fill-yellow" x="22.0" y="106.0" width="186.0" height="120.0" rx="5"/><clipPath id="recycler-c1"><rect x="23" y="107" width="184" height="118"/></clipPath><path class="hatch-yellow" clip-path="url(#recycler-c1)" d="M-104.0 228.0 L20.0 104.0 M-94.0 228.0 L30.0 104.0 M-84.0 228.0 L40.0 104.0 M-74.0 228.0 L50.0 104.0 M-64.0 228.0 L60.0 104.0 M-54.0 228.0 L70.0 104.0 M-44.0 228.0 L80.0 104.0 M-34.0 228.0 L90.0 104.0 M-24.0 228.0 L100.0 104.0 M-14.0 228.0 L110.0 104.0 M-4.0 228.0 L120.0 104.0 M6.0 228.0 L130.0 104.0 M16.0 228.0 L140.0 104.0 M26.0 228.0 L150.0 104.0 M36.0 228.0 L160.0 104.0 M46.0 228.0 L170.0 104.0 M56.0 228.0 L180.0 104.0 M66.0 228.0 L190.0 104.0 M76.0 228.0 L200.0 104.0 M86.0 228.0 L210.0 104.0 M96.0 228.0 L220.0 104.0 M106.0 228.0 L230.0 104.0 M116.0 228.0 L240.0 104.0 M126.0 228.0 L250.0 104.0 M136.0 228.0 L260.0 104.0 M146.0 228.0 L270.0 104.0 M156.0 228.0 L280.0 104.0 M166.0 228.0 L290.0 104.0 M176.0 228.0 L300.0 104.0 M186.0 228.0 L310.0 104.0 M196.0 228.0 L320.0 104.0 M206.0 228.0 L330.0 104.0" stroke-width="1.1" fill="none"/><path class="rk" d="M20.1 104.8 Q116.6 104.9 211.2 103.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.4 103.0 Q115.5 102.5 208.8 103.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M210.0 103.5 Q210.1 168.1 210.9 229.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M208.9 104.8 Q210.7 166.2 211.0 227.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M211.2 227.2 Q116.1 227.4 20.1 229.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M208.9 229.1 Q113.1 230.3 19.9 229.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M20.8 229.1 Q18.2 167.3 18.7 103.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M19.6 229.2 Q21.0 166.0 19.7 104.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="115" y="144" font-size="26" text-anchor="middle">Données</text><text class="sv-mono" x="115" y="172" font-size="13" text-anchor="middle">LinkedList&lt;Word&gt;</text><text class="sv-mono" x="115" y="196" font-size="11.5" text-anchor="middle">DataSource.loadWords()</text><path class="rk" d="M214.1 167.2 Q238.1 165.4 262.0 166.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M213.4 166.7 Q236.8 166.4 262.0 166.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M262.1 166.1 Q257.2 168.5 249.3 172.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M261.6 167.1 Q254.3 170.0 250.5 171.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M261.6 165.9 Q256.5 162.6 249.7 160.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M260.9 167.3 Q256.4 163.9 251.4 159.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-blue" x="270.0" y="66.0" width="216.0" height="196.0" rx="5"/><clipPath id="recycler-c2"><rect x="271" y="67" width="214" height="194"/></clipPath><path class="hatch-blue" clip-path="url(#recycler-c2)" d="M68.0 264.0 L268.0 64.0 M78.0 264.0 L278.0 64.0 M88.0 264.0 L288.0 64.0 M98.0 264.0 L298.0 64.0 M108.0 264.0 L308.0 64.0 M118.0 264.0 L318.0 64.0 M128.0 264.0 L328.0 64.0 M138.0 264.0 L338.0 64.0 M148.0 264.0 L348.0 64.0 M158.0 264.0 L358.0 64.0 M168.0 264.0 L368.0 64.0 M178.0 264.0 L378.0 64.0 M188.0 264.0 L388.0 64.0 M198.0 264.0 L398.0 64.0 M208.0 264.0 L408.0 64.0 M218.0 264.0 L418.0 64.0 M228.0 264.0 L428.0 64.0 M238.0 264.0 L438.0 64.0 M248.0 264.0 L448.0 64.0 M258.0 264.0 L458.0 64.0 M268.0 264.0 L468.0 64.0 M278.0 264.0 L478.0 64.0 M288.0 264.0 L488.0 64.0 M298.0 264.0 L498.0 64.0 M308.0 264.0 L508.0 64.0 M318.0 264.0 L518.0 64.0 M328.0 264.0 L528.0 64.0 M338.0 264.0 L538.0 64.0 M348.0 264.0 L548.0 64.0 M358.0 264.0 L558.0 64.0 M368.0 264.0 L568.0 64.0 M378.0 264.0 L578.0 64.0 M388.0 264.0 L588.0 64.0 M398.0 264.0 L598.0 64.0 M408.0 264.0 L608.0 64.0 M418.0 264.0 L618.0 64.0 M428.0 264.0 L628.0 64.0 M438.0 264.0 L638.0 64.0 M448.0 264.0 L648.0 64.0 M458.0 264.0 L658.0 64.0 M468.0 264.0 L668.0 64.0 M478.0 264.0 L678.0 64.0" stroke-width="1.1" fill="none"/><path class="rk" d="M267.7 64.6 Q378.1 63.3 489.2 64.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M267.4 63.1 Q378.4 63.3 487.0 63.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M488.8 65.1 Q490.3 162.5 488.8 262.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M488.7 64.9 Q487.0 162.8 488.4 263.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M488.4 263.3 Q377.0 262.6 268.1 263.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M488.6 264.0 Q378.3 264.0 267.7 264.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M267.9 265.2 Q267.6 163.1 268.7 63.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M267.6 262.8 Q267.9 164.9 268.6 64.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="378" y="104" font-size="28" text-anchor="middle">Adapter</text><text class="sv-mono" x="378" y="132" font-size="14" text-anchor="middle">WordListAdapter</text><text class="sv-mono" x="378" y="172" font-size="12.5" text-anchor="middle">onCreateViewHolder()</text><text class="sv-mono" x="378" y="198" font-size="12.5" text-anchor="middle">onBindViewHolder()</text><text class="sv-mono" x="378" y="224" font-size="12.5" text-anchor="middle">getItemCount()</text><path class="rk" d="M491.6 166.2 Q517.7 166.2 540.0 166.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M492.3 165.7 Q518.0 167.0 540.0 166.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M539.5 165.6 Q534.1 167.6 528.5 171.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M540.2 166.5 Q534.4 169.0 529.0 171.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M540.1 165.9 Q535.3 164.0 527.0 159.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M539.9 166.7 Q533.8 163.9 527.5 159.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-green" x="548.0" y="106.0" width="160.0" height="120.0" rx="5"/><clipPath id="recycler-c3"><rect x="549" y="107" width="158" height="118"/></clipPath><path class="hatch-green" clip-path="url(#recycler-c3)" d="M422.0 228.0 L546.0 104.0 M432.0 228.0 L556.0 104.0 M442.0 228.0 L566.0 104.0 M452.0 228.0 L576.0 104.0 M462.0 228.0 L586.0 104.0 M472.0 228.0 L596.0 104.0 M482.0 228.0 L606.0 104.0 M492.0 228.0 L616.0 104.0 M502.0 228.0 L626.0 104.0 M512.0 228.0 L636.0 104.0 M522.0 228.0 L646.0 104.0 M532.0 228.0 L656.0 104.0 M542.0 228.0 L666.0 104.0 M552.0 228.0 L676.0 104.0 M562.0 228.0 L686.0 104.0 M572.0 228.0 L696.0 104.0 M582.0 228.0 L706.0 104.0 M592.0 228.0 L716.0 104.0 M602.0 228.0 L726.0 104.0 M612.0 228.0 L736.0 104.0 M622.0 228.0 L746.0 104.0 M632.0 228.0 L756.0 104.0 M642.0 228.0 L766.0 104.0 M652.0 228.0 L776.0 104.0 M662.0 228.0 L786.0 104.0 M672.0 228.0 L796.0 104.0 M682.0 228.0 L806.0 104.0 M692.0 228.0 L816.0 104.0 M702.0 228.0 L826.0 104.0" stroke-width="1.1" fill="none"/><path class="rk" d="M544.8 103.9 Q629.7 102.7 711.1 104.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M547.1 104.9 Q628.8 103.5 708.8 104.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M710.4 104.9 Q709.0 166.5 710.8 227.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M709.2 104.1 Q709.5 167.0 709.4 227.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M711.2 227.8 Q627.4 229.1 544.7 228.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M710.9 226.8 Q628.1 226.5 546.6 227.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M546.1 227.3 Q544.7 164.5 546.0 103.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M546.5 227.5 Q544.8 167.3 545.2 103.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="628" y="144" font-size="25" text-anchor="middle">ViewHolder</text><text class="sv-mono" x="628" y="172" font-size="12.5" text-anchor="middle">WordViewHolder</text><text class="sv-mono" x="628" y="196" font-size="12.5" text-anchor="middle">wordItemView</text><path class="rk" d="M714.7 165.1 Q734.2 165.7 756.0 166.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M714.1 165.7 Q735.1 167.0 756.0 166.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M755.1 166.2 Q748.6 170.0 743.4 171.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M757.0 167.2 Q749.3 170.3 744.1 172.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M756.7 165.8 Q751.2 164.5 743.8 161.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M755.5 165.3 Q747.8 161.1 743.6 159.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-violet" x="764.0" y="56.0" width="116.0" height="220.0" rx="5"/><clipPath id="recycler-c4"><rect x="765" y="57" width="114" height="218"/></clipPath><path class="hatch-violet" clip-path="url(#recycler-c4)" d="M538.0 278.0 L762.0 54.0 M548.0 278.0 L772.0 54.0 M558.0 278.0 L782.0 54.0 M568.0 278.0 L792.0 54.0 M578.0 278.0 L802.0 54.0 M588.0 278.0 L812.0 54.0 M598.0 278.0 L822.0 54.0 M608.0 278.0 L832.0 54.0 M618.0 278.0 L842.0 54.0 M628.0 278.0 L852.0 54.0 M638.0 278.0 L862.0 54.0 M648.0 278.0 L872.0 54.0 M658.0 278.0 L882.0 54.0 M668.0 278.0 L892.0 54.0 M678.0 278.0 L902.0 54.0 M688.0 278.0 L912.0 54.0 M698.0 278.0 L922.0 54.0 M708.0 278.0 L932.0 54.0 M718.0 278.0 L942.0 54.0 M728.0 278.0 L952.0 54.0 M738.0 278.0 L962.0 54.0 M748.0 278.0 L972.0 54.0 M758.0 278.0 L982.0 54.0 M768.0 278.0 L992.0 54.0 M778.0 278.0 L1002.0 54.0 M788.0 278.0 L1012.0 54.0 M798.0 278.0 L1022.0 54.0 M808.0 278.0 L1032.0 54.0 M818.0 278.0 L1042.0 54.0 M828.0 278.0 L1052.0 54.0 M838.0 278.0 L1062.0 54.0 M848.0 278.0 L1072.0 54.0 M858.0 278.0 L1082.0 54.0 M868.0 278.0 L1092.0 54.0 M878.0 278.0 L1102.0 54.0" stroke-width="1.1" fill="none"/><path class="rk" d="M762.0 53.8 Q821.3 55.3 883.0 53.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M760.9 53.6 Q823.5 54.4 882.7 53.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M881.5 54.9 Q881.0 165.1 883.1 278.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M882.8 55.0 Q883.7 165.9 882.4 278.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M881.3 279.0 Q821.2 276.9 762.9 277.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M881.8 279.1 Q819.8 278.5 761.2 277.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M760.9 278.5 Q760.6 165.4 762.0 53.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M763.0 279.1 Q761.8 165.7 762.7 53.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="822" y="84" font-size="19" text-anchor="middle">Recycler</text><text class="sv-hand" x="822" y="104" font-size="19" text-anchor="middle">View</text><text class="sv-ui" x="822" y="140" font-size="15" text-anchor="middle" font-weight="600">Word 0</text><text class="sv-ui" x="822" y="166" font-size="15" text-anchor="middle" font-weight="600">Word 1</text><text class="sv-ui" x="822" y="192" font-size="15" text-anchor="middle" font-weight="600">Word 2</text><text class="sv-ui" x="822" y="218" font-size="15" text-anchor="middle" font-weight="600">Word 3</text><text class="sv-mono" x="822" y="264" font-size="11" text-anchor="middle">LayoutManager</text><path class="rk-green" d="M817.0 285.2 Q722.1 292.1 650.0 234.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M815.7 283.9 Q722.0 292.4 650.0 234.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk-green" d="M650.7 235.1 Q657.2 234.6 662.7 236.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M651.0 234.7 Q656.4 236.9 662.0 236.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk-green" d="M650.5 233.3 Q655.0 240.0 656.9 246.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M649.9 233.8 Q655.1 238.6 656.9 245.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="560" y="318" font-size="18" text-anchor="middle">Vue sortie de l'écran : recyclée, puis remplie par onBindViewHolder()</text></svg></figure></div>
+</section>
+<div id="course" class="course gutter" hidden>
+  <div>
+    <button class="steps-toggle" id="stepsToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+      <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span data-progress></span><span class="st-title" id="stTitle"></span>
+    </button>
+    <nav class="sidebar" id="sidebar" aria-label="Étapes du TP 7"><a class="side-item" href="#etape-1" data-n="1"><span class="num">1</span><span>Avant de commencer</span></a><a class="side-item" href="#etape-2" data-n="2"><span class="num">2</span><span>Créer le projet RecyclerView</span></a><a class="side-item" href="#etape-3" data-n="3"><span class="num">3</span><span>Créer les données</span></a><a class="side-item" href="#etape-4" data-n="4"><span class="num">4</span><span>Changer l'icône du FAB</span></a><a class="side-item" href="#etape-5" data-n="5"><span class="num">5</span><span>Ajouter la RecyclerView au layout</span></a><a class="side-item" href="#etape-6" data-n="6"><span class="num">6</span><span>Le layout d'un élément et son style</span></a><a class="side-item" href="#etape-7" data-n="7"><span class="num">7</span><span>L'adaptateur et son ViewHolder</span></a><a class="side-item" href="#etape-8" data-n="8"><span class="num">8</span><span>Relier la RecyclerView dans MainActivity</span></a><a class="side-item" href="#etape-9" data-n="9"><span class="num">9</span><span>Réagir aux clics sur les éléments</span></a><a class="side-item" href="#etape-10" data-n="10"><span class="num">10</span><span>Ajouter des mots avec le FAB</span></a><a class="side-item" href="#etape-11" data-n="11"><span class="num">11</span><span>Travail à faire : une liste de recettes</span></a><a class="side-item" href="#etape-12" data-n="12"><span class="num">12</span><span>Dépannage</span></a><a class="side-item" href="#etape-13" data-n="13"><span class="num">13</span><span>Résumé et quiz</span></a><div class="side-foot"><a href="tp6-menus-selecteurs.html">← TP 6</a> · <a href="index.html#parcours">Tous les TP</a><br><a href="#" data-print><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg> Imprimer tout le TP</a></div></nav>
+  </div>
+  <div class="content">
+<!-- ================================================================== 1 -->
+<section class="step" data-step="1" data-title="Avant de commencer" data-min="5" hidden>
+  <p class="eyebrow">Étape 1 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 min</span></p>
+  <h2>Avant de commencer</h2>
+  <p>Presque toutes les applications que vous utilisez contiennent au moins une liste : l'historique des appels, les contacts, le fil d'un réseau social. Certaines affichent de simples lignes de texte, d'autres des fiches avec texte et images. Afficher une liste de données est l'une des tâches d'interface les plus courantes sous Android.</p>
+  <p>Android fournit <strong>RecyclerView</strong> pour cela. Elle reste efficace même avec de très longues listes, car elle <strong>réutilise</strong> (<em>recycle</em>) les vues qui ne sont plus à l'écran : quand un élément sort de l'écran, sa vue est remplie avec le contenu de l'élément qui s'apprête à apparaître. Le défilement reste fluide et le processeur travaille beaucoup moins.</p>
+  <figure class="diagram"><svg viewBox="0 0 900 340" role="img" aria-label="Les données passent par l&#x27;adaptateur, qui crée les ViewHolder (onCreateViewHolder) et les remplit (onBindViewHolder) ; la RecyclerView les affiche avec son LayoutManager et recycle les vues qui sortent de l&#x27;écran." xmlns="http://www.w3.org/2000/svg"><text class="sv-hand sv-blue" x="450" y="30" font-size="19" text-anchor="middle">Le LayoutManager demande des vues ; l'Adapter les crée puis les remplit</text><rect class="fill-yellow" x="22.0" y="106.0" width="186.0" height="120.0" rx="5"/><clipPath id="s-recycler-c1"><rect x="23" y="107" width="184" height="118"/></clipPath><path class="hatch-yellow" clip-path="url(#s-recycler-c1)" d="M-104.0 228.0 L20.0 104.0 M-94.0 228.0 L30.0 104.0 M-84.0 228.0 L40.0 104.0 M-74.0 228.0 L50.0 104.0 M-64.0 228.0 L60.0 104.0 M-54.0 228.0 L70.0 104.0 M-44.0 228.0 L80.0 104.0 M-34.0 228.0 L90.0 104.0 M-24.0 228.0 L100.0 104.0 M-14.0 228.0 L110.0 104.0 M-4.0 228.0 L120.0 104.0 M6.0 228.0 L130.0 104.0 M16.0 228.0 L140.0 104.0 M26.0 228.0 L150.0 104.0 M36.0 228.0 L160.0 104.0 M46.0 228.0 L170.0 104.0 M56.0 228.0 L180.0 104.0 M66.0 228.0 L190.0 104.0 M76.0 228.0 L200.0 104.0 M86.0 228.0 L210.0 104.0 M96.0 228.0 L220.0 104.0 M106.0 228.0 L230.0 104.0 M116.0 228.0 L240.0 104.0 M126.0 228.0 L250.0 104.0 M136.0 228.0 L260.0 104.0 M146.0 228.0 L270.0 104.0 M156.0 228.0 L280.0 104.0 M166.0 228.0 L290.0 104.0 M176.0 228.0 L300.0 104.0 M186.0 228.0 L310.0 104.0 M196.0 228.0 L320.0 104.0 M206.0 228.0 L330.0 104.0" stroke-width="1.1" fill="none"/><path class="rk" d="M20.1 104.8 Q116.6 104.9 211.2 103.5" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M20.4 103.0 Q115.5 102.5 208.8 103.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M210.0 103.5 Q210.1 168.1 210.9 229.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M208.9 104.8 Q210.7 166.2 211.0 227.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M211.2 227.2 Q116.1 227.4 20.1 229.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M208.9 229.1 Q113.1 230.3 19.9 229.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M20.8 229.1 Q18.2 167.3 18.7 103.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M19.6 229.2 Q21.0 166.0 19.7 104.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="115" y="144" font-size="26" text-anchor="middle">Données</text><text class="sv-mono" x="115" y="172" font-size="13" text-anchor="middle">LinkedList&lt;Word&gt;</text><text class="sv-mono" x="115" y="196" font-size="11.5" text-anchor="middle">DataSource.loadWords()</text><path class="rk" d="M214.1 167.2 Q238.1 165.4 262.0 166.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M213.4 166.7 Q236.8 166.4 262.0 166.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M262.1 166.1 Q257.2 168.5 249.3 172.1" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M261.6 167.1 Q254.3 170.0 250.5 171.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M261.6 165.9 Q256.5 162.6 249.7 160.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M260.9 167.3 Q256.4 163.9 251.4 159.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-blue" x="270.0" y="66.0" width="216.0" height="196.0" rx="5"/><clipPath id="s-recycler-c2"><rect x="271" y="67" width="214" height="194"/></clipPath><path class="hatch-blue" clip-path="url(#s-recycler-c2)" d="M68.0 264.0 L268.0 64.0 M78.0 264.0 L278.0 64.0 M88.0 264.0 L288.0 64.0 M98.0 264.0 L298.0 64.0 M108.0 264.0 L308.0 64.0 M118.0 264.0 L318.0 64.0 M128.0 264.0 L328.0 64.0 M138.0 264.0 L338.0 64.0 M148.0 264.0 L348.0 64.0 M158.0 264.0 L358.0 64.0 M168.0 264.0 L368.0 64.0 M178.0 264.0 L378.0 64.0 M188.0 264.0 L388.0 64.0 M198.0 264.0 L398.0 64.0 M208.0 264.0 L408.0 64.0 M218.0 264.0 L418.0 64.0 M228.0 264.0 L428.0 64.0 M238.0 264.0 L438.0 64.0 M248.0 264.0 L448.0 64.0 M258.0 264.0 L458.0 64.0 M268.0 264.0 L468.0 64.0 M278.0 264.0 L478.0 64.0 M288.0 264.0 L488.0 64.0 M298.0 264.0 L498.0 64.0 M308.0 264.0 L508.0 64.0 M318.0 264.0 L518.0 64.0 M328.0 264.0 L528.0 64.0 M338.0 264.0 L538.0 64.0 M348.0 264.0 L548.0 64.0 M358.0 264.0 L558.0 64.0 M368.0 264.0 L568.0 64.0 M378.0 264.0 L578.0 64.0 M388.0 264.0 L588.0 64.0 M398.0 264.0 L598.0 64.0 M408.0 264.0 L608.0 64.0 M418.0 264.0 L618.0 64.0 M428.0 264.0 L628.0 64.0 M438.0 264.0 L638.0 64.0 M448.0 264.0 L648.0 64.0 M458.0 264.0 L658.0 64.0 M468.0 264.0 L668.0 64.0 M478.0 264.0 L678.0 64.0" stroke-width="1.1" fill="none"/><path class="rk" d="M267.7 64.6 Q378.1 63.3 489.2 64.2" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M267.4 63.1 Q378.4 63.3 487.0 63.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M488.8 65.1 Q490.3 162.5 488.8 262.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M488.7 64.9 Q487.0 162.8 488.4 263.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M488.4 263.3 Q377.0 262.6 268.1 263.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M488.6 264.0 Q378.3 264.0 267.7 264.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M267.9 265.2 Q267.6 163.1 268.7 63.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M267.6 262.8 Q267.9 164.9 268.6 64.2" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="378" y="104" font-size="28" text-anchor="middle">Adapter</text><text class="sv-mono" x="378" y="132" font-size="14" text-anchor="middle">WordListAdapter</text><text class="sv-mono" x="378" y="172" font-size="12.5" text-anchor="middle">onCreateViewHolder()</text><text class="sv-mono" x="378" y="198" font-size="12.5" text-anchor="middle">onBindViewHolder()</text><text class="sv-mono" x="378" y="224" font-size="12.5" text-anchor="middle">getItemCount()</text><path class="rk" d="M491.6 166.2 Q517.7 166.2 540.0 166.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M492.3 165.7 Q518.0 167.0 540.0 166.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M539.5 165.6 Q534.1 167.6 528.5 171.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M540.2 166.5 Q534.4 169.0 529.0 171.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M540.1 165.9 Q535.3 164.0 527.0 159.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M539.9 166.7 Q533.8 163.9 527.5 159.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-green" x="548.0" y="106.0" width="160.0" height="120.0" rx="5"/><clipPath id="s-recycler-c3"><rect x="549" y="107" width="158" height="118"/></clipPath><path class="hatch-green" clip-path="url(#s-recycler-c3)" d="M422.0 228.0 L546.0 104.0 M432.0 228.0 L556.0 104.0 M442.0 228.0 L566.0 104.0 M452.0 228.0 L576.0 104.0 M462.0 228.0 L586.0 104.0 M472.0 228.0 L596.0 104.0 M482.0 228.0 L606.0 104.0 M492.0 228.0 L616.0 104.0 M502.0 228.0 L626.0 104.0 M512.0 228.0 L636.0 104.0 M522.0 228.0 L646.0 104.0 M532.0 228.0 L656.0 104.0 M542.0 228.0 L666.0 104.0 M552.0 228.0 L676.0 104.0 M562.0 228.0 L686.0 104.0 M572.0 228.0 L696.0 104.0 M582.0 228.0 L706.0 104.0 M592.0 228.0 L716.0 104.0 M602.0 228.0 L726.0 104.0 M612.0 228.0 L736.0 104.0 M622.0 228.0 L746.0 104.0 M632.0 228.0 L756.0 104.0 M642.0 228.0 L766.0 104.0 M652.0 228.0 L776.0 104.0 M662.0 228.0 L786.0 104.0 M672.0 228.0 L796.0 104.0 M682.0 228.0 L806.0 104.0 M692.0 228.0 L816.0 104.0 M702.0 228.0 L826.0 104.0" stroke-width="1.1" fill="none"/><path class="rk" d="M544.8 103.9 Q629.7 102.7 711.1 104.3" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M547.1 104.9 Q628.8 103.5 708.8 104.1" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M710.4 104.9 Q709.0 166.5 710.8 227.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M709.2 104.1 Q709.5 167.0 709.4 227.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M711.2 227.8 Q627.4 229.1 544.7 228.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M710.9 226.8 Q628.1 226.5 546.6 227.4" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M546.1 227.3 Q544.7 164.5 546.0 103.4" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M546.5 227.5 Q544.8 167.3 545.2 103.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="628" y="144" font-size="25" text-anchor="middle">ViewHolder</text><text class="sv-mono" x="628" y="172" font-size="12.5" text-anchor="middle">WordViewHolder</text><text class="sv-mono" x="628" y="196" font-size="12.5" text-anchor="middle">wordItemView</text><path class="rk" d="M714.7 165.1 Q734.2 165.7 756.0 166.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M714.1 165.7 Q735.1 167.0 756.0 166.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk" d="M755.1 166.2 Q748.6 170.0 743.4 171.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M757.0 167.2 Q749.3 170.3 744.1 172.0" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M756.7 165.8 Q751.2 164.5 743.8 161.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M755.5 165.3 Q747.8 161.1 743.6 159.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><rect class="fill-violet" x="764.0" y="56.0" width="116.0" height="220.0" rx="5"/><clipPath id="s-recycler-c4"><rect x="765" y="57" width="114" height="218"/></clipPath><path class="hatch-violet" clip-path="url(#s-recycler-c4)" d="M538.0 278.0 L762.0 54.0 M548.0 278.0 L772.0 54.0 M558.0 278.0 L782.0 54.0 M568.0 278.0 L792.0 54.0 M578.0 278.0 L802.0 54.0 M588.0 278.0 L812.0 54.0 M598.0 278.0 L822.0 54.0 M608.0 278.0 L832.0 54.0 M618.0 278.0 L842.0 54.0 M628.0 278.0 L852.0 54.0 M638.0 278.0 L862.0 54.0 M648.0 278.0 L872.0 54.0 M658.0 278.0 L882.0 54.0 M668.0 278.0 L892.0 54.0 M678.0 278.0 L902.0 54.0 M688.0 278.0 L912.0 54.0 M698.0 278.0 L922.0 54.0 M708.0 278.0 L932.0 54.0 M718.0 278.0 L942.0 54.0 M728.0 278.0 L952.0 54.0 M738.0 278.0 L962.0 54.0 M748.0 278.0 L972.0 54.0 M758.0 278.0 L982.0 54.0 M768.0 278.0 L992.0 54.0 M778.0 278.0 L1002.0 54.0 M788.0 278.0 L1012.0 54.0 M798.0 278.0 L1022.0 54.0 M808.0 278.0 L1032.0 54.0 M818.0 278.0 L1042.0 54.0 M828.0 278.0 L1052.0 54.0 M838.0 278.0 L1062.0 54.0 M848.0 278.0 L1072.0 54.0 M858.0 278.0 L1082.0 54.0 M868.0 278.0 L1092.0 54.0 M878.0 278.0 L1102.0 54.0" stroke-width="1.1" fill="none"/><path class="rk" d="M762.0 53.8 Q821.3 55.3 883.0 53.7" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M760.9 53.6 Q823.5 54.4 882.7 53.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M881.5 54.9 Q881.0 165.1 883.1 278.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M882.8 55.0 Q883.7 165.9 882.4 278.7" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M881.3 279.0 Q821.2 276.9 762.9 277.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M881.8 279.1 Q819.8 278.5 761.2 277.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk" d="M760.9 278.5 Q760.6 165.4 762.0 53.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk" d="M763.0 279.1 Q761.8 165.7 762.7 53.3" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand" x="822" y="84" font-size="19" text-anchor="middle">Recycler</text><text class="sv-hand" x="822" y="104" font-size="19" text-anchor="middle">View</text><text class="sv-ui" x="822" y="140" font-size="15" text-anchor="middle" font-weight="600">Word 0</text><text class="sv-ui" x="822" y="166" font-size="15" text-anchor="middle" font-weight="600">Word 1</text><text class="sv-ui" x="822" y="192" font-size="15" text-anchor="middle" font-weight="600">Word 2</text><text class="sv-ui" x="822" y="218" font-size="15" text-anchor="middle" font-weight="600">Word 3</text><text class="sv-mono" x="822" y="264" font-size="11" text-anchor="middle">LayoutManager</text><path class="rk-green" d="M817.0 285.2 Q722.1 292.1 650.0 234.0" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M815.7 283.9 Q722.0 292.4 650.0 234.0" fill="none" stroke-width="1.20" stroke-linecap="round"/><path class="rk-green" d="M650.7 235.1 Q657.2 234.6 662.7 236.6" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M651.0 234.7 Q656.4 236.9 662.0 236.5" fill="none" stroke-width="1.30" stroke-linecap="round"/><path class="rk-green" d="M650.5 233.3 Q655.0 240.0 656.9 246.8" fill="none" stroke-width="2.00" stroke-linecap="round"/><path class="rk-green" d="M649.9 233.8 Q655.1 238.6 656.9 245.6" fill="none" stroke-width="1.30" stroke-linecap="round"/><text class="sv-hand sv-green" x="560" y="318" font-size="18" text-anchor="middle">Vue sortie de l'écran : recyclée, puis remplie par onBindViewHolder()</text></svg></figure>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Analogie</p>
+    <p>Pensez à un tapis roulant de sushis. Le restaurant ne fabrique pas une assiette par plat servi dans la journée : les assiettes vides (les vues) reviennent en cuisine et repartent garnies d'un autre plat (les données).</p>
+  </div></div>
+
+  <h3>Ce que vous allez faire</h3>
+  <ul>
+    <li>Créer une application qui affiche une liste défilante de mots avec une <code>RecyclerView</code>, et associer un comportement au clic sur les éléments.</li>
+    <li>Utiliser le bouton d'action flottant (FAB, <em>Floating Action Button</em>) pour ajouter des mots. Réservez le FAB à l'action principale de l'écran.</li>
+  </ul>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:190px"><img src="images/tp7/liste-mots.png" alt="La liste Word 0 à Word 16 affichée par la RecyclerView" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>La liste de mots</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:190px"><img src="images/tp7/apercu.png" alt="Des mots Clicked! et des mots + Word ajoutés" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Mots cliqués et mots ajoutés</figcaption></figure>
+  </div>
+
+  <h3>Prérequis</h3>
+  <ul>
+    <li>Créer et exécuter une application dans Android Studio (<a href="tp1-hello-world.html">TP 1</a>).</li>
+    <li>Modifier un layout en XML et accéder aux vues depuis Java ; créer des ressources de chaînes ; ajouter un gestionnaire de clic ; afficher un Toast (<a href="tp2-hello-toast.html">TP 2</a>).</li>
+    <li>Démarrer une Activity avec un Intent et des extras (<a href="tp3-activities-intents.html">TP 3</a>), pour le compte rendu.</li>
+    <li>Créer une icône avec Image Asset Studio (<a href="tp6-menus-selecteurs.html">TP 6</a>).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== 2 -->
+<section class="step" data-step="2" data-title="Créer le projet RecyclerView" data-min="20" hidden>
+  <p class="eyebrow">Étape 2 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>20 min</span></p>
+  <h2>Créer le projet RecyclerView</h2>
+  <h3>Préparation</h3>
+  <p>Comme aux TP précédents, vérifiez que la nouvelle interface est activée : <strong>Customize &gt; All settings…</strong> depuis la fenêtre d'accueil, ou <strong>File &gt; Settings</strong> depuis un projet, puis <strong>Appearance &amp; Behavior &gt; New UI</strong>.</p>
+
+  <h3>1.1 Créer le projet et le layout</h3>
+  <ol class="steps-list">
+    <li>Créez un nouveau projet nommé <code>RecyclerView</code>, modèle <strong>Basic Views Activity</strong>, langage <strong>Java</strong>, <strong>Minimum SDK</strong> API 24. Enregistrez-le dans <code>LABS</code>.</li>
+  </ol>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Connexion Internet pour la première synchronisation</p>
+    <p>Ce modèle utilise des bibliothèques que vos projets précédents n'avaient pas (Navigation, View Binding). Gradle les télécharge à la première synchronisation : restez connecté jusqu'à la fin de la barre de progression. La bibliothèque View Binding est déjà dans le cache de votre PC.</p>
+  </div></div>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Ouvrez <code>themes.xml</code>, remplacez le parent du thème par <code>Theme.Material3.Light.NoActionBar</code>, puis supprimez <code>themes.xml (night)</code>. L'application aura le même aspect pour tous, même en mode sombre.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/themes.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="hl"><span class="t-com">&lt;!-- NoActionBar : la barre d'application est fournie par la Toolbar du layout --&gt;</span></span>
+<span class="hl"><span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"Base.Theme.RecyclerView"</span> <span class="t-key">parent</span>=<span class="t-str">"Theme.Material3.Light.NoActionBar"</span><span class="t-kw">&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Le modèle fournit un FAB et une barre d'application dans <code>activity_main.xml</code>, et un layout séparé pour le contenu, <code>content_main.xml</code>. Il utilise aussi la bibliothèque <strong>Navigation</strong>, inutile ici. Supprimez-la :</p>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Supprimez le dossier <strong>res &gt; navigation</strong>.</li>
+    <li>Supprimez <code>FirstFragment.java</code>, <code>SecondFragment.java</code>, <code>fragment_first.xml</code> et <code>fragment_second.xml</code>.</li>
+    <li>Dans <code>content_main.xml</code>, remplacez la balise <code>&lt;fragment&gt;</code> (ou <code>&lt;androidx.fragment.app.FragmentContainerView&gt;</code>) par un <code>TextView</code> qui affiche « Hello World » :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/content_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;androidx.constraintlayout.widget.ConstraintLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">app:layout_behavior</span>=<span class="t-str">"@string/appbar_scrolling_view_behavior"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Remplace le Fragment de la bibliothèque Navigation --&gt;</span>
+<span class="hl">    <span class="t-kw">&lt;TextView</span></span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+<span class="hl">        <span class="t-key">android:text</span>=<span class="t-str">"Hello World"</span></span>
+        <span class="t-key">app:layout_constraintBottom_toBottomOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintTop_toTopOf</span>=<span class="t-str">"parent"</span> <span class="t-kw">/&gt;</span>
+
+<span class="t-kw">&lt;/androidx.constraintlayout.widget.ConstraintLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="6" style="counter-reset: s 5">
+    <li>Dans <code>build.gradle.kts (Module :app)</code>, supprimez les deux dépendances Navigation, puis cliquez sur <strong>Sync Now</strong> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/build.gradle.kts (lignes à SUPPRIMER du bloc dependencies)</span><span class="code-lang">Kotlin DSL</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-kts"><span class="t-ann">implementation</span>(libs.navigation.fragment)
+<span class="t-ann">implementation</span>(libs.navigation.ui)</code></pre></figure>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>L'énoncé écrit ces lignes en Groovy (<code>implementation libs.navigation.fragment</code>, dans <code>build.gradle</code>). Votre Android Studio génère des scripts Kotlin (<code>build.gradle.kts</code>) : les mêmes lignes s'écrivent avec des parenthèses.</p>
+  </div></div>
+  <ol class="steps-list" start="7" style="counter-reset: s 6">
+    <li>Une fois la synchronisation terminée, nettoyez <code>MainActivity.java</code>. Supprimez les <code>import androidx.navigation.*</code>, la variable <code>appBarConfiguration</code>, les appels à <code>NavController</code> / <code>NavigationUI</code> dans <code>onCreate()</code>, la méthode <code>onSupportNavigateUp()</code>, et toute ligne restée en rouge à cause de Navigation. Il reste :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (après nettoyage)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recyclerview;
+
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+
+<span class="t-kw">import</span> com.google.android.material.snackbar.<span class="t-ty">Snackbar</span>;
+
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+
+<span class="t-kw">import</span> com.example.recyclerview.databinding.<span class="t-ty">ActivityMainBinding</span>;
+
+<span class="t-kw">import</span> android.view.<span class="t-ty">Menu</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">MenuItem</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+
+    <span class="t-kw">private</span> <span class="t-ty">ActivityMainBinding</span> binding;
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+
+<span class="hl">        binding = <span class="t-ty">ActivityMainBinding</span>.inflate(getLayoutInflater());</span>
+        setContentView(binding.getRoot());
+
+<span class="hl">        setSupportActionBar(binding.toolbar);</span>
+
+<span class="hl">        binding.fab.setOnClickListener(<span class="t-kw">new</span> <span class="t-ty">View</span>.<span class="t-ty">OnClickListener</span>() {</span>
+            <span class="t-ann">@Override</span>
+            <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+                <span class="t-ty">Snackbar</span>.make(view, <span class="t-str">"Replace with your own action"</span>, <span class="t-ty">Snackbar</span>.<span class="t-num">LENGTH_LONG</span>)
+                        .setAnchorView(<span class="t-ty">R</span>.id.fab)
+                        .setAction(<span class="t-str">"Action"</span>, <span class="t-kw">null</span>).show();
+            }
+        });
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">boolean</span> onCreateOptionsMenu(<span class="t-ty">Menu</span> menu) {
+        <span class="t-com">// Inflate the menu; this adds items to the action bar if it is present.</span>
+        getMenuInflater().inflate(<span class="t-ty">R</span>.menu.menu_main, menu);
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">boolean</span> onOptionsItemSelected(<span class="t-ty">MenuItem</span> item) {
+        <span class="t-com">// Handle action bar item clicks here. The action bar will</span>
+        <span class="t-com">// automatically handle clicks on the Home/Up button, so long</span>
+        <span class="t-com">// as you specify a parent activity in AndroidManifest.xml.</span>
+        <span class="t-kw">int</span> id = item.getItemId();
+
+        <span class="t-com">//noinspection SimplifiableIfStatement</span>
+        <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_settings) {
+            <span class="t-kw">return</span> <span class="t-kw">true</span>;
+        }
+
+        <span class="t-kw">return</span> <span class="t-kw">super</span>.onOptionsItemSelected(item);
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Si votre modèle contient en plus des lignes <code>EdgeToEdge</code> / <code>WindowCompat</code>, gardez-les. Les chaînes des Fragments supprimés (<code>first_fragment_label</code>, <code>lorem_ipsum</code>…) peuvent rester dans <code>strings.xml</code> ou être supprimées.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Supprimer les fichiers de navigation sans nettoyer <code>MainActivity</code> ou <code>content_main.xml</code>. Le build échoue avec <code>Cannot resolve symbol 'NavController'</code> ou <code>resource navigation/nav_graph not found</code>. Utilisez <strong>Build &gt; Rebuild Project</strong> et corrigez chaque erreur signalée.</p>
+  </div></div>
+  <ol class="steps-list" start="8" style="counter-reset: s 7">
+    <li>Exécutez l'application : le titre <strong>RecyclerView</strong> et le texte « Hello World » s'affichent.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp7/hello-world.png" alt="L&#x27;application RecyclerView : barre de titre RecyclerView et Hello World au centre" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le projet nettoyé (ici avec l'icône + du FAB de l'étape 4)</figcaption></figure>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet compile sans aucune référence à Navigation ; l'écran affiche « Hello World » sous la barre « RecyclerView ».</p>
+  </div>
+</section>
+
+<!-- ================================================================== 3 -->
+<section class="step" data-step="3" data-title="Créer les données" data-min="15" hidden>
+  <p class="eyebrow">Étape 3 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>15 min</span></p>
+  <h2>Créer les données</h2>
+  <p>Avant d'afficher une liste, il faut des données. Dans une vraie application, elles viendraient du stockage interne (fichier, SQLite, préférences), d'une autre application (Contacts, Photos) ou d'Internet. Ici, vous les créez dans le code ; le stockage des données est traité aux TP 8 à 11.</p>
+  <p>Le code est rangé en plusieurs <strong>packages</strong>, regroupés par fonctionnalité : un code organisé est plus facile à comprendre, à maintenir et à étendre.</p>
+  <h3>Qu'est-ce qu'un package ?</h3>
+  <ol class="steps-list">
+    <li>Dans la fenêtre <strong>Project</strong> (vue Android), dépliez <strong>app &gt; java</strong>. Vous voyez trois packages : <code>com.example.recyclerview</code> pour votre code, et deux pour les tests, <code>(androidTest)</code> et <code>(test)</code>.</li>
+    <li>Le nom d'un package est composé de plusieurs mots séparés par des points.</li>
+  </ol>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Votre nom de package</p>
+    <p>Le guide suit l'énoncé : <code>com.example.recyclerview</code>. Si vous avez gardé votre préfixe des TP précédents (<code>sn.uasz.massaly.recyclerview</code>), remplacez-le partout, y compris dans les lignes <code>package</code> et <code>import</code>.</p>
+  </div></div>
+
+  <h3>1.2.1 Le package model</h3>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur <strong>app &gt; java &gt; com.example.recyclerview</strong>, puis <strong>New &gt; Package</strong>.</li>
+    <li>Le préfixe proposé reprend le package cliqué. Les noms de packages ne créent pas de vraie hiérarchie, mais un préfixe commun montre la relation.</li>
+    <li>Ajoutez <code>model</code> à la fin : <code>com.example.recyclerview.model</code>. On appelle souvent <em>model</em> les classes qui représentent les données.</li>
+    <li>Appuyez sur <kbd>Entrée</kbd> : le package apparaît sous le package racine.</li>
+  </ol>
+
+  <h3>1.2.2 La classe Word</h3>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur le package <code>model</code>, puis <strong>New &gt; Java Class</strong>.</li>
+    <li>Choisissez <strong>Class</strong> et saisissez le nom <code>Word</code>.</li>
+    <li>Une instance de <code>Word</code> représente un mot : un constructeur l'initialise, un accesseur le renvoie pour l'affichage, et un mutateur, utile à la tâche 3, le modifie.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">model/Word.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recyclerview.model;
+
+<span class="t-com">// Classe de données : représente un mot de la liste</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">Word</span> {
+    <span class="t-kw">private</span> <span class="t-ty">String</span> mWord;   <span class="t-com">// Le texte du mot</span>
+
+    <span class="t-com">// Constructeur : initialise le mot</span>
+    <span class="t-kw">public</span> <span class="t-ty">Word</span>(<span class="t-ty">String</span> word) {
+        <span class="t-kw">this</span>.mWord = word;
+    }
+
+    <span class="t-com">// Mutateur : modifie le mot (utilisé lors d'un clic)</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> setWord(<span class="t-ty">String</span> word) {
+        <span class="t-kw">this</span>.mWord = word;
+    }
+
+    <span class="t-com">// Accesseur : renvoie le mot pour l'affichage</span>
+    <span class="t-kw">public</span> <span class="t-ty">String</span> getWord() {
+        <span class="t-kw">return</span> mWord;
+    }
+}</code></pre></figure>
+  <p class="small">Une classe de données simple, aussi appelée POJO (<em>Plain Old Java Object</em>) : attribut privé, accesseur et mutateur, comme en Java classique.</p>
+
+  <h3>1.2.3 La source de données</h3>
+  <p>Le reste de l'application ne doit pas se soucier de la provenance ni du format d'origine des données. On isole donc leur préparation dans une classe <code>DataSource</code>, dans un package <code>data</code> séparé.</p>
+  <ol class="steps-list">
+    <li>Créez le package <code>com.example.recyclerview.data</code> (clic droit sur le package racine, <strong>New &gt; Package</strong>).</li>
+    <li>Dans ce package, créez la classe <code>DataSource</code>, avec un constructeur vide <code>public DataSource() {}</code>.</li>
+    <li>Ajoutez une méthode <code>loadWords()</code> de type de retour <code>LinkedList&lt;Word&gt;</code> qui crée 20 mots, de « Word 0 » à « Word 19 » :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">data/DataSource.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recyclerview.data;
+
+<span class="t-kw">import</span> com.example.recyclerview.model.<span class="t-ty">Word</span>;
+
+<span class="t-kw">import</span> java.util.<span class="t-ty">LinkedList</span>;
+
+<span class="t-com">// Source de données : isole la provenance des données du reste de l'application</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">DataSource</span> {
+
+    <span class="t-kw">public</span> <span class="t-ty">DataSource</span>() {}
+
+    <span class="t-com">// Renvoie la liste initiale de mots ("Word 0" à "Word 19")</span>
+    <span class="t-kw">public</span> <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; loadWords() {
+        <span class="t-com">// Remplir la liste avec les données initiales</span>
+        <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; wordList = <span class="t-kw">new</span> <span class="t-ty">LinkedList</span>&lt;&gt;();
+        <span class="t-kw">for</span> (<span class="t-kw">int</span> i = <span class="t-num">0</span>; i &lt; <span class="t-num">20</span>; i++) {
+<span class="hl">            wordList.addLast(<span class="t-kw">new</span> <span class="t-ty">Word</span>(<span class="t-str">"Word "</span> + i));</span>
+        }
+        <span class="t-kw">return</span> wordList;
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>Si demain les mots viennent d'une base de données ou d'un serveur, seule cette classe changera : <code>MainActivity</code> et l'adaptateur appelleront toujours <code>loadWords()</code>. C'est la <strong>séparation des responsabilités</strong>.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les packages <code>model</code> et <code>data</code> existent, avec <code>Word</code> et <code>DataSource</code> ; le projet compile.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 4 -->
+<section class="step" data-step="4" data-title="Changer l&#x27;icône du FAB" data-min="5" hidden>
+  <p class="eyebrow">Étape 4 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 min</span></p>
+  <h2>Changer l'icône du FAB</h2>
+  <p>Le FAB servira à ajouter un mot. Le modèle en fournit déjà un ; changez son icône, comme au TP 6 :</p>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur <strong>res &gt; drawable</strong>, puis <strong>New &gt; Image Asset</strong>.</li>
+    <li>Dans <strong>Icon Type</strong>, choisissez <strong>Action Bar and Tab Icons</strong>.</li>
+    <li>Dans <strong>Name</strong>, remplacez <code>ic_action_name</code> par <code>ic_add_for_fab</code>.</li>
+    <li>Cliquez sur l'image à côté de <strong>Clip Art</strong> et choisissez le signe plus (« add »).</li>
+    <li>Dans <strong>Theme</strong>, choisissez <strong>HOLO_DARK</strong>, puis <strong>Next</strong> et <strong>Finish</strong>.</li>
+    <li>Dans <code>activity_main.xml</code>, remplacez l'icône du bouton flottant :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/activity_main.xml (FloatingActionButton)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;com.google.android.material.floatingactionbutton.FloatingActionButton</span>
+    <span class="t-key">android:id</span>=<span class="t-str">"@+id/fab"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:layout_gravity</span>=<span class="t-str">"bottom|end"</span>
+    <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"@dimen/fab_margin"</span>
+    <span class="t-key">android:layout_marginBottom</span>=<span class="t-str">"16dp"</span>
+<span class="hl">    <span class="t-key">app:srcCompat</span>=<span class="t-str">"@drawable/ic_add_for_fab"</span> <span class="t-kw">/&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Avec Material 3, le FAB teinte son icône à la couleur du thème : le + blanc d'HOLO_DARK s'affiche en violet foncé sur fond lilas.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le FAB affiche un + (capture de l'étape 2). Il affiche encore la Snackbar du modèle : son action change à l'étape 10.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 5 -->
+<section class="step" data-step="5" data-title="Ajouter la RecyclerView au layout" data-min="10" hidden>
+  <p class="eyebrow">Étape 5 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Ajouter la RecyclerView au layout</h2>
+  <p>Une RecyclerView repose sur plusieurs pièces qui se partagent le travail (voir le schéma de l'étape 1) :</p>
+  <ul>
+    <li><strong>les données</strong> : fournies par <code>DataSource</code> (des objets <code>Word</code>) ;</li>
+    <li><strong>la RecyclerView</strong> : la liste défilante qui contient les éléments ;</li>
+    <li><strong>le layout d'un élément</strong> : tous les éléments ont la même apparence ;</li>
+    <li><strong>le gestionnaire de mise en page</strong> (<code>RecyclerView.LayoutManager</code>) : il organise les vues, verticalement, horizontalement ou en grille. Ici, un <code>LinearLayoutManager</code> vertical ;</li>
+    <li><strong>l'adaptateur</strong> (<code>RecyclerView.Adapter</code>) : il connecte les données à la RecyclerView en les plaçant dans des <code>RecyclerView.ViewHolder</code> ;</li>
+    <li><strong>le ViewHolder</strong> : il garde les références des vues nécessaires pour afficher un élément.</li>
+  </ul>
+  <p>Vous allez, dans l'ordre : ajouter la RecyclerView à <code>content_main.xml</code> ; créer le layout d'un élément, <code>wordlist_item.xml</code> ; créer l'adaptateur <code>WordListAdapter</code> et son <code>WordViewHolder</code> ; remplir les vues avec les données ; relier la RecyclerView à l'adaptateur dans <code>onCreate()</code>.</p>
+
+  <h3>2.1 Modifier content_main.xml</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <code>content_main.xml</code> et supprimez le <code>TextView</code> « Hello World ».</li>
+    <li>Dans la <strong>Palette</strong>, sélectionnez <strong>Containers</strong> et cherchez <strong>RecyclerView</strong>.</li>
+    <li>Faites glisser une RecyclerView dans le layout.</li>
+    <li>Si la fenêtre <strong>Add Project Dependency</strong> s'affiche, lisez-la puis cliquez sur <strong>OK</strong>. Sinon, rien à faire : la bibliothèque Material fournit déjà RecyclerView.</li>
+    <li>Réglez <code>layout_width</code> et <code>layout_height</code> sur <code>match_constraint</code> (<code>0dp</code>) et contraignez la RecyclerView aux quatre bords du parent.</li>
+    <li>Donnez-lui l'identifiant <code>recyclerview</code>.</li>
+    <li>En mode <strong>Code</strong>, ajoutez le gestionnaire de mise en page : <code>app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"</code>.</li>
+    <li>Ajoutez une barre de défilement verticale : <code>android:scrollbars="vertical"</code>.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/content_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;androidx.constraintlayout.widget.ConstraintLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">app:layout_behavior</span>=<span class="t-str">"@string/appbar_scrolling_view_behavior"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Liste défilante qui occupe tout l'espace du contenu --&gt;</span>
+    <span class="t-kw">&lt;androidx.recyclerview.widget.RecyclerView</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/recyclerview"</span></span>
+<span class="hl">        <span class="t-key">android:layout_width</span>=<span class="t-str">"0dp"</span></span>
+<span class="hl">        <span class="t-key">android:layout_height</span>=<span class="t-str">"0dp"</span></span>
+<span class="hl">        <span class="t-key">android:scrollbars</span>=<span class="t-str">"vertical"</span></span>
+<span class="hl">        <span class="t-key">app:layoutManager</span>=<span class="t-str">"androidx.recyclerview.widget.LinearLayoutManager"</span></span>
+        <span class="t-key">app:layout_constraintBottom_toBottomOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintEnd_toEndOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+        <span class="t-key">app:layout_constraintTop_toTopOf</span>=<span class="t-str">"parent"</span> <span class="t-kw">/&gt;</span>
+
+<span class="t-kw">&lt;/androidx.constraintlayout.widget.ConstraintLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Déclarer le LayoutManager en XML évite de l'écrire en Java avec <code>recyclerView.setLayoutManager(new LinearLayoutManager(this))</code>. Les deux approches sont équivalentes.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier le LayoutManager, en XML comme en Java. La RecyclerView reste vide, sans erreur de compilation ; seul Logcat affiche <code>No layout manager attached; skipping layout</code>.</p>
+  </div></div>
+  <ol class="steps-list" start="9" style="counter-reset: s 8">
+    <li>Exécutez l'application. L'écran est vide : c'est normal, il n'y a pas encore d'adaptateur.</li>
+  </ol>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>L'application démarre avec une zone de contenu vide sous la barre d'application.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 6 -->
+<section class="step" data-step="6" data-title="Le layout d&#x27;un élément et son style" data-min="10" hidden>
+  <p class="eyebrow">Étape 6 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Le layout d'un élément et son style</h2>
+  <h3>2.2 Le layout d'un élément</h3>
+  <p>L'adaptateur a besoin du layout d'un élément, le même pour tous. Il est défini dans un fichier à part, car l'adaptateur l'utilise indépendamment de la RecyclerView.</p>
+  <ol class="steps-list">
+    <li>Faites un clic droit sur <strong>app &gt; res &gt; layout</strong>, puis <strong>New &gt; Layout Resource File</strong>.</li>
+    <li>Nommez le fichier <code>wordlist_item</code> et choisissez <code>LinearLayout</code> comme <strong>Root element</strong>.</li>
+    <li>Donnez au <code>LinearLayout</code> : <code>layout_width="match_parent"</code>, <code>layout_height="wrap_content"</code>, <code>orientation="vertical"</code>, <code>padding="6dp"</code>.</li>
+  </ol>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Laisser <code>android:layout_height="match_parent"</code>, la valeur par défaut, sur la racine du layout d'élément. Chaque élément occupe alors tout l'écran : on ne voit qu'un mot à la fois.</p>
+  </div></div>
+  <ol class="steps-list" start="4" style="counter-reset: s 3">
+    <li>Ajoutez un <code>TextView</code> d'identifiant <code>word_title</code> : <code>layout_width="match_parent"</code>, <code>layout_height="wrap_content"</code>, <code>textSize="24sp"</code>, <code>textStyle="bold"</code>.</li>
+  </ol>
+
+  <h3>2.3 Extraire un style</h3>
+  <p>Un <strong>style</strong> regroupe des attributs d'affichage partagés par plusieurs éléments. Le plus simple est de l'extraire d'un élément existant :</p>
+  <ol class="steps-list">
+    <li>Dans <code>wordlist_item.xml</code>, faites un clic droit sur le <code>TextView</code>, puis <strong>Refactor &gt; Style…</strong>.</li>
+    <li>Nommez le style <code>word_title</code>, laissez les autres options cochées, cochez <strong>Launch 'Use Style Where Possible'</strong>, puis <strong>OK</strong>.</li>
+    <li>Quand Android Studio le demande, appliquez le style à tout le projet (<strong>Whole Project</strong>).</li>
+    <li>Ouvrez <strong>res &gt; values &gt; styles.xml</strong>, créé s'il n'existait pas, et examinez le style.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/styles.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-kw">&lt;resources</span><span class="t-kw">&gt;</span>
+
+    <span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"word_title"</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_width"</span><span class="t-kw">&gt;</span>match_parent<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_height"</span><span class="t-kw">&gt;</span>wrap_content<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textSize"</span><span class="t-kw">&gt;</span>24sp<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textStyle"</span><span class="t-kw">&gt;</span>bold<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;/style</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;/resources</span><span class="t-kw">&gt;</span></code></pre></figure>
+  <p>Le <code>TextView</code> utilise maintenant le style au lieu des attributs individuels :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/wordlist_item.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-kw">&lt;LinearLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">android:orientation</span>=<span class="t-str">"vertical"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:padding</span>=<span class="t-str">"6dp"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Les attributs d'affichage sont regroupés dans le style word_title --&gt;</span>
+    <span class="t-kw">&lt;TextView</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/word_title"</span>
+<span class="hl">        <span class="t-key">style</span>=<span class="t-str">"@style/word_title"</span> <span class="t-kw">/&gt;</span></span>
+
+<span class="t-kw">&lt;/LinearLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Modifier le style modifie d'un coup tous les éléments qui l'utilisent.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p><code>wordlist_item.xml</code> contient un <code>TextView</code> <code>word_title</code> qui utilise <code>@style/word_title</code>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 7 -->
+<section class="step" data-step="7" data-title="L&#x27;adaptateur et son ViewHolder" data-min="20" hidden>
+  <p class="eyebrow">Étape 7 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>20 min</span></p>
+  <h2>L'adaptateur et son ViewHolder</h2>
+  <p>Un <strong>adaptateur</strong> relie des données aux vues d'une liste. Pour cela, il passe par un <strong>ViewHolder</strong>, qui décrit la vue d'un élément et sa position dans la RecyclerView.</p>
+
+  <h3>2.4 Créer l'adaptateur</h3>
+  <ol class="steps-list">
+    <li>Créez le package <code>com.example.recyclerview.adapter</code>.</li>
+    <li>Dans ce package, créez la classe <code>WordListAdapter</code>.</li>
+    <li>Donnez-lui cette signature et importez <code>androidx.recyclerview.widget.RecyclerView</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">adapter/WordListAdapter.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">WordListAdapter</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">Adapter</span>&lt;<span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span>&gt; {}</code></pre></figure>
+  <p><code>WordListAdapter</code> étend l'adaptateur générique de RecyclerView, paramétré par un ViewHolder propre à votre application, défini à l'intérieur de l'adaptateur. <code>WordViewHolder</code> est en rouge : il n'existe pas encore.</p>
+  <ol class="steps-list" start="4" style="counter-reset: s 3">
+    <li>Cliquez sur le nom de la classe, puis sur l'ampoule rouge (ou <kbd>Alt</kbd>+<kbd>Entrée</kbd>) et choisissez <strong>Implement methods</strong>.</li>
+    <li>Sélectionnez les trois méthodes, <code>onCreateViewHolder()</code>, <code>onBindViewHolder()</code> et <code>getItemCount()</code>, puis <strong>OK</strong>. Android Studio crée des méthodes vides.</li>
+  </ol>
+
+  <h3>2.5 Le ViewHolder</h3>
+  <ol class="steps-list">
+    <li>À l'intérieur de <code>WordListAdapter</code>, ajoutez la classe interne <code>public class WordViewHolder extends RecyclerView.ViewHolder { }</code>. Une erreur signale l'absence de constructeur.</li>
+    <li>Ajoutez-lui deux variables, le <code>TextView</code> et l'adaptateur, puis un constructeur qui récupère le <code>TextView</code> <code>word_title</code> et mémorise l'adaptateur :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">WordListAdapter.java (classe interne)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">// ViewHolder : conserve les références des vues d'un élément</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">WordViewHolder</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">ViewHolder</span> {
+    <span class="t-kw">public</span> <span class="t-kw">final</span> <span class="t-ty">TextView</span> wordItemView;     <span class="t-com">// Vue qui affiche le mot</span>
+    <span class="t-kw">final</span> <span class="t-ty">WordListAdapter</span> mAdapter;         <span class="t-com">// Référence vers l'adaptateur</span>
+
+    <span class="t-kw">public</span> <span class="t-ty">WordViewHolder</span>(<span class="t-ty">View</span> itemView, <span class="t-ty">WordListAdapter</span> adapter) {
+        <span class="t-kw">super</span>(itemView);                    <span class="t-com">// itemView = racine du layout de l'élément</span>
+<span class="hl">        wordItemView = itemView.findViewById(<span class="t-ty">R</span>.id.word_title);  <span class="t-com">// Recherche faite UNE seule fois par ViewHolder</span></span>
+        <span class="t-kw">this</span>.mAdapter = adapter;
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>C'est tout l'intérêt du ViewHolder : <code>findViewById()</code> n'est appelé qu'une fois, à la création de la vue, et non à chaque affichage d'un élément.</p>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Exécutez l'application : pas d'erreur, l'écran est toujours vide.</li>
+    <li>Dans Logcat, repérez <code>E/RecyclerView: No adapter attached; skipping layout</code>. L'adaptateur sera attaché à l'étape suivante.</li>
+  </ol>
+
+  <h3>2.6 Stocker les données dans l'adaptateur</h3>
+  <ol class="steps-list">
+    <li>Dans <code>WordListAdapter</code>, déclarez la liste : <code>private final LinkedList&lt;Word&gt; mWordList;</code>.</li>
+    <li>Ajoutez le constructeur, qui reçoit la liste de mots et l'affecte à <code>mWordList</code>.</li>
+    <li>Complétez <code>getItemCount()</code> : elle renvoie la taille du jeu de données, <code>mWordList.size()</code>.</li>
+    <li>Complétez <code>onCreateViewHolder()</code>. Le gestionnaire de mise en page l'appelle quand il n'a pas de ViewHolder à réutiliser. Elle gonfle le layout de l'élément avec un <code>LayoutInflater</code> obtenu depuis le contexte du parent, en passant <code>R.layout.wordlist_item</code>, le parent, et <code>false</code> pour <code>attachToRoot</code> : la RecyclerView ajoutera elle-même la vue au bon moment.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">WordListAdapter.java (onCreateViewHolder)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@NonNull</span>
+<span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span> onCreateViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">ViewGroup</span> parent, <span class="t-kw">int</span> viewType) {
+    <span class="t-com">// Gonfle le layout d'un élément à partir du XML</span>
+    <span class="t-ty">View</span> adapterLayout = <span class="t-ty">LayoutInflater</span>.from(parent.getContext())
+<span class="hl">            .inflate(<span class="t-ty">R</span>.layout.wordlist_item, parent, <span class="t-kw">false</span>);</span>
+    <span class="t-com">// Enveloppe la vue dans un ViewHolder</span>
+    <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">WordViewHolder</span>(adapterLayout, <span class="t-kw">this</span>);
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p><code>parent</code> est le groupe de vues auquel la vue sera rattachée, ici la RecyclerView. <code>viewType</code> sert quand une liste mélange plusieurs layouts d'éléments ; seules les vues d'un même type se recyclent entre elles. Ici, un seul type : vous pouvez l'ignorer.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Passer <code>true</code> comme troisième argument de <code>inflate()</code>. L'application plante avec <code>IllegalStateException: The specified child already has a parent</code> : la vue est ajoutée deux fois.</p>
+  </div></div>
+  <ol class="steps-list" start="5" style="counter-reset: s 4">
+    <li>Complétez <code>onBindViewHolder()</code>. Elle reçoit un ViewHolder et la position de l'élément ; elle récupère le <code>Word</code> à cette position et met son texte dans le <code>TextView</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">WordListAdapter.java (onBindViewHolder)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> onBindViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span> holder, <span class="t-kw">int</span> position) {
+<span class="hl">    <span class="t-ty">Word</span> mCurrent = mWordList.get(position);    <span class="t-com">// Donnée à afficher à cette position</span></span>
+<span class="hl">    holder.wordItemView.setText(mCurrent.getWord());   <span class="t-com">// Remplit la vue recyclée</span></span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small"><code>onCreateViewHolder()</code> est appelée peu souvent : pour les vues visibles, plus quelques-unes. <code>onBindViewHolder()</code> est appelée chaque fois qu'un élément apparaît : elle doit rester rapide.</p>
+  <p>L'adaptateur complet à ce stade :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">adapter/WordListAdapter.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recyclerview.adapter;
+
+<span class="t-kw">import</span> android.view.<span class="t-ty">LayoutInflater</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">ViewGroup</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">TextView</span>;
+
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">NonNull</span>;
+<span class="t-kw">import</span> androidx.recyclerview.widget.<span class="t-ty">RecyclerView</span>;
+
+<span class="t-kw">import</span> com.example.recyclerview.<span class="t-ty">R</span>;
+<span class="t-kw">import</span> com.example.recyclerview.model.<span class="t-ty">Word</span>;
+
+<span class="t-kw">import</span> java.util.<span class="t-ty">LinkedList</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">WordListAdapter</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">Adapter</span>&lt;<span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span>&gt; {
+
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; mWordList;   <span class="t-com">// Données affichées par la liste</span>
+
+    <span class="t-kw">public</span> <span class="t-ty">WordListAdapter</span>(<span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; mWordList) {
+        <span class="t-kw">this</span>.mWordList = mWordList;
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Crée de nouvelles vues</span>
+<span class="t-com">     * (appelée par le gestionnaire de mise en page "LayoutManager")</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@NonNull</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span> onCreateViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">ViewGroup</span> parent, <span class="t-kw">int</span> viewType) {
+        <span class="t-com">// Créer une nouvelle vue</span>
+        <span class="t-ty">View</span> adapterLayout = <span class="t-ty">LayoutInflater</span>.from(parent.getContext())
+                .inflate(<span class="t-ty">R</span>.layout.wordlist_item, parent, <span class="t-kw">false</span>);
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">WordViewHolder</span>(adapterLayout, <span class="t-kw">this</span>);
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Remplace le contenu d'une vue</span>
+<span class="t-com">     * (appelée par le gestionnaire de mise en page "LayoutManager")</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> onBindViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span> holder, <span class="t-kw">int</span> position) {
+        <span class="t-ty">Word</span> mCurrent = mWordList.get(position);    <span class="t-com">// Donnée à afficher à cette position</span>
+        holder.wordItemView.setText(mCurrent.getWord());
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Renvoie la taille du jeu de données</span>
+<span class="t-com">     * (appelée par le gestionnaire de mise en page "LayoutManager")</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">int</span> getItemCount() {
+        <span class="t-kw">return</span> mWordList.size();
+    }
+
+    <span class="t-com">// ViewHolder : conserve les références des vues d'un élément</span>
+    <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">WordViewHolder</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">ViewHolder</span> {
+        <span class="t-kw">public</span> <span class="t-kw">final</span> <span class="t-ty">TextView</span> wordItemView;     <span class="t-com">// Vue qui affiche le mot</span>
+        <span class="t-kw">final</span> <span class="t-ty">WordListAdapter</span> mAdapter;         <span class="t-com">// Référence vers l'adaptateur</span>
+
+        <span class="t-kw">public</span> <span class="t-ty">WordViewHolder</span>(<span class="t-ty">View</span> itemView, <span class="t-ty">WordListAdapter</span> adapter) {
+            <span class="t-kw">super</span>(itemView);
+            wordItemView = itemView.findViewById(<span class="t-ty">R</span>.id.word_title);
+            <span class="t-kw">this</span>.mAdapter = adapter;
+        }
+    }
+}</code></pre></figure>
+  <ol class="steps-list" start="6" style="counter-reset: s 5">
+    <li>Exécutez l'application pour vérifier qu'il n'y a pas d'erreur.</li>
+  </ol>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Le projet compile ; l'écran est encore vide, et Logcat signale toujours <em>No adapter attached</em>.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 8 -->
+<section class="step" data-step="8" data-title="Relier la RecyclerView dans MainActivity" data-min="10" hidden>
+  <p class="eyebrow">Étape 8 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Relier la RecyclerView dans MainActivity</h2>
+  <p>Il reste à assembler les pièces dans <code>MainActivity</code>.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>MainActivity</code>.</li>
+    <li>Ajoutez deux variables membres, la liste de mots et l'adaptateur :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">private</span> <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; mWordList;    <span class="t-com">// Données de la liste (partagées avec le FAB)</span>
+<span class="t-kw">private</span> <span class="t-ty">WordListAdapter</span> mAdapter;      <span class="t-com">// Adaptateur de la RecyclerView</span></code></pre></figure>
+  <p>Pour atteindre la RecyclerView, vous n'utilisez pas <code>findViewById()</code>, mais la <strong>liaison de vues</strong> (<em>View Binding</em>), déjà utilisée par le modèle. Une fois activée, elle génère une classe de liaison par layout XML, avec une référence directe vers chaque vue qui a un identifiant : moins de code répétitif, pas de transtypage, et pas de <code>null</code> si l'identifiant n'existe pas. Vérifiez qu'elle est activée dans <code>build.gradle.kts (Module :app)</code> :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/build.gradle.kts</span><span class="code-lang">Kotlin DSL</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-kts"><span class="t-ann">android</span> {
+    <span class="t-com">// ...</span>
+    <span class="t-ann">buildFeatures</span> {
+<span class="hl">        viewBinding = <span class="t-kw">true</span>    <span class="t-com">// Génère ActivityMainBinding, ContentMainBinding, etc.</span></span>
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>En Groovy, l'énoncé écrit <code>viewBinding true</code> ; en Kotlin DSL, c'est <code>viewBinding = true</code>. Pour <code>activity_main.xml</code>, la classe générée s'appelle <code>ActivityMainBinding</code> : nom du fichier en PascalCase suivi de <code>Binding</code>.</p>
+  </div></div>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>La RecyclerView est dans <code>content_main.xml</code>, inclus par une balise <code>&lt;include&gt;</code>. View Binding ne voit les vues d'un layout inclus que si la balise <code>&lt;include&gt;</code> a un identifiant. Dans <code>activity_main.xml</code>, ajoutez-lui l'identifiant <code>content_main</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/activity_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-kw">&lt;include</span>
+<span class="hl">    <span class="t-key">android:id</span>=<span class="t-str">"@+id/content_main"</span></span>
+    <span class="t-key">layout</span>=<span class="t-str">"@layout/content_main"</span> <span class="t-kw">/&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Grâce à cet identifiant, <code>binding.contentMain</code> donne accès aux vues de <code>content_main.xml</code> : <code>binding.contentMain.recyclerview</code> est la vue d'identifiant <code>recyclerview</code>.</p>
+  <ol class="steps-list" start="4" style="counter-reset: s 3">
+    <li>Dans <code>onCreate()</code>, après <code>setContentView(binding.getRoot())</code>, créez une instance de <code>DataSource</code> nommée <code>mDataSource</code>.</li>
+    <li>Appelez <code>loadWords()</code> et stockez la liste renvoyée dans <code>mWordList</code>.</li>
+    <li>Créez l'adaptateur avec cette liste et reliez-le à la RecyclerView.</li>
+    <li>La taille de la RecyclerView est fixée par le layout, pas par son contenu : passez <code>setHasFixedSize()</code> à <code>true</code>. Ce réglage améliore seulement les performances.</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onCreate)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+    <span class="t-kw">super</span>.onCreate(savedInstanceState);
+
+    binding = <span class="t-ty">ActivityMainBinding</span>.inflate(getLayoutInflater());
+    setContentView(binding.getRoot());
+
+<span class="hl">    <span class="t-ty">DataSource</span> mDataSource = <span class="t-kw">new</span> <span class="t-ty">DataSource</span>();</span>
+    <span class="t-com">// Charger la liste des mots</span>
+<span class="hl">    mWordList = mDataSource.loadWords();</span>
+    <span class="t-com">// Créer l'adaptateur en lui passant la liste des mots</span>
+<span class="hl">    mAdapter = <span class="t-kw">new</span> <span class="t-ty">WordListAdapter</span>(mWordList);</span>
+    <span class="t-com">// Relier la RecyclerView à son adaptateur.</span>
+    <span class="t-com">// binding.contentMain.recyclerview remplace findViewById(R.id.recyclerview)</span>
+<span class="hl">    binding.contentMain.recyclerview.setAdapter(mAdapter);</span>
+    <span class="t-com">// Le contenu ne change pas la taille de la RecyclerView</span>
+<span class="hl">    binding.contentMain.recyclerview.setHasFixedSize(<span class="t-kw">true</span>);</span>
+
+    setSupportActionBar(binding.toolbar);
+    <span class="t-com">// ... FAB inchangé pour l'instant</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <ol class="steps-list" start="8" style="counter-reset: s 7">
+    <li>Exécutez l'application : la liste de mots s'affiche et défile.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp7/liste-mots.png" alt="Word 0 à Word 16 affichés en gras dans la RecyclerView" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 9 : « Word 0 » à « Word 19 » affichés par la RecyclerView</figcaption></figure>
+  <p>Félicitations : votre application affiche une liste de données avec une RecyclerView et un adaptateur personnalisé. Prenez le temps de relire le code et de voir comment les pièces s'emboîtent.</p>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Les vingt mots s'affichent, la liste défile jusqu'à « Word 19 », et le message <em>No adapter attached</em> a disparu de Logcat.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 9 -->
+<section class="step" data-step="9" data-title="Réagir aux clics sur les éléments" data-min="10" hidden>
+  <p class="eyebrow">Étape 9 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Réagir aux clics sur les éléments</h2>
+  <p>Une liste devient utile quand on peut agir dessus. Vous attachez un gestionnaire de clic à chaque élément : un appui change le texte du mot.</p>
+  <ol class="steps-list">
+    <li>Ouvrez <code>WordListAdapter</code>.</li>
+    <li>Faites implémenter <code>View.OnClickListener</code> à <code>WordViewHolder</code> : <code>public class WordViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener</code>.</li>
+    <li>Cliquez sur l'en-tête de la classe, puis sur l'ampoule rouge, et choisissez <strong>Implement methods</strong> pour générer <code>onClick()</code>.</li>
+    <li>Ajoutez ce code dans <code>onClick()</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">WordListAdapter.java (WordViewHolder.onClick)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Récupérer la position de l'élément cliqué</span>
+<span class="hl">    <span class="t-kw">int</span> mPosition = getLayoutPosition();</span>
+    <span class="t-com">// L'utiliser pour accéder à l'élément concerné dans mWordList</span>
+    <span class="t-ty">Word</span> element = mWordList.get(mPosition);
+    <span class="t-com">// Modifier le mot dans mWordList</span>
+<span class="hl">    element.setWord(<span class="t-str">"Clicked! "</span> + element.getWord());</span>
+    mWordList.set(mPosition, element);
+    <span class="t-com">// Notifier l'adaptateur que les données ont changé,</span>
+    <span class="t-com">// pour qu'il mette à jour la RecyclerView</span>
+<span class="hl">    mAdapter.notifyDataSetChanged();</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small"><code>WordViewHolder</code> est une classe interne (non statique) de <code>WordListAdapter</code> : elle accède directement à <code>mWordList</code>. <code>setWord()</code> modifie l'objet en place, donc <code>mWordList.set(...)</code> est redondant, mais sans danger.</p>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Bonnes pratiques</p>
+    <ul>
+      <li><code>notifyDataSetChanged()</code> redessine toute la liste. Un seul élément change : <code>mAdapter.notifyItemChanged(mPosition);</code> est plus efficace et garde les animations.</li>
+      <li>Préférez <code>getBindingAdapterPosition()</code> à <code>getLayoutPosition()</code> : elle renvoie la position dans les données de l'adaptateur. Ajoutez <code>if (mPosition == RecyclerView.NO_POSITION) return;</code> pour ignorer un clic sur un élément en cours de suppression.</li>
+    </ul>
+  </div></div>
+  <ol class="steps-list" start="5" style="counter-reset: s 4">
+    <li>Reliez l'écouteur à la vue : dans le constructeur de <code>WordViewHolder</code>, sous <code>this.mAdapter = adapter;</code>, ajoutez :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">WordListAdapter.java (constructeur de WordViewHolder)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">public</span> <span class="t-ty">WordViewHolder</span>(<span class="t-ty">View</span> itemView, <span class="t-ty">WordListAdapter</span> adapter) {
+    <span class="t-kw">super</span>(itemView);
+    wordItemView = itemView.findViewById(<span class="t-ty">R</span>.id.word_title);
+    <span class="t-kw">this</span>.mAdapter = adapter;
+<span class="hl">    itemView.setOnClickListener(<span class="t-kw">this</span>);  <span class="t-com">// Toute la ligne de l'élément devient cliquable</span></span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Oublier cette ligne : <code>onClick()</code> existe, mais n'est jamais appelée, et aucun clic n'a d'effet.</p>
+  </div></div>
+  <ol class="steps-list" start="6" style="counter-reset: s 5">
+    <li>Exécutez l'application. Touchez quelques mots : leur texte change.</li>
+  </ol>
+  <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp7/mots-cliques.png" alt="Clicked! Word 1 et Clicked! Word 4 dans la liste" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>« Word 1 » et « Word 4 » touchés</figcaption></figure>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Chaque appui ajoute « Clicked! » devant le mot ; un second appui en ajoute un autre.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 10 -->
+<section class="step" data-step="10" data-title="Ajouter des mots avec le FAB" data-min="10" hidden>
+  <p class="eyebrow">Étape 10 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Ajouter des mots avec le FAB</h2>
+  <p>Une RecyclerView n'a pas besoin d'être statique. Dans Gmail, par exemple, le FAB sert à rédiger un e-mail. Ici, il ajoute un mot à la fin de la liste, prévient l'adaptateur, puis fait défiler la liste jusqu'au nouvel élément.</p>
+  <ol class="steps-list">
+    <li>Dans <code>onCreate()</code> de <code>MainActivity</code>, le FAB a déjà un <code>OnClickListener</code> qui affiche une Snackbar. Remplacez le contenu de sa méthode <code>onClick()</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onClick du FAB)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+    <span class="t-kw">int</span> wordListSize = mWordList.size();
+    <span class="t-com">// Ajouter un nouveau mot à la fin de la liste</span>
+<span class="hl">    mWordList.addLast(<span class="t-kw">new</span> <span class="t-ty">Word</span>(<span class="t-str">"+ Word "</span> + wordListSize));</span>
+    <span class="t-com">// Notifier l'adaptateur qu'un élément a été inséré à cette position</span>
+<span class="hl">    binding.contentMain.recyclerview.getAdapter().notifyItemInserted(wordListSize);</span>
+    <span class="t-com">// Faire défiler jusqu'au nouvel élément, en bas de la liste</span>
+<span class="hl">    binding.contentMain.recyclerview.smoothScrollToPosition(wordListSize);</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p>L'ordre compte : modifier les données, <em>puis</em> notifier l'adaptateur. <code>notifyItemInserted()</code> déclenche une animation d'insertion et ne redessine que le nécessaire. <code>mAdapter.notifyItemInserted(...)</code> marche aussi bien.</p>
+  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
+    <p class="lbl">Piège classique</p>
+    <p>Modifier la liste sans notifier l'adaptateur : les données changent, pas l'écran. Pire, au défilement suivant, l'application peut planter avec <code>IndexOutOfBoundsException: Inconsistency detected</code>.</p>
+  </div></div>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Exécutez l'application.</li>
+    <li>Faites défiler la liste et touchez quelques mots.</li>
+    <li>Touchez le FAB plusieurs fois : chaque nouveau mot apparaît en bas et la liste y défile toute seule.</li>
+  </ol>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp7/mots-ajoutes.png" alt="+ Word 20, + Word 21 et + Word 22 en bas de la liste" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Trois appuis sur le FAB</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp7/apercu.png" alt="Des mots Clicked! et des mots + Word dans la liste" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 10 : mots cliqués et mots ajoutés</figcaption></figure>
+  </div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Personnalisation</p>
+    <p>Le <a href="https://material-foundation.github.io/material-theme-builder/" target="_blank" rel="noopener">Material Theme Builder</a> génère les couleurs d'un thème Material 3 à partir d'une couleur de base.</p>
+  </div></div>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>Chaque appui sur le FAB ajoute « + Word 20 », « + Word 21 »… en bas, avec une animation, et la liste défile jusqu'au nouveau mot.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 11 -->
+<section class="step" data-step="11" data-title="Travail à faire : une liste de recettes" data-min="40" hidden>
+  <p class="eyebrow">Étape 11 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>40 min</span></p>
+  <h2>Travail à faire : une liste de recettes</h2>
+  <p>Créez une application qui affiche une <strong>liste de recettes</strong> dans une RecyclerView. Chaque élément indique le nom de la recette et une courte description. Un appui sur une recette démarre une Activity qui affiche son texte complet.</p>
+  <ul>
+    <li>Utilisez des <code>TextView</code> et des styles distincts pour le nom et la description.</li>
+    <li>Un texte de remplissage (<em>placeholder</em>) suffit pour les recettes complètes.</li>
+    <li>(Facultatif) Ajoutez une image du plat à chaque recette.</li>
+    <li>Le bouton Up (←) de l'écran de recette ramène à la liste (voir le <a href="tp3-activities-intents.html">TP 3</a>).</li>
+  </ul>
+  <p>Votre application peut avoir un tout autre aspect, tant qu'elle offre ces fonctionnalités. Voici un exemple simple, testé sur l'émulateur :</p>
+  <div class="phones">
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp7/recettes-liste.png" alt="Recettes du Sénégal : Thiéboudienne, Yassa au poulet, Mafé, Pastels, Thiakry, Bissap" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>La liste : nom et description</figcaption></figure>
+    <figure class="phone-fig"><div class="phone" style="width:200px"><img src="images/tp7/recettes-detail.png" alt="Le détail de Yassa au poulet avec la flèche Up" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le détail, avec le bouton Up</figcaption></figure>
+  </div>
+  <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
+    <p class="lbl">Indices</p>
+    <ul>
+      <li>Créez une classe <code>Recipe</code> (nom, description, texte complet) dans un package <code>model</code>.</li>
+      <li>Dans <code>onClick()</code> du ViewHolder, démarrez l'Activity de détail avec un Intent explicite et des extras, comme au TP 3. Utilisez <code>itemView.getContext()</code> comme <code>Context</code>.</li>
+      <li>Déclarez <code>android:parentActivityName=".MainActivity"</code> pour l'Activity de détail dans le manifeste.</li>
+    </ul>
+  </div></div>
+  <details class="reveal"><summary>Voir l'exemple : le layout d'un élément et ses styles</summary>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/recipe_item.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-com">&lt;!-- Un élément de la liste : deux TextView, le nom et la description --&gt;</span>
+<span class="t-kw">&lt;LinearLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:background</span>=<span class="t-str">"?attr/selectableItemBackground"</span>
+    <span class="t-key">android:orientation</span>=<span class="t-str">"vertical"</span>
+    <span class="t-key">android:padding</span>=<span class="t-str">"12dp"</span>
+    <span class="t-key">android:paddingStart</span>=<span class="t-str">"16dp"</span>
+    <span class="t-key">android:paddingEnd</span>=<span class="t-str">"16dp"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-kw">&lt;TextView</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/recipe_name"</span></span>
+<span class="hl">        <span class="t-key">style</span>=<span class="t-str">"@style/recipe_name"</span> <span class="t-kw">/&gt;</span></span>
+
+    <span class="t-kw">&lt;TextView</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/recipe_description"</span></span>
+<span class="hl">        <span class="t-key">style</span>=<span class="t-str">"@style/recipe_description"</span> <span class="t-kw">/&gt;</span></span>
+
+<span class="t-kw">&lt;/LinearLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/styles.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-kw">&lt;resources</span><span class="t-kw">&gt;</span>
+    <span class="t-com">&lt;!-- Nom de la recette : grand et en gras --&gt;</span>
+    <span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"recipe_name"</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_width"</span><span class="t-kw">&gt;</span>match_parent<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_height"</span><span class="t-kw">&gt;</span>wrap_content<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textSize"</span><span class="t-kw">&gt;</span>20sp<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textStyle"</span><span class="t-kw">&gt;</span>bold<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textColor"</span><span class="t-kw">&gt;</span>?attr/colorPrimary<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;/style</span><span class="t-kw">&gt;</span>
+
+    <span class="t-com">&lt;!-- Description : plus petite, en gris --&gt;</span>
+    <span class="t-kw">&lt;style</span> <span class="t-key">name</span>=<span class="t-str">"recipe_description"</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_width"</span><span class="t-kw">&gt;</span>match_parent<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_height"</span><span class="t-kw">&gt;</span>wrap_content<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:layout_marginTop"</span><span class="t-kw">&gt;</span>2dp<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textSize"</span><span class="t-kw">&gt;</span>14sp<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+        <span class="t-kw">&lt;item</span> <span class="t-key">name</span>=<span class="t-str">"android:textColor"</span><span class="t-kw">&gt;</span>?android:attr/textColorSecondary<span class="t-kw">&lt;/item</span><span class="t-kw">&gt;</span>
+    <span class="t-kw">&lt;/style</span><span class="t-kw">&gt;</span>
+<span class="t-kw">&lt;/resources</span><span class="t-kw">&gt;</span></code></pre></figure>
+  </details>
+  <details class="reveal"><summary>Voir l'exemple : le modèle et l'adaptateur</summary>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">model/Recipe.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recipes.model;
+
+<span class="t-com">// Classe de données : une recette (nom, description courte, texte complet)</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">Recipe</span> {
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-ty">String</span> mName;
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-ty">String</span> mDescription;
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-ty">String</span> mFullText;
+
+    <span class="t-kw">public</span> <span class="t-ty">Recipe</span>(<span class="t-ty">String</span> name, <span class="t-ty">String</span> description, <span class="t-ty">String</span> fullText) {
+        <span class="t-kw">this</span>.mName = name;
+        <span class="t-kw">this</span>.mDescription = description;
+        <span class="t-kw">this</span>.mFullText = fullText;
+    }
+
+    <span class="t-kw">public</span> <span class="t-ty">String</span> getName() {
+        <span class="t-kw">return</span> mName;
+    }
+
+    <span class="t-kw">public</span> <span class="t-ty">String</span> getDescription() {
+        <span class="t-kw">return</span> mDescription;
+    }
+
+    <span class="t-kw">public</span> <span class="t-ty">String</span> getFullText() {
+        <span class="t-kw">return</span> mFullText;
+    }
+}</code></pre></figure>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">adapter/RecipeListAdapter.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recipes.adapter;
+
+<span class="t-kw">import</span> android.content.<span class="t-ty">Context</span>;
+<span class="t-kw">import</span> android.content.<span class="t-ty">Intent</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">LayoutInflater</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">ViewGroup</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">TextView</span>;
+
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">NonNull</span>;
+<span class="t-kw">import</span> androidx.recyclerview.widget.<span class="t-ty">RecyclerView</span>;
+
+<span class="t-kw">import</span> com.example.recipes.<span class="t-ty">R</span>;
+<span class="t-kw">import</span> com.example.recipes.<span class="t-ty">RecipeActivity</span>;
+<span class="t-kw">import</span> com.example.recipes.model.<span class="t-ty">Recipe</span>;
+
+<span class="t-kw">import</span> java.util.<span class="t-ty">LinkedList</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">RecipeListAdapter</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">Adapter</span>&lt;<span class="t-ty">RecipeListAdapter</span>.<span class="t-ty">RecipeViewHolder</span>&gt; {
+
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Recipe</span>&gt; mRecipeList;
+
+    <span class="t-kw">public</span> <span class="t-ty">RecipeListAdapter</span>(<span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Recipe</span>&gt; recipeList) {
+        <span class="t-kw">this</span>.mRecipeList = recipeList;
+    }
+
+    <span class="t-ann">@NonNull</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-ty">RecipeViewHolder</span> onCreateViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">ViewGroup</span> parent, <span class="t-kw">int</span> viewType) {
+<span class="hl">        <span class="t-ty">View</span> itemLayout = <span class="t-ty">LayoutInflater</span>.from(parent.getContext())</span>
+                .inflate(<span class="t-ty">R</span>.layout.recipe_item, parent, <span class="t-kw">false</span>);
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">RecipeViewHolder</span>(itemLayout);
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> onBindViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">RecipeViewHolder</span> holder, <span class="t-kw">int</span> position) {
+        <span class="t-ty">Recipe</span> current = mRecipeList.get(position);
+        holder.nameView.setText(current.getName());
+        holder.descriptionView.setText(current.getDescription());
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">int</span> getItemCount() {
+        <span class="t-kw">return</span> mRecipeList.size();
+    }
+
+    <span class="t-com">// ViewHolder : les deux TextView d'un élément, et le clic qui ouvre le détail</span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">RecipeViewHolder</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">ViewHolder</span> <span class="t-kw">implements</span> <span class="t-ty">View</span>.<span class="t-ty">OnClickListener</span> {</span>
+        <span class="t-kw">final</span> <span class="t-ty">TextView</span> nameView;
+        <span class="t-kw">final</span> <span class="t-ty">TextView</span> descriptionView;
+
+        <span class="t-kw">public</span> <span class="t-ty">RecipeViewHolder</span>(<span class="t-ty">View</span> itemView) {
+            <span class="t-kw">super</span>(itemView);
+            nameView = itemView.findViewById(<span class="t-ty">R</span>.id.recipe_name);
+            descriptionView = itemView.findViewById(<span class="t-ty">R</span>.id.recipe_description);
+            itemView.setOnClickListener(<span class="t-kw">this</span>);
+        }
+
+        <span class="t-ann">@Override</span>
+        <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+            <span class="t-kw">int</span> position = getBindingAdapterPosition();
+            <span class="t-kw">if</span> (position == <span class="t-ty">RecyclerView</span>.<span class="t-num">NO_POSITION</span>) <span class="t-kw">return</span>;
+            <span class="t-ty">Recipe</span> recipe = mRecipeList.get(position);
+            <span class="t-com">// Intent explicite vers le détail, avec la recette en extras (comme au TP 3)</span>
+<span class="hl">            <span class="t-ty">Context</span> context = itemView.getContext();</span>
+            <span class="t-ty">Intent</span> intent = <span class="t-kw">new</span> <span class="t-ty">Intent</span>(context, <span class="t-ty">RecipeActivity</span>.<span class="t-kw">class</span>);
+<span class="hl">            intent.putExtra(<span class="t-ty">RecipeActivity</span>.<span class="t-num">EXTRA_NAME</span>, recipe.getName());</span>
+<span class="hl">            intent.putExtra(<span class="t-ty">RecipeActivity</span>.<span class="t-num">EXTRA_TEXT</span>, recipe.getFullText());</span>
+<span class="hl">            context.startActivity(intent);</span>
+        }
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">Les recettes sont créées dans une classe <code>DataSource</code> (package <code>data</code>), comme les mots du TP : <code>recipes.add(new Recipe("Mafé", "Ragoût de viande à la sauce d'arachide.", "Ingrédients…"));</code></p>
+  </details>
+  <details class="reveal"><summary>Voir l'exemple : les deux Activities et le manifeste</summary>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">MainActivity.java (onCreate, après le code du modèle)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">// Données -&gt; adaptateur -&gt; RecyclerView, comme dans le TP</span>
+<span class="t-ty">RecyclerView</span> recyclerView = findViewById(<span class="t-ty">R</span>.id.recyclerview);
+recyclerView.setAdapter(<span class="t-kw">new</span> <span class="t-ty">RecipeListAdapter</span>(<span class="t-kw">new</span> <span class="t-ty">DataSource</span>().loadRecipes()));
+recyclerView.setHasFixedSize(<span class="t-kw">true</span>);</code></pre></figure>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">RecipeActivity.java (onCreate, après le code du modèle)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ty">Intent</span> intent = getIntent();
+<span class="hl">setTitle(intent.getStringExtra(<span class="t-num">EXTRA_NAME</span>));     <span class="t-com">// Le nom de la recette dans la barre</span></span>
+<span class="t-ty">TextView</span> textView = findViewById(<span class="t-ty">R</span>.id.recipe_text);
+<span class="hl">textView.setText(intent.getStringExtra(<span class="t-num">EXTRA_TEXT</span>));</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">AndroidManifest.xml (extrait)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Détail d'une recette : enfant de MainActivity pour le bouton Up --&gt;</span>
+<span class="t-kw">&lt;activity</span>
+    <span class="t-key">android:name</span>=<span class="t-str">".RecipeActivity"</span>
+    <span class="t-key">android:exported</span>=<span class="t-str">"false"</span>
+<span class="hl">    <span class="t-key">android:parentActivityName</span>=<span class="t-str">".MainActivity"</span> <span class="t-kw">/&gt;</span></span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  <p class="small">L'exemple garde le thème <code>Theme.Material3.Light</code> (avec barre d'application) : grâce à <code>parentActivityName</code>, la flèche Up apparaît toute seule dans l'écran de détail. <code>RecipeActivity</code> déclare les constantes <code>EXTRA_NAME</code> et <code>EXTRA_TEXT</code>, et son layout est un <code>ScrollView</code> qui contient le <code>TextView</code> <code>recipe_text</code>.</p>
+  </details>
+
+  <h3>Avant de rendre l'application</h3>
+  <ul>
+    <li>Elle implémente une RecyclerView qui affiche une liste défilante de noms de recettes et de courtes descriptions.</li>
+    <li>Le code étend ou implémente <code>RecyclerView</code>, <code>RecyclerView.Adapter</code>, <code>RecyclerView.ViewHolder</code> et <code>View.OnClickListener</code>.</li>
+    <li>Un clic sur un élément démarre une Activity qui affiche la recette complète.</li>
+    <li><code>AndroidManifest.xml</code> définit une relation parent : le bouton Up de l'écran de recette ramène à la liste.</li>
+    <li>Le ViewHolder contient un layout avec deux <code>TextView</code>, par exemple un <code>LinearLayout</code> avec deux <code>TextView</code>.</li>
+  </ul>
+  <div class="checkpoint">
+    <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
+    <p>La liste affiche nom et description, un appui ouvre le détail, et la flèche Up ramène à la liste.</p>
+  </div>
+</section>
+
+<!-- ================================================================== 12 -->
+<section class="step" data-step="12" data-title="Dépannage" data-min="à la demande" hidden>
+  <p class="eyebrow">Étape 12 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>à la demande</span></p>
+  <h2>Dépannage</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>La première synchronisation échoue (<code>Could not resolve …</code>)</td><td>Bibliothèques du modèle pas encore téléchargées, pas de connexion</td><td>Connectez-vous à Internet, puis <strong>File &gt; Sync Project with Gradle Files</strong>.</td></tr>
+      <tr><td><code>Cannot resolve symbol 'NavController'</code>, <code>navigation/nav_graph not found</code></td><td>Navigation supprimée à moitié</td><td>Nettoyez <code>MainActivity</code> et <code>content_main.xml</code>, puis <strong>Build &gt; Rebuild Project</strong>.</td></tr>
+      <tr><td><code>Cannot resolve symbol 'contentMain'</code></td><td><code>&lt;include&gt;</code> sans <code>android:id</code></td><td>Ajoutez <code>android:id="@+id/content_main"</code> à la balise <code>&lt;include&gt;</code>.</td></tr>
+      <tr><td>Liste vide, Logcat : <code>No layout manager attached</code></td><td>LayoutManager oublié</td><td><code>app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"</code></td></tr>
+      <tr><td>Liste vide, Logcat : <code>No adapter attached</code></td><td>Adaptateur jamais relié</td><td><code>binding.contentMain.recyclerview.setAdapter(mAdapter)</code> dans <code>onCreate()</code>.</td></tr>
+      <tr><td>Un seul mot par écran</td><td><code>layout_height="match_parent"</code> sur la racine de <code>wordlist_item.xml</code></td><td><code>wrap_content</code>.</td></tr>
+      <tr><td><code>The specified child already has a parent</code></td><td><code>inflate(…, parent, true)</code></td><td>Troisième argument à <code>false</code>.</td></tr>
+      <tr><td>Rien ne se passe au clic</td><td><code>itemView.setOnClickListener(this)</code> oublié</td><td>Ajoutez-le dans le constructeur du ViewHolder.</td></tr>
+      <tr><td>Le FAB ne montre pas le nouveau mot, ou <code>Inconsistency detected</code></td><td>Liste modifiée sans notifier l'adaptateur</td><td><code>notifyItemInserted(position)</code> juste après <code>addLast()</code>.</td></tr>
+      <tr><td>Pas de flèche Up dans l'écran de recette</td><td><code>parentActivityName</code> absent du manifeste</td><td>Ajoutez <code>android:parentActivityName=".MainActivity"</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================================================================== 13 -->
+<section class="step" data-step="13" data-title="Résumé et quiz" data-min="10" hidden>
+  <p class="eyebrow">Étape 13 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>10 min</span></p>
+  <h2>Résumé et quiz</h2>
+  <h3>Résumé</h3>
+  <ul>
+    <li><code>RecyclerView</code> affiche efficacement de longues listes : elle recycle les vues qui sortent de l'écran.</li>
+    <li>Ses pièces : les données, un layout d'élément, un <code>LayoutManager</code> qui dispose les vues, un <code>Adapter</code> qui relie les données aux vues, et un <code>ViewHolder</code> qui garde les références des vues d'un élément.</li>
+    <li>L'adaptateur implémente <code>onCreateViewHolder()</code> (créer une vue), <code>onBindViewHolder()</code> (la remplir) et <code>getItemCount()</code> (le nombre d'éléments).</li>
+    <li>View Binding génère une classe par layout ; une balise <code>&lt;include&gt;</code> munie d'un identifiant donne accès aux vues du layout inclus.</li>
+    <li>Un ViewHolder qui implémente <code>View.OnClickListener</code> rend chaque élément cliquable.</li>
+    <li>Après chaque modification des données, il faut notifier l'adaptateur : <code>notifyItemInserted()</code>, <code>notifyItemChanged()</code> ou <code>notifyDataSetChanged()</code>.</li>
+  </ul>
+
+  <h3>Ce que vous avez appris</h3>
+  <ul>
+    <li><strong>Recyclage des vues</strong> : pourquoi RecyclerView est efficace sur les longues listes.</li>
+    <li><strong>Architecture de la liste</strong> : données → Adapter → ViewHolder → LayoutManager → RecyclerView.</li>
+    <li><strong>Organisation du code</strong> : packages <code>model</code>, <code>data</code> et <code>adapter</code>, source de données isolée.</li>
+    <li><strong>Layout d'élément</strong> : créer le layout d'un élément et en extraire un style réutilisable.</li>
+    <li><strong>View Binding</strong> : accéder aux vues, y compris à travers une balise <code>&lt;include&gt;</code> munie d'un identifiant.</li>
+    <li><strong>Interaction</strong> : éléments cliquables et ajout d'éléments avec un FAB.</li>
+  </ul>
+
+  <h3>Testez vos connaissances</h3>
+  <p class="small">Les trois premières questions sont celles de l'énoncé.</p>
+  <div class="quiz">
+    <div class="q" data-ok="d">
+      <p class="q-t">1. Laquelle de ces affirmations sur la RecyclerView est fausse ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Une RecyclerView est un moyen plus économe en ressources d'afficher des listes défilantes.</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span>Il faut fournir un layout pour un seul élément de la liste.</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span>Tous les éléments de la liste se ressemblent.</span></button>
+        <button type="button" data-k="d"><span class="k">D</span><span>On n'a pas besoin d'un gestionnaire de mise en page (layout manager) avec une RecyclerView.</span></button>
+      </div>
+      <p class="expl">La RecyclerView a besoin d'un <code>LayoutManager</code> pour disposer ses éléments : sans lui, la liste reste vide.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">2. Quel composant fournit à un adaptateur la vue d'un élément et sa position dans une RecyclerView ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>RecyclerView</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>RecyclerView.Adapter</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>RecyclerView.ViewHolder</code></span></button>
+        <button type="button" data-k="d"><span class="k">D</span><span><code>AppCompatActivity</code></span></button>
+      </div>
+      <p class="expl">Le <code>ViewHolder</code> décrit la vue d'un élément et sa position ; l'adaptateur le remplit dans <code>onBindViewHolder()</code>.</p>
+    </div>
+    <div class="q" data-ok="a">
+      <p class="q-t">3. Quelle interface faut-il implémenter pour écouter les clics dans une RecyclerView et y répondre ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>View.OnClickListener</code></span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>RecyclerView.Adapter</code></span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>RecyclerView.ViewHolder</code></span></button>
+        <button type="button" data-k="d"><span class="k">D</span><span><code>View.OnKeyListener</code></span></button>
+      </div>
+      <p class="expl">Le ViewHolder implémente <code>View.OnClickListener</code>, et <code>itemView.setOnClickListener(this)</code> relie l'écouteur à la vue de l'élément.</p>
+    </div>
+    <div class="q" data-ok="b">
+      <p class="q-t">4. Que passer comme troisième argument de <code>inflate()</code> dans <code>onCreateViewHolder()</code> ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span><code>true</code> : la vue doit être attachée tout de suite</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>false</code> : la RecyclerView attache elle-même la vue</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>null</code></span></button>
+      </div>
+      <p class="expl">Avec <code>true</code>, la vue serait ajoutée au parent tout de suite, puis une seconde fois par la RecyclerView : <code>IllegalStateException</code>.</p>
+    </div>
+    <div class="q" data-ok="c">
+      <p class="q-t">5. Le FAB vient d'ajouter un mot avec <code>mWordList.addLast(…)</code>. Que faut-il appeler ensuite ?</p>
+      <div class="opts">
+        <button type="button" data-k="a"><span class="k">A</span><span>Rien : la RecyclerView observe la liste</span></button>
+        <button type="button" data-k="b"><span class="k">B</span><span><code>setAdapter()</code> avec un nouvel adaptateur</span></button>
+        <button type="button" data-k="c"><span class="k">C</span><span><code>notifyItemInserted(position)</code> sur l'adaptateur</span></button>
+      </div>
+      <p class="expl">La RecyclerView n'observe pas la liste : <code>notifyItemInserted()</code> lui signale l'insertion et anime l'apparition du mot.</p>
+    </div>
+    <p class="quiz-score" aria-live="polite"></p>
+    <p><button type="button" class="btn ghost small quiz-reset" hidden>Recommencer le quiz</button></p>
+  </div>
+
+  <h3>Code complet de la solution</h3>
+  <p>Les fichiers du projet de référence <code>RecyclerView</code>, compilé et testé sur l'émulateur (<code>Word.java</code> et <code>DataSource.java</code> sont à l'étape 3).</p>
+  <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
+    <button type="button" role="tab" id="tab-tp7-adapter" aria-selected="true" aria-controls="tp7-adapter">WordListAdapter.java</button>
+    <button type="button" role="tab" id="tab-tp7-main" aria-selected="false" aria-controls="tp7-main">MainActivity.java</button>
+    <button type="button" role="tab" id="tab-tp7-layout" aria-selected="false" aria-controls="tp7-layout">activity_main.xml</button>
+  </div>
+  <div class="tabpanel" id="tp7-adapter" role="tabpanel" aria-labelledby="tab-tp7-adapter">
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/java/com/example/recyclerview/adapter/WordListAdapter.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recyclerview.adapter;
+
+<span class="t-kw">import</span> android.view.<span class="t-ty">LayoutInflater</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">ViewGroup</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">TextView</span>;
+
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">NonNull</span>;
+<span class="t-kw">import</span> androidx.recyclerview.widget.<span class="t-ty">RecyclerView</span>;
+
+<span class="t-kw">import</span> com.example.recyclerview.<span class="t-ty">R</span>;
+<span class="t-kw">import</span> com.example.recyclerview.model.<span class="t-ty">Word</span>;
+
+<span class="t-kw">import</span> java.util.<span class="t-ty">LinkedList</span>;
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">WordListAdapter</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">Adapter</span>&lt;<span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span>&gt; {
+
+    <span class="t-kw">private</span> <span class="t-kw">final</span> <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; mWordList;   <span class="t-com">// Données affichées par la liste</span>
+
+    <span class="t-kw">public</span> <span class="t-ty">WordListAdapter</span>(<span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; mWordList) {
+        <span class="t-kw">this</span>.mWordList = mWordList;
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Crée de nouvelles vues</span>
+<span class="t-com">     * (appelée par le gestionnaire de mise en page "LayoutManager")</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@NonNull</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span> onCreateViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">ViewGroup</span> parent, <span class="t-kw">int</span> viewType) {
+        <span class="t-com">// Créer une nouvelle vue</span>
+        <span class="t-ty">View</span> adapterLayout = <span class="t-ty">LayoutInflater</span>.from(parent.getContext())
+                .inflate(<span class="t-ty">R</span>.layout.wordlist_item, parent, <span class="t-kw">false</span>);
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">WordViewHolder</span>(adapterLayout, <span class="t-kw">this</span>);
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Remplace le contenu d'une vue</span>
+<span class="t-com">     * (appelée par le gestionnaire de mise en page "LayoutManager")</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> onBindViewHolder(<span class="t-ann">@NonNull</span> <span class="t-ty">WordListAdapter</span>.<span class="t-ty">WordViewHolder</span> holder, <span class="t-kw">int</span> position) {
+        <span class="t-ty">Word</span> mCurrent = mWordList.get(position);    <span class="t-com">// Donnée à afficher à cette position</span>
+        holder.wordItemView.setText(mCurrent.getWord());
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Renvoie la taille du jeu de données</span>
+<span class="t-com">     * (appelée par le gestionnaire de mise en page "LayoutManager")</span>
+<span class="t-com">     */</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">int</span> getItemCount() {
+        <span class="t-kw">return</span> mWordList.size();
+    }
+
+    <span class="t-com">// ViewHolder : conserve les références des vues d'un élément</span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">WordViewHolder</span> <span class="t-kw">extends</span> <span class="t-ty">RecyclerView</span>.<span class="t-ty">ViewHolder</span> <span class="t-kw">implements</span> <span class="t-ty">View</span>.<span class="t-ty">OnClickListener</span> {</span>
+        <span class="t-kw">public</span> <span class="t-kw">final</span> <span class="t-ty">TextView</span> wordItemView;     <span class="t-com">// Vue qui affiche le mot</span>
+        <span class="t-kw">final</span> <span class="t-ty">WordListAdapter</span> mAdapter;         <span class="t-com">// Référence vers l'adaptateur</span>
+
+        <span class="t-kw">public</span> <span class="t-ty">WordViewHolder</span>(<span class="t-ty">View</span> itemView, <span class="t-ty">WordListAdapter</span> adapter) {
+            <span class="t-kw">super</span>(itemView);
+            wordItemView = itemView.findViewById(<span class="t-ty">R</span>.id.word_title);
+            <span class="t-kw">this</span>.mAdapter = adapter;
+<span class="hl">            itemView.setOnClickListener(<span class="t-kw">this</span>);  <span class="t-com">// Toute la ligne de l'élément devient cliquable</span></span>
+        }
+
+        <span class="t-ann">@Override</span>
+        <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+            <span class="t-com">// Récupérer la position de l'élément cliqué</span>
+<span class="hl">            <span class="t-kw">int</span> mPosition = getLayoutPosition();</span>
+            <span class="t-com">// L'utiliser pour accéder à l'élément concerné dans mWordList</span>
+            <span class="t-ty">Word</span> element = mWordList.get(mPosition);
+            <span class="t-com">// Modifier le mot dans mWordList</span>
+            element.setWord(<span class="t-str">"Clicked! "</span> + element.getWord());
+            mWordList.set(mPosition, element);
+            <span class="t-com">// Notifier l'adaptateur que les données ont changé,</span>
+            <span class="t-com">// pour qu'il mette à jour la RecyclerView</span>
+<span class="hl">            mAdapter.notifyDataSetChanged();</span>
+        }
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles de la tâche 3 (clics).</p>
+  </div>
+  <div class="tabpanel" id="tp7-main" role="tabpanel" aria-labelledby="tab-tp7-main" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/java/com/example/recyclerview/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.recyclerview;
+
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">Menu</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">MenuItem</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+
+<span class="hl"><span class="t-kw">import</span> com.example.recyclerview.adapter.<span class="t-ty">WordListAdapter</span>;</span>
+<span class="hl"><span class="t-kw">import</span> com.example.recyclerview.data.<span class="t-ty">DataSource</span>;</span>
+<span class="t-kw">import</span> com.example.recyclerview.databinding.<span class="t-ty">ActivityMainBinding</span>;
+<span class="hl"><span class="t-kw">import</span> com.example.recyclerview.model.<span class="t-ty">Word</span>;</span>
+
+<span class="hl"><span class="t-kw">import</span> java.util.<span class="t-ty">LinkedList</span>;</span>
+
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">MainActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+
+    <span class="t-kw">private</span> <span class="t-ty">ActivityMainBinding</span> binding;
+<span class="hl">    <span class="t-kw">private</span> <span class="t-ty">LinkedList</span>&lt;<span class="t-ty">Word</span>&gt; mWordList;    <span class="t-com">// Données de la liste (partagées avec le FAB)</span></span>
+<span class="hl">    <span class="t-kw">private</span> <span class="t-ty">WordListAdapter</span> mAdapter;      <span class="t-com">// Adaptateur de la RecyclerView</span></span>
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+
+        binding = <span class="t-ty">ActivityMainBinding</span>.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+<span class="hl">        <span class="t-ty">DataSource</span> mDataSource = <span class="t-kw">new</span> <span class="t-ty">DataSource</span>();</span>
+<span class="hl">        <span class="t-com">// Charger la liste des mots</span></span>
+<span class="hl">        mWordList = mDataSource.loadWords();</span>
+<span class="hl">        <span class="t-com">// Créer l'adaptateur en lui passant la liste des mots</span></span>
+<span class="hl">        mAdapter = <span class="t-kw">new</span> <span class="t-ty">WordListAdapter</span>(mWordList);</span>
+<span class="hl">        <span class="t-com">// Relier la RecyclerView à son adaptateur.</span></span>
+<span class="hl">        <span class="t-com">// binding.contentMain.recyclerview remplace findViewById(R.id.recyclerview)</span></span>
+<span class="hl">        binding.contentMain.recyclerview.setAdapter(mAdapter);</span>
+<span class="hl">        <span class="t-com">// Le contenu ne change pas la taille de la RecyclerView</span></span>
+<span class="hl">        binding.contentMain.recyclerview.setHasFixedSize(<span class="t-kw">true</span>);</span>
+
+        setSupportActionBar(binding.toolbar);
+
+        binding.fab.setOnClickListener(<span class="t-kw">new</span> <span class="t-ty">View</span>.<span class="t-ty">OnClickListener</span>() {
+            <span class="t-ann">@Override</span>
+            <span class="t-kw">public</span> <span class="t-kw">void</span> onClick(<span class="t-ty">View</span> view) {
+<span class="hl">                <span class="t-kw">int</span> wordListSize = mWordList.size();</span>
+<span class="hl">                <span class="t-com">// Ajouter un nouveau mot à la fin de la liste</span></span>
+<span class="hl">                mWordList.addLast(<span class="t-kw">new</span> <span class="t-ty">Word</span>(<span class="t-str">"+ Word "</span> + wordListSize));</span>
+<span class="hl">                <span class="t-com">// Notifier l'adaptateur qu'un élément a été inséré à cette position</span></span>
+<span class="hl">                binding.contentMain.recyclerview.getAdapter().notifyItemInserted(wordListSize);</span>
+<span class="hl">                <span class="t-com">// Faire défiler jusqu'au nouvel élément, en bas de la liste</span></span>
+<span class="hl">                binding.contentMain.recyclerview.smoothScrollToPosition(wordListSize);</span>
+            }
+        });
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">boolean</span> onCreateOptionsMenu(<span class="t-ty">Menu</span> menu) {
+        <span class="t-com">// Inflate the menu; this adds items to the action bar if it is present.</span>
+        getMenuInflater().inflate(<span class="t-ty">R</span>.menu.menu_main, menu);
+        <span class="t-kw">return</span> <span class="t-kw">true</span>;
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">boolean</span> onOptionsItemSelected(<span class="t-ty">MenuItem</span> item) {
+        <span class="t-com">// Handle action bar item clicks here. The action bar will</span>
+        <span class="t-com">// automatically handle clicks on the Home/Up button, so long</span>
+        <span class="t-com">// as you specify a parent activity in AndroidManifest.xml.</span>
+        <span class="t-kw">int</span> id = item.getItemId();
+
+        <span class="t-com">//noinspection SimplifiableIfStatement</span>
+        <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.action_settings) {
+            <span class="t-kw">return</span> <span class="t-kw">true</span>;
+        }
+
+        <span class="t-kw">return</span> <span class="t-kw">super</span>.onOptionsItemSelected(item);
+    }
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles ajoutées au code du modèle (tâches 2 et 3).</p>
+  </div>
+  <div class="tabpanel" id="tp7-layout" role="tabpanel" aria-labelledby="tab-tp7-layout" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">app/src/main/res/layout/activity_main.xml</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-ann">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="t-kw">&lt;androidx.coordinatorlayout.widget.CoordinatorLayout</span> <span class="t-key">xmlns:android</span>=<span class="t-str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="t-key">xmlns:app</span>=<span class="t-str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="t-key">xmlns:tools</span>=<span class="t-str">"http://schemas.android.com/tools"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"match_parent"</span>
+    <span class="t-key">android:fitsSystemWindows</span>=<span class="t-str">"true"</span>
+    <span class="t-key">tools:context</span>=<span class="t-str">".MainActivity"</span><span class="t-kw">&gt;</span>
+
+    <span class="t-kw">&lt;com.google.android.material.appbar.AppBarLayout</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:fitsSystemWindows</span>=<span class="t-str">"true"</span><span class="t-kw">&gt;</span>
+
+        <span class="t-kw">&lt;com.google.android.material.appbar.MaterialToolbar</span>
+            <span class="t-key">android:id</span>=<span class="t-str">"@+id/toolbar"</span>
+            <span class="t-key">android:layout_width</span>=<span class="t-str">"match_parent"</span>
+            <span class="t-key">android:layout_height</span>=<span class="t-str">"?attr/actionBarSize"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-kw">&lt;/com.google.android.material.appbar.AppBarLayout</span><span class="t-kw">&gt;</span>
+
+    <span class="t-kw">&lt;include</span>
+<span class="hl">        <span class="t-key">android:id</span>=<span class="t-str">"@+id/content_main"</span></span>
+        <span class="t-key">layout</span>=<span class="t-str">"@layout/content_main"</span> <span class="t-kw">/&gt;</span>
+
+    <span class="t-kw">&lt;com.google.android.material.floatingactionbutton.FloatingActionButton</span>
+        <span class="t-key">android:id</span>=<span class="t-str">"@+id/fab"</span>
+        <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+        <span class="t-key">android:layout_gravity</span>=<span class="t-str">"bottom|end"</span>
+        <span class="t-key">android:layout_marginEnd</span>=<span class="t-str">"@dimen/fab_margin"</span>
+        <span class="t-key">android:layout_marginBottom</span>=<span class="t-str">"16dp"</span>
+<span class="hl">        <span class="t-key">app:srcCompat</span>=<span class="t-str">"@drawable/ic_add_for_fab"</span> <span class="t-kw">/&gt;</span></span>
+
+<span class="t-kw">&lt;/androidx.coordinatorlayout.widget.CoordinatorLayout</span><span class="t-kw">&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  </div>
+
+  <h3>Pour aller plus loin</h3>
+  <ul>
+    <li><a href="https://developer.android.com/develop/ui/views/layout/recyclerview?hl=fr" target="_blank" rel="noopener">Créer des listes dynamiques avec RecyclerView</a>.</li>
+    <li><a href="https://developer.android.com/topic/libraries/view-binding?hl=fr" target="_blank" rel="noopener">View Binding (liaison de vues)</a>.</li>
+    <li><a href="https://developer.android.com/develop/ui/views/components/floating-action-button?hl=fr" target="_blank" rel="noopener">Bouton d'action flottant (FAB)</a>.</li>
+  </ul>
+</section>
+    <nav class="stepnav" aria-label="Navigation entre les étapes">
+      <a class="btn ghost" id="prev" href="#"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Retour</a>
+      <a class="btn" id="next" href="#etape-2"><span id="nextLabel">Suivant</span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </nav>
+  </div>
+</div>
+</main>
+
+<footer class="gutter">
+  <div class="wrap">
+    <span>Préparé par Medoune Massaly · Master 1 Génie Logiciel · UASZ · Enseignant : M. Assane Gueye</span>
+    <span>Code vérifié sur l'émulateur Pixel 8 · Android 14 (API 34)</span>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

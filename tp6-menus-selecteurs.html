@@ -548,9 +548,15 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
     <li>Exécutez l'application. Touchez un dessert, puis le panier <strong>de la barre d'application</strong> : <code>OrderActivity</code> s'ouvre directement avec la commande.</li>
   </ol>
   <figure class="phone-fig"><div class="phone" style="width:230px"><img src="images/tp6/order-depuis-menu.png" alt="Order Activity ouverte depuis le menu : You ordered a FroYo." width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le panier de la barre ouvre la commande (ici après un appui sur le FroYo)</figcaption></figure>
+  <ol class="steps-list" start="3" style="counter-reset: s 2">
+    <li>Enregistrez cet état dans Git : c'est « DroidCafeOptions », le point de départ du compte rendu (étape 10). Dans l'onglet <strong>Terminal</strong> d'Android Studio, lancez ces deux commandes :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">Terminal (dossier DroidCafe)</span><span class="code-lang">Terminal</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-shell"><span class="t-kw">git</span> add <span class="t-ann">-A</span>
+<span class="t-kw">git</span> commit <span class="t-ann">-m</span> <span class="t-str">"TP6 : menu et icônes"</span></code></pre></figure>
+  <p><code>git add -A</code> prend tous les fichiers modifiés. Sans lui, le commit ne contient que les fichiers déjà ajoutés, par exemple les seules icônes.</p>
   <div class="checkpoint">
     <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
-    <p>Status, Favorites et Contact affichent « You selected … » ; le panier de la barre ouvre <em>Order Activity</em>. Faites un commit Git maintenant : c'est l'état « DroidCafeOptions » du compte rendu (étape 10).</p>
+    <p>Status, Favorites et Contact affichent « You selected … » ; le panier de la barre ouvre <em>Order Activity</em>.</p>
   </div>
 </section>
 
@@ -843,19 +849,16 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
 <section class="step" data-step="10" data-title="Travail à faire : une date de livraison" data-min="25" hidden>
   <p class="eyebrow">Étape 10 <span class="pill"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>25 min</span></p>
   <h2>Travail à faire : une date de livraison</h2>
-  <p>L'énoncé demande d'ouvrir <strong>DroidCafeOptions</strong>, le projet de la leçon, en clonant la branche <code>droid-cafe-options</code> :</p>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">Terminal (énoncé)</span><span class="code-lang">bash</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-bash">git clone --branch droid-cafe-options &lt;url-du-depot.git&gt;</code></pre></figure>
-  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
-    <p class="lbl">Différence avec l'énoncé</p>
-    <p>DroidCafeOptions, c'est Droid Cafe à la fin de la tâche 3 : votre projet <code>DroidCafe</code> en est déjà là. Travaillez directement dedans, après le commit de l'étape 7.</p>
-  </div></div>
+  <p>C'est le compte rendu. Vous ajoutez un bouton <strong>Date</strong> à l'écran de commande de Droid Cafe : il ouvre le sélecteur de date de l'étape 9, et la date choisie s'affiche dans un Toast.</p>
+
+  <h3>L'énoncé</h3>
   <ol class="steps-list">
     <li>Dans <code>OrderActivity</code>, ajoutez un bouton <strong>Date</strong> sous les options de livraison (les boutons radio), qui affiche le sélecteur de date.</li>
-    <li>Affichez la date choisie dans un Toast.</li>
+    <li>Affichez la date choisie par l'utilisateur dans un Toast.</li>
   </ol>
   <div class="callout tip"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><div>
-    <p class="lbl">Indice</p>
-    <p>Réutilisez la classe <code>DatePickerFragment</code> de l'étape précédente. Dans <code>onDateSet()</code>, transtypez l'Activity hôte en <code>OrderActivity</code>, et ajoutez une méthode <code>processDatePickerResult()</code> à <code>OrderActivity</code>.</p>
+    <p class="lbl">Indice de l'énoncé</p>
+    <p>Réutilisez la classe <code>DatePickerFragment</code> de la tâche 5 (l'étape 9 de cette page). Dans <code>onDateSet()</code>, transtypez l'Activity hôte en <code>OrderActivity</code>, et ajoutez une méthode <code>processDatePickerResult()</code> à <code>OrderActivity</code>.</p>
   </div></div>
   <div class="phones">
     <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/cr-bouton-date.png" alt="Order Activity avec le bouton DATE sous les modes de livraison" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Le bouton DATE de l'écran de commande</figcaption></figure>
@@ -863,42 +866,46 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
     <figure class="phone-fig"><div class="phone" style="width:170px"><img src="images/tp6/cr-toast-date.png" alt="Le Toast Date: 12/20/2026 sur l&#x27;écran de commande" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Figure 14 : le Toast avec la date</figcaption></figure>
   </div>
   <p class="small">Le bouton s'écrit « DATE » ici : Droid Cafe garde son ancien thème AppCompat, qui met les boutons en majuscules, comme sur la figure 14.</p>
-  <details class="reveal"><summary>Voir une solution</summary>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">res/layout/activity_order.xml (après le RadioGroup)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Compte rendu : bouton qui ouvre le sélecteur de date --&gt;</span>
-<span class="t-kw">&lt;Button</span>
-<span class="hl">    <span class="t-key">android:id</span>=<span class="t-str">"@+id/date_button"</span></span>
-    <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
-    <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
-    <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"@dimen/margin_wide"</span>
-    <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"@dimen/margin_regular"</span>
-<span class="hl">    <span class="t-key">android:onClick</span>=<span class="t-str">"showDatePicker"</span></span>
-<span class="hl">    <span class="t-key">android:text</span>=<span class="t-str">"@string/date_button"</span></span>
-    <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
-    <span class="t-key">app:layout_constraintTop_toBottomOf</span>=<span class="t-str">"@id/delivery_group"</span> <span class="t-kw">/&gt;</span></code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">res/values/strings.xml (ajouts)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Compte rendu : date de livraison --&gt;</span>
+
+  <h3>Où travailler</h3>
+  <p>Restez dans le projet <strong>DroidCafe</strong> du début à la fin. <strong>Picker For Date</strong> sert de modèle : n'y changez rien. Ce sont deux projets séparés. DroidCafe ne voit donc pas le <code>DatePickerFragment</code> de Picker For Date : il lui faut le sien.</p>
+  <div class="callout diff"><svg class="ico" aria-hidden="true"><use href="#i-diff"/></svg><div>
+    <p class="lbl">Différence avec l'énoncé</p>
+    <p>L'énoncé fait cloner le projet DroidCafeOptions avec <code>git clone --branch droid-cafe-options &lt;url-du-depot.git&gt;</code>. DroidCafeOptions, c'est Droid Cafe à la fin de la tâche 3 : votre projet <code>DroidCafe</code> en est déjà là depuis l'étape 7. Ne clonez rien.</p>
+  </div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>Fichier de DroidCafe</th><th>Ce que vous faites</th></tr></thead>
+    <tbody>
+      <tr><td>10.1</td><td><code>strings.xml</code></td><td>Ajouter trois textes</td></tr>
+      <tr><td>10.2</td><td><code>OrderActivity.java</code></td><td>Ajouter la méthode qui affiche la date</td></tr>
+      <tr><td>10.3</td><td><code>DatePickerFragment.java</code></td><td><strong>Créer</strong> cette classe : elle n'existe pas encore dans DroidCafe</td></tr>
+      <tr><td>10.4</td><td><code>OrderActivity.java</code></td><td>Ajouter la méthode qui ouvre le sélecteur</td></tr>
+      <tr><td>10.5</td><td><code>activity_order.xml</code></td><td>Ajouter le bouton Date</td></tr>
+      <tr><td>10.6</td><td>Aucun</td><td>Tester, puis enregistrer dans Git</td></tr>
+    </tbody>
+  </table></div>
+  <p>Gardez cet ordre : chaque ajout utilise seulement ce qui existe déjà, et le projet compile après chaque action.</p>
+
+  <h3>10.1 Ajouter les textes</h3>
+  <ol class="steps-list">
+    <li>Dans DroidCafe, ouvrez <strong>app &gt; res &gt; values &gt; strings.xml</strong>.</li>
+    <li>Collez ces lignes juste avant la dernière ligne du fichier, <code>&lt;/resources&gt;</code> :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : strings.xml (à ajouter)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Compte rendu : date de livraison --&gt;</span>
 <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"date_button"</span><span class="t-kw">&gt;</span>Date<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
 <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"datepicker"</span><span class="t-kw">&gt;</span>datePicker<span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span>
 <span class="t-kw">&lt;string</span> <span class="t-key">name</span>=<span class="t-str">"date"</span><span class="t-kw">&gt;</span><span class="t-str">"Date: "</span><span class="t-kw">&lt;/string</span><span class="t-kw">&gt;</span></code></pre></figure>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">DatePickerFragment.java (copié dans com.example.android.droidcafe)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-ann">@Override</span>
-<span class="t-kw">public</span> <span class="t-kw">void</span> onDateSet(<span class="t-ty">DatePicker</span> datePicker, <span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
-    <span class="t-com">// Récupère l'Activity hôte et lui transmet la date choisie</span>
-<span class="hl">    <span class="t-ty">OrderActivity</span> activity = (<span class="t-ty">OrderActivity</span>) requireActivity();</span>
-    activity.processDatePickerResult(year, month, day);
-}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
-  <figure class="code"><figcaption class="code-head"><span class="code-file">OrderActivity.java (méthodes ajoutées)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">/**</span>
-<span class="t-com"> * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.</span>
-<span class="t-com"> */</span>
-<span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {
-    <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span>
-    <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();
-<span class="hl">    newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));</span>
-}
 
-<span class="t-com">/**</span>
+  <h3>10.2 Afficher la date dans OrderActivity</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <code>OrderActivity</code> et allez tout à la fin du fichier. La dernière accolade <code>}</code> ferme la classe.</li>
+    <li>Collez cette méthode juste avant cette dernière accolade :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : OrderActivity.java (à ajouter à la fin de la classe)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">/**</span>
 <span class="t-com"> * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.</span>
 <span class="t-com"> */</span>
 <span class="t-kw">public</span> <span class="t-kw">void</span> processDatePickerResult(<span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
-<span class="hl">    <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span></span>
+    <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span>
     <span class="t-ty">String</span> day_string = <span class="t-ty">Integer</span>.toString(day);
     <span class="t-ty">String</span> year_string = <span class="t-ty">Integer</span>.toString(year);
     <span class="t-ty">String</span> dateMessage = (month_string +
@@ -906,16 +913,131 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
 
     <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, getString(<span class="t-ty">R</span>.string.date) + dateMessage,
             <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();
-}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
-  <p class="small">N'oubliez pas l'import <code>androidx.fragment.app.DialogFragment</code> dans <code>OrderActivity</code>. Pour copier la classe, faites glisser <code>DatePickerFragment.java</code> dans le package <code>com.example.android.droidcafe</code> : Android Studio corrige la ligne <code>package</code>.</p>
-  </details>
-  <div class="callout warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div>
-    <p class="lbl">Piège classique</p>
-    <p>Copier <code>DatePickerFragment</code> sans changer le transtypage : <code>(MainActivity) requireActivity()</code> plante au clic sur OK avec <code>ClassCastException: OrderActivity cannot be cast to MainActivity</code>.</p>
+}</code></pre></figure>
+  <p>C'est la même méthode que dans Picker For Date. Elle va dans <code>OrderActivity</code>, car c'est cet écran qui affiche la date.</p>
+
+  <h3>10.3 Créer DatePickerFragment dans DroidCafe</h3>
+  <p>« Réutiliser la classe » veut dire : en mettre une copie dans DroidCafe, puis l'adapter. Le plus sûr est de créer un fichier vide et d'y coller le code complet.</p>
+  <ol class="steps-list">
+    <li>Dans la fenêtre Android Studio du projet <strong>DroidCafe</strong>, affichez le panneau <strong>Project</strong> (<kbd>Alt</kbd>+<kbd>1</kbd>), vue <strong>Android</strong>.</li>
+    <li>Dépliez <strong>app</strong>, puis le dossier du code (<strong>kotlin+java</strong>, ou <strong>java</strong> selon la version). Faites un clic droit sur <code>com.example.android.droidcafe</code>, le package qui contient déjà <code>MainActivity</code> et <code>OrderActivity</code>.</li>
+    <li>Choisissez <strong>New &gt; Java Class</strong>, tapez <code>DatePickerFragment</code>, puis appuyez sur <kbd>Entrée</kbd>. Si Android Studio propose d'ajouter le fichier à Git, cliquez sur <strong>Add</strong>.</li>
+    <li>Le nouveau fichier s'ouvre, presque vide. Sélectionnez tout (<kbd>Ctrl</kbd>+<kbd>A</kbd>), puis collez ce code complet à la place :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : DatePickerFragment.java (fichier complet)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="hl"><span class="t-kw">package</span> com.example.android.droidcafe;</span>
+
+<span class="t-kw">import</span> android.app.<span class="t-ty">DatePickerDialog</span>;
+<span class="t-kw">import</span> android.app.<span class="t-ty">Dialog</span>;
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">DatePicker</span>;
+
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">NonNull</span>;
+<span class="t-kw">import</span> androidx.annotation.<span class="t-ty">Nullable</span>;
+<span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;
+
+<span class="t-kw">import</span> java.util.<span class="t-ty">Calendar</span>;
+
+<span class="t-com">/**</span>
+<span class="t-com"> * Fragment qui affiche le sélecteur de date dans une boîte de dialogue.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">DatePickerFragment</span> <span class="t-kw">extends</span> <span class="t-ty">DialogFragment</span>
+        <span class="t-kw">implements</span> <span class="t-ty">DatePickerDialog</span>.<span class="t-ty">OnDateSetListener</span> {
+
+    <span class="t-ann">@NonNull</span>
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-ty">Dialog</span> onCreateDialog(<span class="t-ann">@Nullable</span> <span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-com">// Utiliser la date actuelle comme date par défaut dans le sélecteur.</span>
+        <span class="t-kw">final</span> <span class="t-ty">Calendar</span> c = <span class="t-ty">Calendar</span>.getInstance();
+        <span class="t-kw">int</span> year = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">YEAR</span>);
+        <span class="t-kw">int</span> month = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">MONTH</span>);
+        <span class="t-kw">int</span> day = c.get(<span class="t-ty">Calendar</span>.<span class="t-num">DAY_OF_MONTH</span>);
+
+        <span class="t-com">// Créer une nouvelle instance de DatePickerDialog et la renvoyer.</span>
+        <span class="t-kw">return</span> <span class="t-kw">new</span> <span class="t-ty">DatePickerDialog</span>(requireActivity(), <span class="t-kw">this</span>, year, month, day);
+    }
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> onDateSet(<span class="t-ty">DatePicker</span> datePicker, <span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {
+        <span class="t-com">// Récupère l'Activity hôte et lui transmet la date choisie</span>
+<span class="hl">        <span class="t-ty">OrderActivity</span> activity = (<span class="t-ty">OrderActivity</span>) requireActivity();</span>
+        activity.processDatePickerResult(year, month, day);
+    }
+}</code></pre></figure><p class="code-note">Les deux lignes surlignées sont les seules qui changent par rapport à Picker For Date.</p>
+  <p>Voici ces deux changements, et pourquoi :</p>
+  <ul>
+    <li><strong>La première ligne</strong> : <code>package com.example.android.droidcafe;</code> remplace <code>package com.example.pickerfordate;</code> (ou votre propre package). Le package est l'adresse de la classe : elle est maintenant rangée avec les classes de DroidCafe.</li>
+    <li><strong>La ligne de <code>onDateSet()</code></strong> : <code>OrderActivity</code> remplace <code>MainActivity</code>, aux deux endroits de la ligne. <code>requireActivity()</code> renvoie l'Activity qui a ouvert le sélecteur. Dans Picker For Date, c'était <code>MainActivity</code>. Ici, c'est <code>OrderActivity</code>, et c'est elle qui contient <code>processDatePickerResult()</code>.</li>
+  </ul>
+  <p>Vous pouvez aussi copier le code de votre propre <code>DatePickerFragment</code> de Picker For Date, puis changer ces deux lignes : le résultat est le même. Vérifiez que le fichier est au bon endroit :</p>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : panneau Project, vue Android</span><span class="code-lang">Arborescence</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-tree">app
+└── kotlin+java
+    └── com.example.android.droidcafe
+<span class="hl">        ├── DatePickerFragment</span>
+        ├── MainActivity
+        └── OrderActivity</code></pre></figure><p class="code-note">La ligne surlignée est la classe que vous venez de créer.</p>
+
+  <h3>10.4 Ouvrir le sélecteur depuis OrderActivity</h3>
+  <ol class="steps-list">
+    <li>Revenez dans <code>OrderActivity</code>. Collez cette méthode au même endroit qu'en 10.2, juste avant la dernière accolade :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : OrderActivity.java (à ajouter à la fin de la classe)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-com">/**</span>
+<span class="t-com"> * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {
+    <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span>
+    <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();
+    newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));
+}</code></pre></figure>
+  <ol class="steps-list" start="2" style="counter-reset: s 1">
+    <li>Si <code>DialogFragment</code> est en rouge, placez le curseur dessus et appuyez sur <kbd>Alt</kbd>+<kbd>Entrée</kbd>. Choisissez <strong>Import class</strong>, puis <code>androidx.fragment.app</code> (et non <code>android.app</code>). Cette ligne doit se trouver en haut du fichier, avec les autres imports :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : OrderActivity.java (import)</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;</code></pre></figure>
+
+  <h3>10.5 Ajouter le bouton Date</h3>
+  <ol class="steps-list">
+    <li>Ouvrez <strong>app &gt; res &gt; layout &gt; activity_order.xml</strong> et passez en vue <strong>Code</strong>.</li>
+    <li>Cherchez <code>&lt;/RadioGroup&gt;</code> (<kbd>Ctrl</kbd>+<kbd>F</kbd>) : c'est la fin des boutons radio. Collez le bouton juste en dessous de cette ligne :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe : activity_order.xml (à ajouter sous le RadioGroup)</span><span class="code-lang">XML</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-xml"><span class="t-com">&lt;!-- Compte rendu : bouton qui ouvre le sélecteur de date --&gt;</span>
+<span class="t-kw">&lt;Button</span>
+    <span class="t-key">android:id</span>=<span class="t-str">"@+id/date_button"</span>
+    <span class="t-key">android:layout_width</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:layout_height</span>=<span class="t-str">"wrap_content"</span>
+    <span class="t-key">android:layout_marginStart</span>=<span class="t-str">"@dimen/margin_wide"</span>
+    <span class="t-key">android:layout_marginTop</span>=<span class="t-str">"@dimen/margin_regular"</span>
+    <span class="t-key">android:onClick</span>=<span class="t-str">"showDatePicker"</span>
+    <span class="t-key">android:text</span>=<span class="t-str">"@string/date_button"</span>
+    <span class="t-key">app:layout_constraintStart_toStartOf</span>=<span class="t-str">"parent"</span>
+    <span class="t-key">app:layout_constraintTop_toBottomOf</span>=<span class="t-str">"@id/delivery_group"</span> <span class="t-kw">/&gt;</span></code></pre></figure>
+  <p><code>android:onClick</code> appelle la méthode de 10.4. La dernière ligne place le bouton sous <code>delivery_group</code>, le groupe des boutons radio.</p>
+
+  <h3>10.6 Tester, puis enregistrer</h3>
+  <ol class="steps-list">
+    <li>Exécutez l'application. Touchez un dessert, puis le panier rose en bas à droite : l'écran de commande s'ouvre.</li>
+    <li>Touchez <strong>DATE</strong> : le calendrier s'ouvre sur la date du jour.</li>
+    <li>Choisissez un jour, puis touchez <strong>OK</strong> : le Toast affiche la date, par exemple « Date: 12/20/2026 » (mois/jour/année).</li>
+    <li>Enregistrez votre travail dans Git. Dans l'onglet <strong>Terminal</strong> d'Android Studio, lancez ces deux commandes :</li>
+  </ol>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">Terminal (dossier DroidCafe)</span><span class="code-lang">Terminal</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-shell"><span class="t-kw">git</span> add <span class="t-ann">-A</span>
+<span class="t-kw">git</span> commit <span class="t-ann">-m</span> <span class="t-str">"TP6 : date de livraison"</span></code></pre></figure>
+  <div class="callout info"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><div>
+    <p class="lbl">Ce qui se passe quand on touche DATE</p>
+    <p><code>showDatePicker()</code> ouvre le sélecteur. <strong>OK</strong> appelle <code>onDateSet()</code>, dans <code>DatePickerFragment</code>. Celle-ci appelle <code>processDatePickerResult()</code>, dans <code>OrderActivity</code>, qui affiche le Toast.</p>
   </div></div>
+
+  <h3>En cas d'erreur</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Message</th><th>Cause</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><code>cannot find symbol</code><br><code>class DatePickerFragment</code></td><td>La classe n'est pas dans DroidCafe, ou sa première ligne nomme un autre package</td><td>Refaites 10.3 et vérifiez la ligne <code>package com.example.android.droidcafe;</code>.</td></tr>
+      <tr><td><code>cannot find symbol</code><br><code>processDatePickerResult</code><br><code>type MainActivity</code></td><td><code>MainActivity</code> est resté dans <code>onDateSet()</code></td><td>Écrivez <code>OrderActivity</code> aux deux endroits de la ligne.</td></tr>
+      <tr><td><code>cannot find symbol</code><br><code>class DialogFragment</code></td><td>Import manquant dans <code>OrderActivity</code></td><td>Ajoutez l'import de 10.4.</td></tr>
+      <tr><td>L'application se ferme quand on touche DATE<br><code>Could not find method</code><br><code>showDatePicker(View)</code></td><td><code>showDatePicker()</code> n'est pas dans <code>OrderActivity</code>, ou n'est pas <code>public</code></td><td>Refaites 10.4.</td></tr>
+    </tbody>
+  </table></div>
   <div class="checkpoint">
     <p class="cp-t"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Point de contrôle</p>
-    <p>Sur l'écran de commande, le bouton Date ouvre le sélecteur, et la date choisie s'affiche dans un Toast. Les boutons radio fonctionnent toujours.</p>
+    <p>Sur l'écran de commande, le bouton DATE ouvre le sélecteur, et la date choisie s'affiche dans un Toast. Les boutons radio fonctionnent toujours. Pour rendre ce travail, suivez le guide « Comment soumettre votre compte rendu » de votre enseignant.</p>
   </div>
 </section>
 
@@ -937,7 +1059,7 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
       <tr><td><code>incompatible types</code> sur <code>newFragment.show(…)</code></td><td>Import de <code>android.app.DialogFragment</code></td><td>Importez <code>androidx.fragment.app.DialogFragment</code>.</td></tr>
       <tr><td>La date a un mois de retard</td><td><code>month</code> commence à 0</td><td>Affichez <code>month + 1</code>.</td></tr>
       <tr><td>« Date:12/15/2026 » sans espace</td><td>Espace final supprimé dans la ressource</td><td>Écrivez <code>"Date: "</code> entre guillemets.</td></tr>
-      <tr><td><code>ClassCastException</code> au clic sur OK</td><td>Transtypage vers la mauvaise Activity dans <code>onDateSet()</code></td><td>Transtypez vers l'Activity qui affiche le Fragment.</td></tr>
+      <tr><td><code>cannot find symbol</code> sur <code>processDatePickerResult</code> dans DroidCafe</td><td><code>MainActivity</code> gardé dans <code>onDateSet()</code></td><td>Écrivez <code>OrderActivity activity = (OrderActivity) requireActivity();</code> (étape 10.3).</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1020,12 +1142,13 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
   </div>
 
   <h3>Code complet de la solution</h3>
-  <p>Les fichiers des projets de référence, compilés et testés sur l'émulateur (en-tête de licence de Droid Cafe omis).</p>
+  <p>Les fichiers des projets de référence, compilés et testés sur l'émulateur (en-tête de licence de Droid Cafe omis). Le <code>DatePickerFragment</code> de Droid Cafe est en entier à l'étape 10.3.</p>
   <div class="tabs" role="tablist" aria-label="Fichiers de la solution">
     <button type="button" role="tab" id="tab-tp6-menu" aria-selected="true" aria-controls="tp6-menu">menu_main.xml</button>
     <button type="button" role="tab" id="tab-tp6-main" aria-selected="false" aria-controls="tp6-main">MainActivity (Droid Cafe)</button>
+    <button type="button" role="tab" id="tab-tp6-order" aria-selected="false" aria-controls="tp6-order">OrderActivity (Droid Cafe)</button>
     <button type="button" role="tab" id="tab-tp6-alert" aria-selected="false" aria-controls="tp6-alert">MainActivity (Dialog For Alert)</button>
-    <button type="button" role="tab" id="tab-tp6-frag" aria-selected="false" aria-controls="tp6-frag">DatePickerFragment</button>
+    <button type="button" role="tab" id="tab-tp6-frag" aria-selected="false" aria-controls="tp6-frag">DatePickerFragment (Picker For Date)</button>
     <button type="button" role="tab" id="tab-tp6-picker" aria-selected="false" aria-controls="tp6-picker">MainActivity (Picker For Date)</button>
   </div>
   <div class="tabpanel" id="tp6-menu" role="tabpanel" aria-labelledby="tab-tp6-menu">
@@ -1182,6 +1305,92 @@ git clone --branch droid-cafe-input https://github.com/Massaly2609/DroidCafe.git
         displayToast(mOrderMessage);
     }
 }</code></pre></figure><p class="code-note">Les lignes surlignées sont celles à ajouter ou à modifier.</p>
+  </div>
+  <div class="tabpanel" id="tp6-order" role="tabpanel" aria-labelledby="tab-tp6-order" hidden>
+  <figure class="code"><figcaption class="code-head"><span class="code-file">DroidCafe/app/src/main/java/com/example/android/droidcafe/OrderActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.android.droidcafe;
+
+<span class="t-kw">import</span> android.content.<span class="t-ty">Intent</span>;
+<span class="t-kw">import</span> android.os.<span class="t-ty">Bundle</span>;
+<span class="t-kw">import</span> android.view.<span class="t-ty">View</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">RadioButton</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">TextView</span>;
+<span class="t-kw">import</span> android.widget.<span class="t-ty">Toast</span>;
+
+<span class="t-kw">import</span> androidx.appcompat.app.<span class="t-ty">AppCompatActivity</span>;
+<span class="hl"><span class="t-kw">import</span> androidx.fragment.app.<span class="t-ty">DialogFragment</span>;</span>
+
+<span class="t-com">/**</span>
+<span class="t-com"> * Écran de commande : affiche la commande reçue de MainActivity, le formulaire</span>
+<span class="t-com"> * (nom, adresse, téléphone, note) et le choix du mode de livraison.</span>
+<span class="t-com"> */</span>
+<span class="t-kw">public</span> <span class="t-kw">class</span> <span class="t-ty">OrderActivity</span> <span class="t-kw">extends</span> <span class="t-ty">AppCompatActivity</span> {
+
+    <span class="t-ann">@Override</span>
+    <span class="t-kw">protected</span> <span class="t-kw">void</span> onCreate(<span class="t-ty">Bundle</span> savedInstanceState) {
+        <span class="t-kw">super</span>.onCreate(savedInstanceState);
+        setContentView(<span class="t-ty">R</span>.layout.activity_order);
+
+        <span class="t-com">// Récupère la commande transmise par MainActivity et l'affiche</span>
+        <span class="t-ty">Intent</span> intent = getIntent();
+        <span class="t-ty">String</span> message = intent.getStringExtra(<span class="t-ty">MainActivity</span>.<span class="t-num">EXTRA_MESSAGE</span>);
+        <span class="t-ty">TextView</span> textView = findViewById(<span class="t-ty">R</span>.id.order_textview);
+        textView.setText(message);
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Affiche un message court à l'écran.</span>
+<span class="t-com">     */</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> displayToast(<span class="t-ty">String</span> message) {
+        <span class="t-ty">Toast</span>.makeText(getApplicationContext(), message,
+                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();
+    }
+
+    <span class="t-com">/**</span>
+<span class="t-com">     * Appelée au clic sur un bouton radio : affiche le mode de livraison choisi.</span>
+<span class="t-com">     * Depuis AGP 8, les identifiants R.id ne sont plus des constantes :</span>
+<span class="t-com">     * on utilise if / else if au lieu d'un switch.</span>
+<span class="t-com">     */</span>
+    <span class="t-kw">public</span> <span class="t-kw">void</span> onRadioButtonClicked(<span class="t-ty">View</span> view) {
+        <span class="t-kw">boolean</span> checked = ((<span class="t-ty">RadioButton</span>) view).isChecked();
+        <span class="t-kw">int</span> id = view.getId();
+        <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.sameday) {
+            <span class="t-kw">if</span> (checked) {
+                displayToast(getString(<span class="t-ty">R</span>.string.same_day_messenger_service));
+            }
+        } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.nextday) {
+            <span class="t-kw">if</span> (checked) {
+                displayToast(getString(<span class="t-ty">R</span>.string.next_day_ground_delivery));
+            }
+        } <span class="t-kw">else</span> <span class="t-kw">if</span> (id == <span class="t-ty">R</span>.id.pickup) {
+            <span class="t-kw">if</span> (checked) {
+                displayToast(getString(<span class="t-ty">R</span>.string.pick_up));
+            }
+        }
+    }
+
+<span class="hl">    <span class="t-com">/**</span></span>
+<span class="hl"><span class="t-com">     * Reçoit la date choisie (appelée par DatePickerFragment) et l'affiche dans un Toast.</span></span>
+<span class="hl"><span class="t-com">     */</span></span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> processDatePickerResult(<span class="t-kw">int</span> year, <span class="t-kw">int</span> month, <span class="t-kw">int</span> day) {</span>
+<span class="hl">        <span class="t-ty">String</span> month_string = <span class="t-ty">Integer</span>.toString(month + <span class="t-num">1</span>);   <span class="t-com">// +1 : janvier vaut 0</span></span>
+<span class="hl">        <span class="t-ty">String</span> day_string = <span class="t-ty">Integer</span>.toString(day);</span>
+<span class="hl">        <span class="t-ty">String</span> year_string = <span class="t-ty">Integer</span>.toString(year);</span>
+<span class="hl">        <span class="t-ty">String</span> dateMessage = (month_string +</span>
+<span class="hl">                <span class="t-str">"/"</span> + day_string + <span class="t-str">"/"</span> + year_string);</span>
+<span class="hl"></span>
+<span class="hl">        <span class="t-ty">Toast</span>.makeText(<span class="t-kw">this</span>, getString(<span class="t-ty">R</span>.string.date) + dateMessage,</span>
+<span class="hl">                <span class="t-ty">Toast</span>.<span class="t-num">LENGTH_SHORT</span>).show();</span>
+<span class="hl">    }</span>
+<span class="hl"></span>
+<span class="hl">    <span class="t-com">/**</span></span>
+<span class="hl"><span class="t-com">     * Gestionnaire de clic du bouton Date : affiche le sélecteur de date.</span></span>
+<span class="hl"><span class="t-com">     */</span></span>
+<span class="hl">    <span class="t-kw">public</span> <span class="t-kw">void</span> showDatePicker(<span class="t-ty">View</span> view) {</span>
+<span class="hl">        <span class="t-com">// Crée le Fragment du sélecteur et l'affiche via le FragmentManager</span></span>
+<span class="hl">        <span class="t-ty">DialogFragment</span> newFragment = <span class="t-kw">new</span> <span class="t-ty">DatePickerFragment</span>();</span>
+<span class="hl">        newFragment.show(getSupportFragmentManager(), getString(<span class="t-ty">R</span>.string.datepicker));</span>
+<span class="hl">    }</span>
+}</code></pre></figure><p class="code-note">Les lignes surlignées sont celles ajoutées à l'étape 10.</p>
   </div>
   <div class="tabpanel" id="tp6-alert" role="tabpanel" aria-labelledby="tab-tp6-alert" hidden>
   <figure class="code"><figcaption class="code-head"><span class="code-file">DialogForAlert/app/src/main/java/com/example/dialogforalert/MainActivity.java</span><span class="code-lang">Java</span><button class="copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span></button></figcaption><pre><code class="lang-java"><span class="t-kw">package</span> com.example.dialogforalert;
